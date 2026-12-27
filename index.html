@@ -173,7 +173,7 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
 .inventory strong,.heroLine b{font:19px Georgia;color:#f5d8a0}
 .inventory svg{width:18px;height:18px}
 .paperSide{align-self:start;min-width:0}
-.heroLine,.bagTop,.invReturn,.invMore,.invBuy,.invOffer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.heroLine,.bagTop,.invReturn,.invMore,.invOffer{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .heroLine{padding:1px 5px 10px}
 .heroLine>div>small{display:block;margin-top:2px}
 .heroLine strong{font-size:22px}
@@ -230,7 +230,7 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
 .previewPair{display:flex;align-items:center;gap:10px}
 .previewPair .heroPlate{width:64px;flex:none;border:1px solid #766343}
 .previewPair .itemHead>i{width:47px}
-.invOffer,.invBuy{border-bottom:1px solid #9180604f;padding:9px 0}
+.invOffer{border-bottom:1px solid #9180604f;padding:9px 0}
 .invOffer:first-child{border-top:1px solid #9180604f}
 .invOffer strong{font:15px Georgia}
 .invOffer small{display:block;margin:2px 0;color:#a4d7c6}
@@ -242,7 +242,6 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
 .inventory .invLocked{color:#ffdba5;background:#6d472437;border-color:#a8844b66}
 #invCommit .wide{margin:5px 0;min-height:40px}
 #invCommit .gold:disabled{opacity:.72}
-.invBuy .outline{font-size:13px;padding:6px 10px}
 
 .invOffer .cost .money i{width:16px}
 .invUpgrades{margin-top:9px}
@@ -2943,8 +2942,7 @@ function invCommit(){
  const name=invPick.type==='preset'?'набор '+(invPick.id?'II':'I'):invPaired?invObject(kit[0])+' и '+invObject(kit[1]+3):invObject(invPick.id);
  const fee=[kit[0],kit[1]+3].reduce((n,k)=>n+(invOwned(k)?0:invPrice(k)),0);
  const blocked=invRestriction(reason);
- if(fee)return '<div class="invBuy">'+cost(fee)+btn('invBuy','Купить в запас',S.gold>=fee,'outline')+'</div>'+
-  btn('invBuyWear','Купить и надеть '+name,!reason&&S.gold>=fee,'gold wide')+
+ if(fee)return btn('invBuyWear','Купить и надеть · '+fmt(fee)+' зол.',!reason&&S.gold>=fee,'gold wide')+
   (fee>S.gold?'<small class="invLocked">Не хватает '+fmt(fee-S.gold)+' зол.</small>':'')+blocked;
  return btn('invDress','Надеть '+name,!reason,'gold wide')+blocked
 }
@@ -3045,13 +3043,17 @@ function invClick(op,j){
  }else if(op==='invRelic'){
   const cat=relics[id][2];if(!S.found.includes(id))return true;
   S.worn[cat]=S.worn[cat]===id?-1:id;if(S.newDrop===id)S.newDrop=-1;applyLook();invMessage=S.worn[cat]===id?'Надето':'Снято'
- }else if((op==='invBuy'||op==='invBuyWear')&&type==='item'){
-  if(op==='invBuyWear'&&changeBlock())return true;
+ }else if(op==='invBuyWear'&&type==='item'){
+  if(changeBlock())return true;
   const [w,c]=invProposal(id),missing=[w,c+3].filter(k=>!invOwned(k)),fee=missing.reduce((a,k)=>a+invPrice(k),0);
   if(!missing.length||!spend([fee,0,0,0]))return true;
   for(const k of missing)putPiece(k,[0,0,0]);
-  if(op==='invBuyWear'&&dress(w,c)){invReset();$('content').scrollTop=0}
-  else invMessage='В запасе · −'+fmt(fee)+' зол.'
+  if(!dress(w,c)){
+   for(const k of missing)putPiece(k,null);
+   S.gold+=fee;
+   return true
+  }
+  invReset();$('content').scrollTop=0
  }else if(op==='invLootWear'&&type==='lootItem'){
   const kind=id%3,n=l.loot[id];
   if(!n||kind===l.coat||changeBlock()||!mergeCoat(id,n-1))return true;
