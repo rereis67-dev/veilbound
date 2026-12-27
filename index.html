@@ -1143,6 +1143,25 @@ button:not(.enemy,.pin):active{transition-duration:45ms}
 #partCard .orderCount button:active{transform:scale(.93)}
 #panel .gold:enabled:hover,#auto:hover{filter:brightness(1.06)}
 @media(hover:none){#panel .gold:enabled:hover,#auto:hover{filter:none}}
+
+.amuletGain,.amuletRows>div{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.amuletGain{margin:5px 0 10px;color:#dbdeea;font:14px Arial}
+.amuletGain b{white-space:nowrap;color:#ffe0ac;font:600 15px Arial}
+.amuletGain b span{color:#a9b7c9}
+#amuletOffer .amuletGain strong{color:#99efc9;font:700 18px Arial}
+.amuletBuy{flex-wrap:wrap;gap:7px}
+.amuletBuy .gold{flex-grow:1;padding-inline:9px}
+.amuletBuy .cost{gap:6px}
+#amuletOffer .amuletGate{display:block;color:#f3c590;font-size:13px;margin-top:9px}
+.amuletMax{color:#a3e9c3;padding:5px 0}
+.amuletPlan{margin-top:7px}
+.amuletPlan summary{cursor:pointer;color:#d4c09d;font-size:13px;padding:6px 0 2px}
+.amuletRows{margin-top:5px}
+.amuletRows>div{border-top:1px solid #94afcf22;display:grid;grid-template-columns:1fr 1.2fr 1.7fr;padding:4px;text-align:center;color:#aab9cb;font-size:13px}
+.amuletRows>div:first-child{font-size:12px}
+.amuletRows .earned{color:#99e8c7}
+.amuletRows .upcoming{color:#ffe0a5;background:#d7a35719;border-radius:6px}
+@media(max-width:380px){.amuletBuy .gold{font-size:12px}.amuletBuy .money{font-size:12px}.amuletGain{font-size:13px}}
 </style></head>
 <body><div id="loading"><h1>VEILBOUND</h1><div id="loadtext">Сумрачные земли · Загружаем мир…</div></div>
 <div id="sky"></div><canvas id="scene"></canvas><div id="shade"></div><div id="labels"></div>
@@ -3723,10 +3742,10 @@ function dollPanel(){
  const l=S.loadout,i=dollChoice,n=S.dolls[i];
  const choices=dolls.map((name,j)=>'<button class="kitOption '+(j===i?'chosen':'')+'" data-act="dollPick '+j+'" aria-pressed="'+(j===i)+'">'+icon(j+9)+'<b>'+name+'</b><small class="'+(dollOn(j)?'tag':'')+'">'+(dollOn(j)?'Надет':S.dolls[j]?'В запасе':'Призвать')+'</small></button>').join('');
  return '<div class="bracelet"><div class="kitHead">Амулеты · '+l.amulets.length+' из '+l.amuletSlots+'<small>Золото с охоты +'+Math.round(100*goldBonus(stats.bonus))+'%</small></div>'+
- '<div class="kitChoices dollChoices">'+choices+'</div><section class="kitNote"><strong>'+dolls[i]+' · '+(n?'ур. '+n:'не призван')+'</strong>'+
- '<small class="'+(dollOn(i)?'tag':'')+'">'+(dollOn(i)?'Действует':'При надевании')+' · '+dollEffect(i)+'</small>'+
- dollControls(i)+'<div class="spiritGrow">'+dollOffer(i)+'</div></section>'+
- socketLink(1)+'<p>Каждая кукла даёт БМ. Надетые амулеты добавляют свои бонусы одновременно.</p>'+
+ '<div class="kitChoices dollChoices">'+choices+'</div><section class="kitNote"><strong>'+dolls[i]+' · '+(n?'ранг '+n+' из '+amuletRanks.length:'не призван')+'</strong>'+
+ (n?'<small class="'+(dollOn(i)?'tag':'')+'">'+(dollOn(i)?'Действует':'При надевании')+' · '+dollEffect(i)+'</small>':'')+
+ dollControls(i)+'<div id="amuletOffer" class="spiritGrow">'+dollOffer(i)+'</div></section>'+
+ socketLink(1)+'<p>Ранги дают БМ даже в запасе. Бонусы действуют, пока амулет надет.</p>'+
  btn('signs','Знаки земель · '+S.journal.ranks.filter(Boolean).length+'/10',true,'outline wide')+
  '<div class="spiritActions">'+btn('togear','Снаряжение',true,'outline')+btn('spirits','Агатионы',true,'outline')+'</div></div>'
 }
@@ -4062,7 +4081,7 @@ function invMisc(type,j){
  }
  if(type==='shardItem')return invItemHead(invShard(j),sigils[j][0],'Осколки · '+S.journal.shards[j],sigils[j][1])+btn('signs','Знаки земель',true,'gold wide')
  if(type==='spiritItem')return '<div class="bracelet">'+invItemHead(familiarIcon(j),familiars[j][0],spiritStatus(j)+' · ур. '+l.ranks[j],spiritEffect(j,l.ranks[j])+' · Бонус главного — '+familiars[j][3])+spiritControls(j)+btn('invSpirit','Открыть браслет',true,'outline wide')+'</div>'
- if(type==='dollItem')return '<div class="bracelet">'+invItemHead(icon(9+j),dolls[j],'Амулет · ур. '+S.dolls[j]+' · '+(dollOn(j)?'Надет':'В запасе'),dollEffect(j))+dollControls(j)+btn('manageDoll '+j,'Все амулеты',true,'outline wide')+'</div>'
+ if(type==='dollItem')return '<div class="bracelet">'+invItemHead(icon(9+j),dolls[j],'Амулет · ранг '+S.dolls[j]+' · '+(dollOn(j)?'Надет':'В запасе'),dollEffect(j))+dollControls(j)+'<div id="amuletOffer" class="spiritGrow">'+dollOffer(j)+'</div>'+btn('manageDoll '+j,'Все амулеты',true,'outline wide')+'</div>'
  return ''
 }
 function invDetail(){
@@ -4525,8 +4544,26 @@ function validBook(b,w,arr,valid){
 
 const key='veilbound3d.v1',zones=lands.map(a=>a[0]),monsters=names.map(a=>a[0]),bosses=names.map(a=>a.at(-1)),tiers=['NG','D','C','B','A','S'],items=['Клинок','Кираса','Шлем','Перчатки','Сапоги','Кольцо','Амулет','Плащ'],dolls=['Фенрир','Лиара','Азгар'],attributes=['Атака','Здоровье','Защита','Атака','Защита','Атака','Здоровье','Защита'],boost=[8,62,4,5,3,5,44,3];
 const initial=()=>({lvl:1,xp:0,hp:540,gold:1250,ore:16,soul:5,gear:Array(8).fill(0),tier:Array(8).fill(0),dolls:[1,0,0],pet:0,skills:[1,1,1,1,1,1],slots:[0,1,2,3],kills:0,elites:0,q:0,tonic:0,auto:false,x:0,z:120,time:Date.now(),stock:[],lastRestock:Date.now(),pending:null,mute:true});
-const liaraLevels=[1,9,21,37,53],liaraPrices=[600,2700,10000,38000,120000];
-const dollPercent=(i,r)=>[9,5,38][i]*r;
+// Levels gate new purchases only. Previously earned ranks keep their full effects.
+const amuletRanks=[
+ // Hero level, cumulative effects [attack, gold, elite damage], gold [Fenrir/Azgar, Liara], soul stones.
+ {level: 1,effects:[ 9,  5, 38],gold:[   400,   600],souls:5},
+ {level: 9,effects:[18, 12, 76],gold:[   800,  2700],souls:10},
+ {level:21,effects:[27, 22,114],gold:[  1200, 10000],souls:20},
+ {level:37,effects:[36, 35,152],gold:[  1600, 38000],souls:40},
+ {level:53,effects:[45, 50,190],gold:[  2000,120000],souls:80},
+ {level:69,effects:[50, 75,215],gold:[155000,210000],souls:120},
+ {level:80,effects:[55,100,240],gold:[315000,390000],souls:160}
+];
+const dollPercent=(i,r)=>amuletRanks[r-1]?.effects[i]??0;
+function priceDoll(i){
+ const rank=amuletRanks[S.dolls[i]];
+ return rank?[rank.gold[+(i===1)],0,rank.souls]:null
+}
+function canGrowDoll(i){
+ const next=amuletRanks[S.dolls[i]];
+ return !!next&&S.lvl>=next.level
+}
 const tonicLevel=37,tonicPrice=[9500,18,5];
 const goldBonus=base=>base+(S.tonic>0?1:0);
 let S=initial(),savable=true;try{const raw=localStorage.getItem(key);if(raw)Object.assign(S,JSON.parse(raw));else S.starting=true}catch{savable=false;S.starting=true}
@@ -4603,7 +4640,7 @@ function recalc(){stats=buildStats();S.hp=Math.min(S.hp,stats.h)}
 recalc();applyLook();if(S.hp<=0)S.hp=stats.h;
 function save(){if(restoring)return;S.historyZone=zone;S.historySite=huntSite;S.history=pace;S.snooze=quietUntil;S.x=player.x;S.z=player.z;S.time=Date.now();try{localStorage.setItem(key,JSON.stringify(S))}catch{savable=false}}
 function money(g,o,v){S.gold+=g;S.ore+=o;S.soul+=v}
-function xp(n){S.xp+=n;while(S.xp>=need()){S.xp-=need();S.lvl++;openSkills();recalc();S.hp=stats.h;if(!offline)toast('Ур. '+S.lvl+(learnAt.includes(S.lvl)?' · Откройте умения [K]':' · Новый уровень'))}}
+function xp(n){S.xp+=n;while(S.xp>=need()){S.xp-=need();S.lvl++;openSkills();recalc();S.hp=stats.h;if(!offline)toast('Ур. '+S.lvl+(amuletRanks.some(r=>r.level===S.lvl)?' · Доступен новый ранг амулетов':learnAt.includes(S.lvl)?' · Откройте умения [K]':' · Новый уровень'))}}
 function zoneEnemy(i,elite){return {i,max:lands[i][3]*(elite?3.05:1),atk:lands[i][4]*(elite?1.37:1),name:elite?bosses[i]:monsters[i],level:lands[i][elite?2:1]}}
 const species=names.map(a=>a.slice(0,-1));
 function packPoints(i){
@@ -5518,7 +5555,7 @@ function validateHero(data){
  for(let k of ['gold','ore','soul','xp','kills','elites','q','trips','tonic'])check(valid(a[k]));
  check(Number.isFinite(a.hp)&&a.hp>=0&&Number.isFinite(a.x)&&Number.isFinite(a.z)&&Math.abs(a.x)<=63&&a.z>=-948&&a.z<=148);
  if(a.quality!==undefined)check(arr(a.quality,8,2));
- check(arr(a.tier,8,5)&&arr(a.gear,8,18)&&arr(a.dolls,3,5)&&arr(a.seen,null,39)&&arr(a.found,null,11));
+ check(arr(a.tier,8,5)&&arr(a.gear,8,18)&&arr(a.dolls,dolls.length,amuletRanks.length)&&arr(a.seen,null,39)&&arr(a.found,null,11));
  check(Array.isArray(a.worn)&&a.worn.length===4&&a.worn.every((v,n)=>v===-1||a.found.includes(v)&&v%4===n));
  check(Array.isArray(a.books)&&a.books.length===3&&a.books.every((b,w)=>validBook(b,w,arr,valid)));
  if(a.origin!==undefined)check(valid(a.origin,2));
@@ -5727,7 +5764,7 @@ function marketPanel(){
    (ok?cost(p):'')+'</div>'+btn('buy '+j,sold?'Продано':ok?'Купить':'Уже есть',ok&&S.gold>=p)+'</div>'
  }).join('')+btn('tocraft','В кузницу ›',true,'outline wide')
 }
-const enchantPrice=n=>[Math.round(390*1.45**n),3+3*n,0],priceSkill=i=>[Math.round(185*(i>=6?1+(i-5)*3:1)*1.66**Math.max(0,S.skills[i]-1)),Math.max(1,S.skills[i]),0],priceDoll=i=>[i===1?liaraPrices[S.dolls[1]]:400*(1+S.dolls[i]),0,5*2**S.dolls[i]];
+const enchantPrice=n=>[Math.round(390*1.45**n),3+3*n,0],priceSkill=i=>[Math.round(185*(i>=6?1+(i-5)*3:1)*1.66**Math.max(0,S.skills[i]-1)),Math.max(1,S.skills[i]),0];
 const afford=a=>S.gold>=a[0]&&S.ore>=a[1]&&S.soul>=a[2];
 function btn(a,txt,ok=true,style='gold'){return '<button class="'+style+'" data-act="'+a+'" '+(ok?'':'disabled')+'>'+txt+'</button>'}
 function buy(a,c,txt){return '<div class="between">'+cost(...c)+btn(a,txt,afford(c))+'</div>'}
@@ -5776,12 +5813,34 @@ function ladder(i){
  const detail=g<0?'':'<div class="inspectCard rank'+g+'">'+gearIcon(i,g,null,0)+'<div><strong>'+items[i]+' · '+tiers[g]+'</strong><small>'+(g===equipped?'Надето':g>availableGrade()?'Откроется с '+gradeLevel[g]+' ур.':'Доступно с '+gradeLevel[g]+' ур.')+'</small><small>Без улучшений · '+itemBenefits(i,pieceBase(invKey(i),g))+'</small><small>'+(g?'Заточка до +'+enchantCap[g]:'Без заточки')+'</small></div><button data-act="inspect '+g+'" aria-label="Закрыть просмотр">×</button></div>';
  return '<div class="inspectHint">Нажмите на грейд для осмотра</div><div class="gradeRoad">'+choices+'</div>'+detail
 }
-function canGrowDoll(j){return S.dolls[j]<5&&(j!==1||S.lvl>=liaraLevels[S.dolls[j]])}
-function dollOffer(j){
- const n=S.dolls[j];if(n>=5)return '<small>Максимальный уровень</small>';
- const price=priceDoll(j),unlocked=canGrowDoll(j);
- const label=!unlocked?'С ур. '+liaraLevels[n]:n?(j===1?'До +'+dollPercent(j,n+1)+'%':'Улучшить'):S.loadout.amulets.length<S.loadout.amuletSlots?'Призвать и надеть':'Призвать в запас';
- return '<div class="between">'+cost(...price)+btn('doll '+j,label,unlocked&&afford(price))+'</div>'
+function dollOffer(i){
+ const n=S.dolls[i],next=amuletRanks[n],name=['Атака','Золото с охоты','Урон по элите'][i];
+ const steps=amuletRanks.map((r,k)=>'<div class="'+(k<n?'earned':k===n?'upcoming':'')+'"><span>'+(k+1)+'</span><span>'+r.level+'</span><b>+'+r.effects[i]+'%</b></div>').join('');
+ const ladder='<details class="amuletPlan"><summary>Все ранги · до +'+amuletRanks.at(-1).effects[i]+'%</summary><div class="amuletRows"><div><span>Ранг</span><span>Ур. героя</span><span>'+name+'</span></div>'+steps+'</div></details>';
+ if(!next)return '<div class="amuletMax">Максимальный ранг · '+n+'</div>'+ladder;
+ const price=priceDoll(i),open=canGrowDoll(i),short=[];
+ if(S.gold<price[0])short.push(fmt(price[0]-S.gold)+' зол.');
+ if(S.soul<price[2])short.push(fmt(price[2]-S.soul)+' камн. душ');
+ const label=n?'Улучшить до ранга '+(n+1):S.loadout.amulets.length<S.loadout.amuletSlots?'Призвать и надеть':'Призвать в запас';
+ const gate=!open?'Нужен ур. героя '+next.level+' · сейчас '+S.lvl:short.length?'Не хватает '+short.join(' и '):'';
+ const benefit='<div class="amuletGain"><span>'+name+'</span><b>'+(n?'+'+dollPercent(i,n)+'% <span>→</span> ':'')+'<strong>+'+next.effects[i]+'%</strong></b></div>';
+ return benefit+'<div class="between amuletBuy">'+cost(...price)+btn('doll '+i,label,open&&afford(price))+'</div>'+
+ (gate?'<small class="amuletGate">'+gate+'</small>':'')+ladder
+}
+// Keep the open card up to date if auto-hunting unlocks a rank.
+function refreshAmuletOffer(){
+ const i=panel==='dolls'?dollChoice:panel==='gear'&&invPick?.type==='dollItem'?invPick.id:-1;
+ if(i<0)return;
+ const el=$('amuletOffer');if(!el)return;
+ const values=[i,S.dolls[i],S.lvl,S.gold,S.ore,S.soul].join('/');
+ if(el.dataset.values===values)return;
+ el.dataset.values=values;
+ $('purse').innerHTML=wallet();
+ const html=dollOffer(i);
+ if(el.cache===html)return;
+ const expanded=el.querySelector('details')?.open;
+ el.innerHTML=html;el.cache=html;
+ if(expanded)el.querySelector('details').open=true
 }
 function tonicPanel(){
  const label=S.tonic?'Осталось побед · '+S.tonic:S.lvl<tonicLevel?'С уровня '+tonicLevel:'Создать и выпить';
@@ -5883,6 +5942,7 @@ function paintAttack(){
  button.innerHTML=invKeyIcon(S.arm,piece)
 }
 function hud(){
+ if(panel==='dolls'||panel==='gear')refreshAmuletOffer();
  if(partOrder)refreshTrade();
  if(panel==='skills'&&schoolTab===2&&promotionBlock!==changeBlock())drawPanel();
  if(panel==='gear'&&invPick){
