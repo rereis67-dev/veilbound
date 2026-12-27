@@ -3165,7 +3165,20 @@ function updateHuntSite(){
 const maxGap=5;
 const canFight=e=>e.level<=S.lvl+maxGap;
 const gapSteps=e=>Math.max(0,e.level-S.lvl-1);
-const dealtFactor=e=>canFight(e)?1/(1+.17*gapSteps(e)**1.5):0;
+// Ordinary enemies already gain HP and attack with level. Apply a light
+// additional handicap through +4 and keep +5 a stretch for a geared hero.
+// Index 0 covers all opponents up to and including one level above us.
+const normalDealt=[1,.97,.92,.85,.70];
+const normalTaken=[1,1.03,1.07,1.12,1.28];
+function dealtFactor(e){
+ if(!canFight(e))return 0;
+ const step=gapSteps(e);
+ return e.elite?1/(1+.17*step**1.5):normalDealt[step]
+}
+function takenFactor(e){
+ const step=gapSteps(e);
+ return e.elite||!canFight(e)?1+Math.min(2,step*.21):normalTaken[step]
+}
 function tooStrong(e){
  toast('Цель ур. '+e.level+' · нужен ур. '+(e.level-maxGap)+' или выше')
 }
@@ -3180,7 +3193,7 @@ const guardTime=()=>3+.52*S.skills[4];
 function incomingHit(foe,mode='expected'){
  const c=stats.coat,mage=foe.kind===5,dodge=mage?0:c.dodge/100;
  if(mode==='live'&&dodge&&rand()<dodge)return 0;
- const raw=Math.max(foe.atk*.13,foe.atk-stats.d)*(1+Math.min(2,gapSteps(foe)*.21));
+ const raw=Math.max(foe.atk*.13,foe.atk-stats.d)*takenFactor(foe);
  return raw*(1-(mage?c.magic:c.phys)/100)*(mode==='expected'?1-dodge:1)
 }
 function damageRate(w=S.arm,s=stats){
