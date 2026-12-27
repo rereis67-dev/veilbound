@@ -3,7 +3,7 @@
 #where{position:absolute;top:26px;left:50%;translate:-50% 0;display:grid;justify-items:center;text-shadow:0 2px 5px #000,0 0 12px #000;gap:8px;white-space:nowrap}#zoneName{font-size:clamp(22px,2vw,32px);letter-spacing:.9px;display:flex;align-items:center;gap:12px;color:#fff0cc}#zoneName:before,#zoneName:after{content:"";width:4vw;height:6px;background:linear-gradient(90deg,transparent,#f3ce88);clip-path:polygon(0 41%,86% 41%,93% 0,100% 50%,93% 100%,86% 59%,0 59%)}#zoneName:after{transform:rotate(180deg)}#zoneSub{font-size:12px;letter-spacing:2px;color:#e8d9be;text-transform:uppercase}
 #wallet,#purse,.cost,.money{display:flex;align-items:center;gap:14px}#wallet{position:absolute;top:24px;right:197px;border:1px solid #a08c645e;background:linear-gradient(90deg,#13161bc7,#0b1019de);padding:4px 12px 4px 6px;border-radius:3px}.money{gap:5px;font:bold 15px Georgia;color:#ffdea1;font-variant-numeric:tabular-nums}.money i{width:26px;box-shadow:none;mix-blend-mode:screen}.money:nth-child(2){color:#a6e2ff}.money:nth-child(3){color:#ddb5ff}
 #map{position:absolute;right:25px;top:22px;width:146px;height:146px;border-radius:100%;border:2px solid #cfaf74;box-shadow:0 0 0 4px #12171c,0 0 0 5px #a28a63,0 4px 20px #0009;background:#101922}#map canvas{width:100%;height:100%;border-radius:50%}#north{position:absolute;top:-13px;left:50%;translate:-50%;font:bold 13px Georgia;text-shadow:0 1px 4px black;color:#ffdc91}#map small{position:absolute;bottom:-12px;left:50%;translate:-50%;width:91px;background:#121822;border:1px solid #ae915f;color:#ffe4af;padding:5px}#map kbd{margin-left:4px;padding:0 3px}
-#side{position:absolute;top:51%;right:19px;translate:0 -50%;display:grid;gap:clamp(7px,1.8vh,19px)}#side button{display:grid;justify-items:center;gap:3px;font-size:13px;color:#fff3d4;text-shadow:0 2px 3px #000,0 0 5px #000}#side i{width:47px;height:47px;border:1px solid #c4a576;background:linear-gradient(145deg,#414047,#11151e 60%,#232732);border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 3px #111823,0 2px 6px #0008;color:#ffd996}#side svg{width:26px;height:26px;filter:drop-shadow(0 2px 2px black)}
+
 #mission{position:absolute;bottom:36px;left:28px;width:clamp(210px,22vw,325px);text-shadow:0 2px 4px black}#quest{width:100%;border-left:2px solid #dfa753;border-top:1px solid #d5b37945;background:linear-gradient(90deg,#0a101be0,#0a101b86 75%,transparent);text-align:left;padding:12px 12px 14px;display:grid;gap:7px}#quest strong{font-size:19px;color:var(--gold)}#quest span{font-size:13px}#quest b{color:var(--gold);margin-left:8px}#log{font:13px/1.7 Arial;height:66px;display:flex;flex-direction:column;justify-content:end;gap:2px;color:#ffdb92;margin:5px 0 0 2px}#log div{animation:fade 9s forwards}@keyframes fade{80%{opacity:1}100%{opacity:0}}
 #dock,#quick,#auto,#hints,#help{display:flex;align-items:center;justify-content:center}#dock{position:absolute;bottom:54px;left:50%;translate:-50%;gap:16px;background:linear-gradient(90deg,transparent,#0b111bce 12%,#0b111bca 88%,transparent);padding:5px 12px}#quick{gap:10px}.slot{position:relative;width:clamp(48px,4.35vw,68px);aspect-ratio:1;border:1px solid #dcb876;box-shadow:0 0 0 3px #070b12,0 0 0 4px #847153,0 3px 14px #000;border-radius:4px}.slot i{width:100%;display:block}.slot kbd,.slot b,.cell b{position:absolute;background:#100f15ed;color:#fff1cd;border:1px solid #998159;bottom:-5px;left:-5px;font:12px Arial;padding:2px 5px;border-radius:2px}.slot em{position:absolute;inset:0;display:grid;place-items:center;font:23px Georgia;color:white;text-shadow:1px 1px 3px black}.slot b{bottom:0;right:0;left:auto;font-size:10px;border:0}
 #attack{border:2px solid #f4cf92;color:#ffda96;border-radius:50%;width:76px;height:76px;display:grid;place-items:center;box-shadow:0 0 0 3px #16131a,0 0 0 4px #8d7549,0 2px 16px black,inset 0 0 0 4px #16131a;background:radial-gradient(#813b26,#391914 66%,#1e0c0d)}#attack svg{width:41px;height:41px}
@@ -11,10 +11,10 @@
 #hints{position:absolute;bottom:17px;left:50%;translate:-50%;gap:9px;color:#cec9bf;font-size:12px;white-space:nowrap;text-shadow:0 2px 4px black}#help{position:absolute;right:28px;bottom:30px;gap:10px}#help button,#close{width:35px;height:35px;border:1px solid #998664a3;color:#efd9af;border-radius:50%;background:#0e131bbd;display:grid;place-items:center;font:20px Georgia}#help svg{width:19px}
 .enemy{position:absolute;translate:-50% -100%;display:grid;justify-items:center;gap:4px;font-size:12px;font-weight:600;color:#ffdad0;text-shadow:0 1px 3px black,1px 1px 2px black;white-space:nowrap;padding:7px}.enemy em{font-weight:400;font-style:normal;color:#ecdbb9}.enemy i{width:85%;height:5px;background:#280e11;box-shadow:0 0 0 1px #120d0d}.enemy b{display:block;background:#d03c33;height:100%}.enemy.elite{color:#ffc96b}.enemy.selected{font-size:14px;color:#ffe3ac}.enemy.selected i{height:7px;box-shadow:0 0 0 1px #ffc681}.enemy.selected:after{content:'▼';color:#ffcc78}.popup{position:absolute;font:bold 26px Georgia;animation:fly 1.1s forwards;text-shadow:0 2px 3px black;color:#fef6da}.crit{color:#ffd660;font-size:34px}.red{color:#ff8975}.green{color:#85eab4}@keyframes fly{from{opacity:0;transform:scale(.6)}15%{opacity:1;transform:translateY(-16px)}to{transform:translateY(-80px);opacity:0}}#toast{position:fixed;z-index:20;top:16%;left:50%;translate:-50%;color:#ffe3a8;font:18px Georgia;text-shadow:0 2px 4px black;background:linear-gradient(90deg,transparent,#090c14df 18%,#090c14df 82%,transparent);padding:12px 50px;text-align:center;opacity:0;transition:opacity .23s;width:max-content;max-width:95vw}
 #cover{background:#0005;pointer-events:auto;display:flex;justify-content:flex-end;align-items:center;padding:18px;z-index:4}#cover[hidden]{display:none}#panel{max-height:100%;width:min(460px,100%);display:flex;flex-direction:column;box-shadow:inset 0 0 0 4px #0d1015,0 0 0 1px #251e12,0 12px 60px black;border:1px solid #b3955d;background:radial-gradient(ellipse at 45% 0,#242b38,#0c1119 73%);padding:21px;pointer-events:auto;border-radius:4px}header,.row,.between{display:flex;align-items:center;justify-content:space-between;gap:10px}h2{font-size:27px;margin:0;color:#ffdfa6}#close{font:27px/1 Arial}#purse{margin:13px 0;padding:9px 0;border-block:1px solid #99835355}#content{overflow:auto;scrollbar-width:thin;scrollbar-color:#847054 #151923;line-height:1.42;overscroll-behavior:contain}#content p{margin:6px 0 13px;color:#bdc4ce;font-size:13px}h3{color:#fedb9b;font-size:20px;margin:13px 0 7px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cell{position:relative;border:1px solid #49505c;background:#10131c;border-radius:4px;padding:4px;font-size:11px;line-height:1.6}.cell i{width:100%;display:block;box-shadow:none}.cell.selected,.row.selected{border-color:#ebc783;box-shadow:inset 0 0 10px #e6c78d39}.cell b{left:auto;right:4px;bottom:24px}.rank1{color:#91ceff!important}.rank2{color:#cf99ff!important}.cost{gap:8px;flex-wrap:wrap}.cost .money{font-size:14px}.cost .money i{width:20px}.row{border:1px solid #81705759;padding:10px;margin-bottom:8px;background:#090d1466;border-radius:3px;text-align:left;width:100%}.row>div{flex:1}.row small,.row strong{display:block;line-height:1.45}.row strong{color:#ffe4b7;font:17px Georgia;margin-bottom:4px}.row small{font-size:12px}.gold,.outline{padding:10px 13px;min-height:39px;font:600 13px Arial}.outline{border:1px solid #89734d;color:#ebcb97;background:#171c25;border-radius:3px}.wide{width:100%;margin-top:8px}.splash{height:144px;position:relative;background:linear-gradient(90deg,#111722f5,#11172230),var(--land) center 45%/cover;display:flex;align-items:center;padding:13px;margin-bottom:12px;overflow:hidden}.splash img{position:absolute;width:51%;right:0;top:-1%}.splash div{z-index:1;text-shadow:0 1px 4px #000}.splash strong{display:block;color:#ffdda0;font:25px Georgia}.splash p{color:white!important;margin:6px 0!important}.tag{color:#92edbb;font:12px Arial}.data{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0}.data span{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff16;padding:6px;color:#b8c4d4}.data b{color:#ffde9a}#joystick{display:none}
-@media(max-height:710px),(max-width:1070px){#side{gap:8px;top:54%}#side i{width:39px;height:39px}#side svg{width:22px}#map{width:110px;height:110px}#wallet{right:152px;gap:9px;top:16px}#profile{scale:.85;transform-origin:left top;left:17px;top:17px}#dock{scale:.88;bottom:40px}#mission{bottom:15px;left:14px;font-size:12px}#quest strong{font-size:16px}#quest span{font-size:11px}#log{font-size:11px}#where{top:20px}#hints{bottom:10px}}
-@media(max-width:900px),(max-height:580px){#wallet{top:88px;left:12px;right:auto;padding:2px 4px;gap:5px}#wallet .money{font-size:12px}#wallet .art{width:19px}#profile{scale:.73}#map{width:82px;height:82px;right:14px;top:14px}#map small{font-size:11px;width:62px;padding:2px}#map kbd,#log,#hints{display:none}#side{right:10px;gap:7px;top:50%}#side i{width:36px;height:36px}#side button{font-size:10px}#where{top:15px}#zoneName{font-size:18px}#zoneSub{font-size:10px}#dock{bottom:6px;scale:.8}#help{bottom:89px;right:13px}#mission{left:10px;bottom:auto;top:124px;width:170px}#quest{padding:6px;gap:3px}#quest strong{font-size:14px}#quest span{font-size:11px}#joystick{display:grid;place-items:center;position:absolute;width:92px;height:92px;bottom:98px;left:20px;border:1px solid #dec69c7a;border-radius:50%;background:#10162066;pointer-events:auto;touch-action:none}#joystick i{border-radius:50%;width:39px;height:39px;background:#d7c49a61;border:1px solid #ffe5b7a3}#cover{padding:6px}#panel{padding:14px}}
-@media(max-width:620px){#where{top:121px}#zoneName{font-size:19px}#mission{top:auto;bottom:217px}#dock{scale:1;width:100%;gap:10px;bottom:13px;padding:0 6px}#quick{gap:7px}.slot{width:11.1vw}#attack{height:13.8vw;width:13.8vw}#attack svg{width:7vw}#auto{font-size:13px;width:25vw;gap:3px;height:42px}#auto svg{width:14px}#side{top:47%}#toast{top:23%;font-size:15px}#map small{font-size:10px}.enemy{font-size:10px}#help{bottom:105px}#panel{font-size:13px}.row{padding:7px;gap:7px}.row strong{font-size:15px}.row i{--sz:38px}.outline,.gold{padding:8px}#sky{background-size:auto,auto 48%}}
-@media(max-height:565px){#side{display:flex;right:100px;top:77px}#side button{font-size:0}#side i{width:31px;height:31px}#side svg{height:19px}#mission{top:123px}#help{bottom:12px}#joystick{bottom:14px;width:80px;height:80px}#dock{scale:.71;bottom:-5px}#where{top:12px}#toast{top:30%}}
+@media(max-height:710px),(max-width:1070px){#map{width:110px;height:110px}#wallet{right:152px;gap:9px;top:16px}#profile{scale:.85;transform-origin:left top;left:17px;top:17px}#dock{scale:.88;bottom:40px}#mission{bottom:15px;left:14px;font-size:12px}#quest strong{font-size:16px}#quest span{font-size:11px}#log{font-size:11px}#where{top:20px}#hints{bottom:10px}}
+@media(max-width:900px),(max-height:580px){#wallet{top:88px;left:12px;right:auto;padding:2px 4px;gap:5px}#wallet .money{font-size:12px}#wallet .art{width:19px}#profile{scale:.73}#map{width:82px;height:82px;right:14px;top:14px}#map small{font-size:11px;width:62px;padding:2px}#map kbd,#log,#hints{display:none}#where{top:15px}#zoneName{font-size:18px}#zoneSub{font-size:10px}#dock{bottom:6px;scale:.8}#help{bottom:89px;right:13px}#mission{left:10px;bottom:auto;top:124px;width:170px}#quest{padding:6px;gap:3px}#quest strong{font-size:14px}#quest span{font-size:11px}#joystick{display:grid;place-items:center;position:absolute;width:92px;height:92px;bottom:98px;left:20px;border:1px solid #dec69c7a;border-radius:50%;background:#10162066;pointer-events:auto;touch-action:none}#joystick i{border-radius:50%;width:39px;height:39px;background:#d7c49a61;border:1px solid #ffe5b7a3}#cover{padding:6px}#panel{padding:14px}}
+@media(max-width:620px){#where{top:121px}#zoneName{font-size:19px}#mission{top:auto;bottom:217px}#dock{scale:1;width:100%;gap:10px;bottom:13px;padding:0 6px}#quick{gap:7px}.slot{width:11.1vw}#attack{height:13.8vw;width:13.8vw}#attack svg{width:7vw}#auto{font-size:13px;width:25vw;gap:3px;height:42px}#auto svg{width:14px}#toast{top:23%;font-size:15px}#map small{font-size:10px}.enemy{font-size:10px}#help{bottom:105px}#panel{font-size:13px}.row{padding:7px;gap:7px}.row strong{font-size:15px}.row i{--sz:38px}.outline,.gold{padding:8px}#sky{background-size:auto,auto 48%}}
+@media(max-height:565px){#mission{top:123px}#help{bottom:12px}#joystick{bottom:14px;width:80px;height:80px}#dock{scale:.71;bottom:-5px}#where{top:12px}#toast{top:30%}}
 #wallet[data-bonus]:not([data-bonus=""]):after{content:attr(data-bonus);position:absolute;top:100%;right:0;padding:4px 6px;background:#151d22cd;color:#f6cc7a;font-size:11px}
 #sky{background-size:100% 100%;background-repeat:no-repeat}#sky:after{content:"";position:absolute;inset:0;background:var(--land) center top/cover no-repeat;filter:var(--tint);z-index:-1;height:46%}#sky{isolation:isolate}#sky:after{z-index:-1;mask-image:linear-gradient(black 0%,transparent 48%)}
 #toast{pointer-events:none}#panel .row strong{overflow-wrap:anywhere}
@@ -72,7 +72,7 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
 .training{margin:8px 0;padding:8px 11px;background:#0d131abf;border-left:2px solid #c79a58;color:#f1d8ab;line-height:1.45}.training small{display:block;margin-top:3px}.training.danger,#zoneSub.danger{color:#ffb69a}
 
 @media(max-width:620px) and (min-height:566px) and (max-height:659px){
- #mission{width:118px;bottom:186px}#quest{padding:3px}#quest strong{font-size:11px}#quest span{font-size:10px}#joystick{width:76px;height:76px;left:13px}#side{gap:3px;right:6px}
+ #mission{width:118px;bottom:186px}#quest{padding:3px}#quest strong{font-size:11px}#quest span{font-size:10px}#joystick{width:76px;height:76px;left:13px}
 }
 @media(max-width:620px){#dock{bottom:max(13px,env(safe-area-inset-bottom))}#help{bottom:calc(105px + max(0px,env(safe-area-inset-bottom) - 13px))}}
 @media(max-height:565px){#dock{bottom:0}#help{bottom:auto;right:max(10px,env(safe-area-inset-right))}#joystick{left:max(20px,env(safe-area-inset-left))}}
@@ -409,7 +409,7 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
  .smithHint,.smithTarget{margin:7px 0 4px;font-size:12px}
 }
 
-#side button.canCraft i{border-color:#89ecb0;color:#89ecb0;box-shadow:0 0 10px #79ecad99}
+
 
 .bracelet .kitHead{margin-top:0}
 .bracelet .kitOption span{font:14px Georgia;color:#f1d8af;text-transform:capitalize}
@@ -516,7 +516,7 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
 .pathStep.on>b{border-color:#7ee2b1;color:#7ee2b1}
 .pathStep strong,.pathLock{color:#f5d297;font:17px Georgia}
 .pathLock{text-align:center}
-#side .classReady i{border-color:#fdcd74;box-shadow:0 0 12px #ffc75d99}
+
 @media(max-width:440px),(max-height:735px){
  .origin .paths small{font-size:11px}.origin .paths b{font-size:16px}
  .school .upgradeTabs button{padding:3px;font-size:13px}
@@ -574,7 +574,7 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
  #huntProgress:not([hidden]){padding:5px 14px;gap:6px}
  #huntProgress small{font-size:clamp(11px,3vw,13px);letter-spacing:0}
  #toast{top:max(27%,calc(var(--rail) + var(--radar) + 108px));max-width:98%;white-space:normal;text-align:center}
- #side{top:max(49%,calc(var(--rail) + var(--radar) + 174px))}
+
 }
 @media (orientation:portrait) and (max-width:365px){
  #wallet .phoneFunds .money{font-size:11px;gap:1px}
@@ -591,14 +591,14 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
  #profile{scale:.67;top:calc(var(--rail) + 10px)}
  #map{top:calc(var(--rail) + 10px)}
  #where{top:calc(var(--rail) + var(--radar) + 24px)}
- #side{gap:4px;top:50%}
- #side i{width:32px;height:32px}
- #side svg{width:19px}
+
+
+
 }
 @media (orientation:portrait) and (max-height:590px){
- #side{display:grid;right:7px;top:54%;gap:5px}
- #side button{font-size:0}
- #side i{width:29px;height:29px}
+
+
+
  #mission{top:auto;bottom:152px}
  #help{bottom:75px;top:auto}
  #joystick{bottom:70px}
@@ -609,19 +609,143 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
 @media (min-width:621px) and (max-width:900px) and (orientation:portrait){
  #mission{top:auto;bottom:220px}
 }
+
+/* Collapsible navigation. The tab and panel move together. */
+main{--edge:max(12px,env(safe-area-inset-right));--base:max(12px,env(safe-area-inset-bottom));--leaf:178px;--cream:#ffe1a6}
+#side{
+ position:absolute;top:53%;right:env(safe-area-inset-right,0px);translate:100% -50%;
+ transition:translate .19s ease-out;z-index:8;pointer-events:none;width:var(--leaf)
+}
+.unfold #side{translate:0 -50%}
+#side #menuToggle{
+ display:grid;position:absolute;top:50%;translate:0 -50%;right:calc(100% - 1px);place-content:center;justify-items:center;gap:3px;
+ min-height:68px;width:50px;padding-left:3px;font:11px Arial;color:var(--cream);
+ border:1px solid #bc9f6dba;border-right:none;border-radius:24px 0 0 24px;
+ background:linear-gradient(90deg,#101a26f5,#111822e8);box-shadow:0 4px 16px #05091255
+}
+#side #menuToggle svg{stroke-width:2;width:19px;height:23px;transition:rotate .18s}
+.unfold #menuToggle svg{rotate:180deg}
+#menuBox{
+ pointer-events:auto;padding:6px 7px;overflow-y:auto;overscroll-behavior:contain;
+ max-height:calc(90dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ background:linear-gradient(145deg,#262e37fa,#111923fa 55%,#0e151dfc);
+ border:1px solid #bc9f6dba;border-radius:10px 0 0 10px;
+ box-shadow:inset 0 0 0 3px #0d121890
+}
+.unfold #menuBox{box-shadow:0 4px 16px #05091255,inset 0 0 0 3px #0d121890}
+#menuBox[aria-hidden=true],#menuBox[aria-hidden=true] button{pointer-events:none}
+#side button:focus-visible{outline-offset:-3px}
+#side #menuLinks button{
+ display:grid;position:relative;grid-template-columns:32px 1fr;align-items:center;justify-items:start;
+ text-align:left;gap:10px;width:100%;min-height:clamp(43px,6.1vh,55px);padding:0 4px;
+ font:14px/1.2 Arial;color:#f3e9d5;text-shadow:0 1px 3px #0007;border-top:1px solid #eddcb014
+}
+#side #menuLinks button:first-child{border-top-color:transparent}
+#side #menuLinks i{display:grid;place-items:center;width:30px;height:30px;box-shadow:none;background:none;border:0;color:var(--cream)}
+#side #menuLinks svg{width:23px;height:23px;filter:none}
+#side #menuLinks .canCraft i{color:#98eccb}
+#side .canCraft::after,#side .classReady::after,#side.promote #menuToggle::after{
+ content:"";position:absolute;width:6px;height:6px;border-radius:50%;right:4px;top:7px;background:#ffcf71;box-shadow:0 0 6px #ffbc47
+}
+#side .canCraft::after{background:#98eccb;box-shadow:0 0 6px #62f7bd}
+#side #help{position:static;display:flex;align-items:center;justify-content:space-around;gap:0;border-top:1px solid #ddbd8054;flex-direction:row;padding:3px 0}
+#side #help button{font:19px Georgia;border:0;border-radius:5px;background:none;box-shadow:none;color:#d7d9d7;width:39px;height:44px}
+#side #help #lens{font:600 13px Arial;width:45px}
+#side #help svg{height:19px;width:19px}
+@media(hover:hover){#side #menuBox button:hover{background:#e8d6ad0f;border-radius:5px}}
+#side #menuBox button:active{background:#d5b5781e}
+@media(prefers-reduced-motion:reduce){#side,#menuToggle svg{transition:none!important}}
+
+#quest{display:flex;gap:8px;align-items:center;padding:10px;border:0;border-left:2px solid #d5b475;border-radius:1px 5px 5px 1px;background:linear-gradient(90deg,#101721e6,#101721a8);min-height:42px;width:fit-content}
+#quest svg{width:19px;height:19px;flex-shrink:0;color:var(--cream)}
+#quest span{font:13px/1.35 Arial;color:#f6eaca}
+#huntProgress:not([hidden]){background:linear-gradient(90deg,transparent,#0d172295 12%,#0d172295 88%,transparent);padding:6px 19px}
+#huntProgress i{height:3px}
+#auto{font-family:Arial;font-weight:600;box-shadow:inset 0 1px #ffedc1,0 3px 8px #0003;background:linear-gradient(#f9d99e,#cca569);border-radius:6px}
+#auto.on{box-shadow:inset 0 1px #9fddbc35;background:#113831df}
+@media(max-width:900px) and (orientation:portrait){
+ main{--shelf:calc(var(--base) + clamp(88px,12vh,123px))}
+ #wallet{background:linear-gradient(180deg,#080e17e8,#0e1520a6);border-color:#d1ab682e;box-shadow:none}
+ #wallet .art{box-shadow:none}
+ #map small{display:none}
+ #map{box-shadow:0 0 0 2px #171c21,0 0 0 3px #b79a63,0 4px 10px #070a0f88;border-width:1px;top:calc(var(--rail) + 11px);right:14px}
+ #profile{top:calc(var(--rail) + 14px)}
+ #where{gap:0;top:calc(var(--rail) + var(--radar) + 22px);width:calc(100vw - 18px)}
+ #zoneButton{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:2px 9px;min-height:32px;white-space:normal}
+ #zoneName{font-size:clamp(17px,4.65vw,22px);letter-spacing:.15px}
+ #zoneName:before,#zoneName:after{display:none}
+ #zoneSub{font:12px Arial;text-transform:none;letter-spacing:.1px;color:#fff3da}
+ #zoneSub.danger{color:#ffbb9c}
+ #huntProgress:not([hidden]){min-height:32px}
+ #huntProgress small{font-size:clamp(11px,3.1vw,13px);color:#f3e6ca}
+ #mission{top:auto;left:var(--edge);bottom:calc(var(--shelf) + 88px);width:min(57vw,205px)}
+ #quest{padding:7px 10px;gap:7px}
+ #quest span{font-size:12px}
+ #joystick{left:19px;bottom:calc(var(--shelf) - 14px);background:#10191f42;border:1px solid #f8dfa456;box-shadow:inset 0 0 0 4px #0e192020;width:84px;height:84px}
+ #joystick i{width:36px;height:36px}
+ #dock{bottom:var(--base);scale:1;gap:2.2vw;padding:0 3vw;background:transparent;width:100%;max-width:568px}
+ #quick{gap:clamp(5px,1.6vw,10px)}
+ #quick button{width:min(10.9vw,59px);border-radius:6px;box-shadow:0 0 0 2px #0a1019ce,0 2px 7px #040b12b8;border-color:#e6bc7dba}
+ #quick button kbd{display:none}
+ #quick button b{border-radius:3px;font:10px Arial;padding:1px 3px;background:#0d131beb}
+ #attack{flex-shrink:0;width:min(13.5vw,68px);height:min(13.5vw,68px);border:1px solid #eaca8b;box-shadow:0 0 0 2px #140d0cda,inset 0 0 0 3px #200d0b77;background:radial-gradient(#94482e,#391914)}
+ #attack svg{height:53%;width:53%}
+ #auto{width:min(26vw,137px);font-size:clamp(11px,3.1vw,15px);gap:3px;height:clamp(40px,11vw,53px);letter-spacing:0}
+ #auto svg{width:13px}
+ #shade{background:linear-gradient(180deg,#080e16a1,transparent 26%,transparent 68%,#060b129c),radial-gradient(ellipse,transparent 45%,#040b1261)}
+ #toast{top:calc(var(--rail) + var(--radar) + 98px);padding:10px 16px}
+}
+@media(max-width:365px){
+ [data-layout="3"] #side #access button{width:56px;font-size:10px}
+ [data-layout="3"] #side #access button:first-child{width:74px}
+ #joystick{width:72px;height:72px;left:14px}
+}
+@media(max-height:680px) and (orientation:portrait){
+ #mission{bottom:calc(var(--shelf) + 73px);width:46vw}
+ #quest{min-height:38px;padding:5px 7px}
+ #joystick{width:72px;height:72px;left:14px}
+ #quest span{font-size:11px}
+
+}
+
+@media(max-width:580px) and (orientation:portrait){
+ .unfold #mission{max-width:calc(100vw - 210px)}
+}
+@media(max-width:380px) and (orientation:portrait){
+ .unfold #quest span{display:none}
+ .unfold #quest{min-width:42px;justify-content:center}
+ .unfold #advance,.unfold #drop{visibility:hidden}
+}
+@media(max-height:650px) and (orientation:portrait){
+ .unfold #where{visibility:hidden}
+ #side{top:55%}
+}
+@media(orientation:landscape) and (max-height:570px){
+ #side{top:50%}
+ #side #menuLinks button{min-height:clamp(33px,10vh,43px)}
+ #side #help button{height:37px}
+ #menuBox{max-height:calc(100dvh - 10px)}
+ #joystick{bottom:var(--base)}
+}
+@media(orientation:landscape) and (max-height:570px) and (max-width:730px){
+ #dock{scale:.66}
+ #joystick{left:9px;width:65px;height:65px}
+}
 </style></head>
 <body><div id="loading"><h1>VEILBOUND</h1><div id="loadtext">Сумрачные земли · Загружаем мир…</div></div>
 <div id="sky"></div><canvas id="scene"></canvas><div id="shade"></div><div id="labels"></div>
 <main>
-<button id="profile" data-panel="gear"><span class="portrait"><i class="art" style="--x:0%;--y:66.67%"></i><b id="level"></b></span>
+<button id="profile" aria-label="Снаряжение персонажа" data-panel="gear"><span class="portrait"><i class="art" style="--x:0%;--y:66.67%"></i><b id="level"></b></span>
 <span class="info"><span class="name">Каэль <small id="bm"></small></span><span class="bar"><i id="hp"></i><b id="hptext"></b></span><span class="bar exp"><i id="xp"></i><b id="exptext"></b></span></span></button>
 <div id="where"><button id="zoneButton" data-panel="map"><span id="zoneName"></span><small id="zoneSub"></small></button><button id="huntProgress" data-panel="huntInfo" hidden><small></small><i></i></button></div>
 <button id="wallet" data-panel="funds" aria-label="Ресурсы и бонусы"></button>
-<button id="map" data-panel="map"><canvas id="radar" width="312" height="312"></canvas><span id="north">С</span><small>Карта <kbd>M</kbd></small></button>
-<div id="side"></div>
+<button id="map" aria-label="Карта мира" data-panel="map"><canvas id="radar" width="312" height="312"></canvas><span id="north">С</span><small>Карта <kbd>M</kbd></small></button>
+<nav id="side" aria-label="Меню персонажа">
+<button id="menuToggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="menuBox"></button>
+<div id="menuBox" inert aria-hidden="true"><div id="menuLinks"></div><div id="help"><button id="lens" type="button">2.5D</button><button data-panel="transfer" title="Перенос героя · P" aria-label="Перенос героя">⇅</button><button data-panel="help" title="Управление" aria-label="Управление">?</button><button id="sound" aria-label="Звук" title="Звук"></button></div></div></nav>
 <div id="mission"><button id="drop" data-panel="bag" hidden></button><div id="advance" hidden><button id="nextZone"><small>Следующая локация</small><strong></strong><span></span></button><button id="stay" title="Остаться здесь" aria-label="Остаться здесь">×</button></div><button id="quest"></button><div id="log"></div></div>
 <div id="dock"><div id="quick"></div><button id="attack" title="Атаковать ближайшего врага · Пробел"></button><button id="auto"></button></div>
-<input id="readSave" type="file" accept=".json,application/json" hidden><div id="help"><button id="lens" type="button">2.5D</button><button data-panel="transfer" title="Перенос героя · P" aria-label="Перенос героя">⇅</button><button data-panel="help" title="Управление">?</button><button id="sound" title="Звук"></button></div>
+<input id="readSave" type="file" accept=".json,application/json" hidden>
 <div id="hints"><kbd>WASD</kbd> Бег <b>·</b> <kbd>Shift</kbd> Спринт <b>·</b> Мышь — камера <b>·</b> <kbd>Пробел</kbd> Атака <b>·</b> <kbd>V</kbd> Скрыть интерфейс</div>
 <div id="joystick"><i></i></div><div id="toast"></div><div id="pops"></div></main>
 <div id="cover" hidden><section id="panel"><header><h2 id="title"></h2><button id="close" aria-label="Закрыть">×</button></header><div id="purse"></div><div id="content"></div></section></div>
@@ -4818,7 +4942,7 @@ function drawPace(){
  assessHunt();
  const status=progressReason||'Охота';
  block.classList.toggle('review',pace.length===10&&suggested<0);
- const caption=status+' · '+pace.length+'/10';
+ const caption=pace.length===10?status:'Охота · '+pace.length+'/10';
  if(block.firstElementChild.textContent!==caption){
   block.firstElementChild.textContent=caption;
   block.setAttribute('aria-label',caption+'. Подробнее об охоте');
@@ -5009,11 +5133,35 @@ paths.bow='M4 4Q21 4 20 20L4 4M3 21L19 5M14 5H19V10M4 17L3 21L7 20';
 paths.staff='M2 22L14 10M7 14L10 17M11 10L14 13M11 4Q9 13 20 13M14 6L17 10L21 7L22 2L17 3Z';
 const sigil=j=>svg(['swords','bow','staff'][j]);
 function satchel(){return btn('bag','Комплекты  ·  '+S.found.length+'/12  [B]',true,'outline wide')}
-const nav={gear:'Снаряжение',skills:'Умения',dolls:'Куклы',craft:'Кузница',market:'Биржа'},titles={...nav,funds:'Ресурсы',huntInfo:'Итоги охоты',start:'Выберите свой путь',socketPanel:'Новая ячейка',plans:'Добыча',spirits:'Агатионы',signs:'Знаки земель',transfer:'Перенос героя',bag:'Комплекты',map:'Карта мира',help:'Управление',offline:'Итоги автоохоты',quest:'Журнал заданий'};
+const nav={gear:'Снаряжение',skills:'Умения',dolls:'Амулеты',spirits:'Агатионы',craft:'Кузница',market:'Биржа'},titles={...nav,funds:'Ресурсы',huntInfo:'Итоги охоты',start:'Выберите свой путь',socketPanel:'Новая ячейка',plans:'Добыча',signs:'Знаки земель',transfer:'Перенос героя',bag:'Комплекты',map:'Карта мира',help:'Управление',offline:'Итоги автоохоты',quest:'Журнал заданий'};
 let panel='',sel=0,slot=0,chosen=0,toastTimer,drag=null,lastLook=-1e6,ac=null,prevHUD='',lastZone=-1;
-$('side').innerHTML=Object.entries(nav).map(([k,v])=>'<button data-panel="'+k+'"><i>'+svg(k)+'</i>'+v+'</button>').join('');
+paths.spirits='M12 3 8 10l4 7 4-7z M6 7 1 5l2 7 5 4 M18 7l5-2-2 7-5 4 M8 19l4 3 4-3';
+paths.chev='M14 5l-7 7 7 7';
+paths.scroll='M5 5q0-2 2-2h13q-3 0-3 4v11q0 3-3 3H4q-2 0-2-4h10q0 4 3 4 M5 17V5 M9 8h5 M9 12h4 M17 7h5q0-4-2-4';
+const menuRoot=document.querySelector('main'),tabButton=$('menuToggle'),drawer=$('menuBox');
+$('menuLinks').innerHTML=Object.entries(nav).map(([k,v])=>'<button data-panel="'+k+'"><i>'+svg(k)+'</i><span>'+v+'</span></button>').join('');
+tabButton.innerHTML=svg('chev')+'<span>Меню</span>';
+function menuOpen(){return menuRoot.classList.contains('unfold')}
+function setMenu(open){
+ if(open===menuOpen())return;
+ if(!open&&drawer.contains(document.activeElement))tabButton.focus({preventScroll:true});
+ menuRoot.classList.toggle('unfold',open);
+ drawer.inert=!open;
+ drawer.setAttribute('aria-hidden',String(!open));
+ tabButton.setAttribute('aria-expanded',String(open));
+ tabButton.setAttribute('aria-label',open?'Свернуть меню':'Открыть меню');
+ tabButton.lastElementChild.textContent=open?'Скрыть':'Меню'
+}
+tabButton.onclick=()=>setMenu(!menuOpen());
+document.addEventListener('pointerdown',e=>{
+ if(menuOpen()&&e.target!==canvas&&!$('side').contains(e.target))setMenu(false)
+},true);
+$('side').addEventListener('focusout',e=>{
+ if(e.relatedTarget&&!$('side').contains(e.relatedTarget))setMenu(false)
+});
+
 $('attack').innerHTML=svg('swords');$('attack').onclick=()=>manual(-1);$('auto').onclick=()=>setAuto(!S.auto);
-$('sound').innerHTML=svg(S.mute?'mute':'audio');$('sound').onclick=()=>{S.mute=!S.mute;$('sound').innerHTML=svg(S.mute?'mute':'audio');play(3);save()};
+$('sound').innerHTML=svg(S.mute?'mute':'audio');$('sound').onclick=()=>{setMenu(false);S.mute=!S.mute;$('sound').innerHTML=svg(S.mute?'mute':'audio');play(3);save()};
 function play(n){if(S.mute)return;try{ac??=new AudioContext();let o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=n===0?'triangle':'sine';o.frequency.setValueAtTime(n===0?225:350+n*73,t);o.frequency.exponentialRampToValueAtTime(n===3?820:52,t+.22);g.gain.setValueAtTime(.074,t);g.gain.exponentialRampToValueAtTime(.0001,t+.34);o.connect(g);g.connect(ac.destination);o.start();o.stop(t+.4)}catch{}}
 function toast(str){$('toast').textContent=str;$('toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').style.opacity=0,2250)}
 function log(str){let l=$('log'),d=document.createElement('div');d.textContent=str;l.append(d);if(l.childElementCount>3)l.firstChild.remove();setTimeout(()=>d.remove(),9100)}
@@ -5130,7 +5278,7 @@ case 'market':out=marketPanel();break;
 case 'map':out=worldPanel();break;
 case 'quest':out=logbook();break;
 case 'offline':let a=S.pending;out='<div class="splash"><img src="'+art.hero+'"><div><strong>'+Math.floor(a.s/3600)+' ч '+Math.floor(a.s%3600/60)+' мин '+a.s%60+' с</strong><p>'+zones[zone]+'</p></div></div><h3>Побеждено врагов — '+a.k+'</h3><p>Опыт +'+fmt(a.e)+'</p>'+cost(a.g,a.o,a.v)+haulText(a.haul)+'<p>'+sigils[zone][0]+' · +'+(Math.floor((S.journal.hunts[zone]+a.k)/5)-Math.floor(S.journal.hunts[zone]/5))+' оск.</p>'+(a.stopped?'<p>Охота остановлена. Улучшите снаряжение и умения или выберите более лёгкую область.</p>':a.k?'':'<p>Мало времени или слишком сильные враги. Попробуйте более лёгкую зону.</p>')+btn('claimAll','Забрать всё',true,'gold wide')+btn('claim','Только добыча',true,'outline wide')+'<p>«Забрать всё» включает награды из журнала заданий.</p>';break;
-case 'help':out='<h3>Сумрачные земли</h3><p>Зажмите WASD или нажмите на землю, чтобы бежать. На телефоне используйте джойстик. Shift ускоряет бег. Удерживайте Alt для ходьбы. Вращайте камеру перетаскиванием, меняйте дистанцию колёсиком или двумя пальцами. Кнопка 2.5D включает фиксированный вид сверху, кнопка 3D возвращает свободную камеру.</p><p>Нажмите на вещь героя или откройте «Кузницу». Вкладка «Заточка» показывает цену и прибавку. На 9-м уровне можно создать вещь грейда D. В рюкзаке выберите ненужную вещь и нажмите «Продать / разобрать». Можно также выбросить её без награды. В карточке оружия или доспеха можно выбрать замену и надеть её вне боя. Сохраните любимые сочетания в двух наборах. Оружие определяет класс. Первые четыре умения стартового оружия открываются автоматически. Для другого оружия изучите приёмы отдельно. Нажмите K, чтобы улучшать пассивные навыки и выбрать профессию с 20-го уровня. На 40-м и 60-м уровне откроются новые атаки. Латы подходят рыцарю, жилет — стрелку, роба — магу. R открывает добычу и трофеи. В разделе «Агатионы» выберите спутника и нажмите «Надеть» или укажите, кого заменить. В снаряжении нажмите на замок под героем, чтобы увидеть цену ячейки. У агатионов и амулетов кукол отдельные места. Все надетые бонусы действуют вместе. Последний шаг заточки требует местный трофей. Нажмите на него, чтобы увидеть место охоты. Щёлкните по врагу или нажмите пробел для атаки. Клавиши 1–4 применяют умения, правая кнопка по умению открывает настройку.</p><p>Нажмите H для автоохоты в текущей зоне. Ручное движение остановит её. На карте (M) выберите точку и нажмите «Проложить путь». Герой сам побежит к цели. У золотых кристаллов открываются бесплатные телепорты. J открывает журнал с кнопкой «Забрать всё», N — знаки земель, P — перенос героя. Для перехода учитываются 10 последних боёв с обычными целями. Ориентир на бой в среднем — до 2,4 с и до 10% потерь HP. Если вы идёте по подсказке на автоохоте, она продолжится у нового кристалла. За врагов слабее героя на три уровня и больше опыт постепенно уменьшается.</p><p>Противники на 2–5 уровней выше героя получают меньше урона и бьют сильнее. Разница свыше пяти уровней исключает урон по цели, в том числе в офлайн-охоте. При поражении автоохота останавливается.</p><p>В кузнице выберите категорию, предмет и грейд. Нажмите на материал, чтобы открыть карту с местом охоты. При создании нового грейда заточка сохраняется. Заточка доступна с грейда D. B открывает комплекты, I — экипировку, K — умения. V скрывает интерфейс для съёмки. Esc возвращает его и закрывает окно.</p><h3>Следующая локация</h3><p>Если в последних 10 боях вы побеждаете обычных мобов в среднем за 2,4 секунды или быстрее и теряете в среднем не больше 10% здоровья, игра проверит, по силам ли вам следующая область. Кнопка над контрактом перенесёт вас туда, сохранив режим автоохоты. Нажмите ×, чтобы остаться. Всю область зачищать не нужно. Оранжевый ромб отмечает ветеранов, корона — элитных врагов.</p><h3>Знаки земель</h3><p>За охоту в каждой области вы находите осколки. Соберите знак клавишей N. Бонус сохранится при смене оружия. Парные знаки открывают дополнительные свойства. За задания из журнала J можно получить больше осколков.</p><h3>Когда вы уходите</h3><p>Оставьте автоохоту включённой. До восьми часов добычи рассчитываются при возвращении по силе героя и умениям против обычных врагов. Сохранение хранится в этом браузере по адресу игры.</p><p>'+(savable?'Автосохранение включено.':'Хранилище недоступно, прогресс только в этой сессии.')+'</p>';break
+case 'help':out='<h3>Сумрачные земли</h3><p>Зажмите WASD или нажмите на землю, чтобы бежать. На телефоне используйте джойстик. Shift ускоряет бег. Удерживайте Alt для ходьбы. Вращайте камеру перетаскиванием, меняйте дистанцию колёсиком или двумя пальцами. Стрелка «Меню» справа открывает снаряжение, умения, амулеты, агатионов, кузницу и биржу. Нажмите «Скрыть» или коснитесь поля, чтобы свернуть меню. В нижнем ряду есть переключатель камеры, перенос героя, справка и звук. Кнопка 2.5D включает фиксированный вид сверху, кнопка 3D возвращает свободную камеру.</p><p>Нажмите на вещь героя или откройте «Кузницу». Вкладка «Заточка» показывает цену и прибавку. На 9-м уровне можно создать вещь грейда D. В рюкзаке выберите ненужную вещь и нажмите «Продать / разобрать». Можно также выбросить её без награды. В карточке оружия или доспеха можно выбрать замену и надеть её вне боя. Сохраните любимые сочетания в двух наборах. Оружие определяет класс. Первые четыре умения стартового оружия открываются автоматически. Для другого оружия изучите приёмы отдельно. Нажмите K, чтобы улучшать пассивные навыки и выбрать профессию с 20-го уровня. На 40-м и 60-м уровне откроются новые атаки. Латы подходят рыцарю, жилет — стрелку, роба — магу. R открывает добычу и трофеи. В разделе «Агатионы» выберите спутника и нажмите «Надеть» или укажите, кого заменить. В снаряжении нажмите на замок под героем, чтобы увидеть цену ячейки. У агатионов и амулетов кукол отдельные места. Все надетые бонусы действуют вместе. Последний шаг заточки требует местный трофей. Нажмите на него, чтобы увидеть место охоты. Щёлкните по врагу или нажмите пробел для атаки. Клавиши 1–4 применяют умения, правая кнопка по умению открывает настройку.</p><p>Нажмите H для автоохоты в текущей зоне. Ручное движение остановит её. На карте (M) выберите точку и нажмите «Проложить путь». Герой сам побежит к цели. У золотых кристаллов открываются бесплатные телепорты. J открывает журнал с кнопкой «Забрать всё», N — знаки земель, P — перенос героя. Для перехода учитываются 10 последних боёв с обычными целями. Ориентир на бой в среднем — до 2,4 с и до 10% потерь HP. Если вы идёте по подсказке на автоохоте, она продолжится у нового кристалла. За врагов слабее героя на три уровня и больше опыт постепенно уменьшается.</p><p>Противники на 2–5 уровней выше героя получают меньше урона и бьют сильнее. Разница свыше пяти уровней исключает урон по цели, в том числе в офлайн-охоте. При поражении автоохота останавливается.</p><p>В кузнице выберите категорию, предмет и грейд. Нажмите на материал, чтобы открыть карту с местом охоты. При создании нового грейда заточка сохраняется. Заточка доступна с грейда D. B открывает комплекты, I — экипировку, K — умения. V скрывает интерфейс для съёмки. Esc возвращает его и закрывает окно.</p><h3>Следующая локация</h3><p>Если в последних 10 боях вы побеждаете обычных мобов в среднем за 2,4 секунды или быстрее и теряете в среднем не больше 10% здоровья, игра проверит, по силам ли вам следующая область. Кнопка над контрактом перенесёт вас туда, сохранив режим автоохоты. Нажмите ×, чтобы остаться. Всю область зачищать не нужно. Оранжевый ромб отмечает ветеранов, корона — элитных врагов.</p><h3>Знаки земель</h3><p>За охоту в каждой области вы находите осколки. Соберите знак клавишей N. Бонус сохранится при смене оружия. Парные знаки открывают дополнительные свойства. За задания из журнала J можно получить больше осколков.</p><h3>Когда вы уходите</h3><p>Оставьте автоохоту включённой. До восьми часов добычи рассчитываются при возвращении по силе героя и умениям против обычных врагов. Сохранение хранится в этом браузере по адресу игры.</p><p>'+(savable?'Автосохранение включено.':'Хранилище недоступно, прогресс только в этой сессии.')+'</p>';break
 }
 const mainY=content.querySelector('.invMain')?.scrollTop||0,gridY=content.querySelector('.pockets')?.scrollTop||0;
 content.innerHTML=out;content.scrollTop=y;
@@ -5141,6 +5289,7 @@ if(panel==='gear'){
  if(commit)commit.dataset.key=invCommit()
 }}
 function openPanel(name,fromBar=false){
+ setMenu(false);
  if(S.starting&&!(name==='transfer'&&incoming))name='start';
  if(name==='skills'){branchPreview=Math.max(0,S.books[S.arm].path);if(!fromBar&&needsPath()&&panel!=='skills')schoolTab=2}
  $('panel').classList.toggle('inFunds',name==='funds');$('panel').classList.toggle('choosing',name==='start');$('cover').classList.toggle('choosing',name==='start');
@@ -5195,11 +5344,11 @@ function hud(){
   if(holder){const html=invCommit();if(holder.dataset.key!==html){holder.innerHTML=html;holder.dataset.key=html}}
  }
 let q=quest(),id=[zone,S.journal.epics,S.seen,S.journal.tasks,S.journal.badges,S.journal.ranks,S.arm,S.newDrop,S.worn,S.arm,S.books[S.arm].path,S.slots,S.skills,S.lvl,stats.bm,S.gold,S.ore,S.soul,S.kills,S.auto,S.q,S.tonic,stats.bonus,S.loadout.essence,S.loadout.targetRecipe].join();
-if(id!==prevHUD){prevHUD=id;document.querySelector('[data-panel=craft]').classList.toggle('canCraft',smithReady());$('drop').hidden=S.newDrop<0;if(S.newDrop>=0)$('drop').textContent='◆ '+relics[S.newDrop][0]+'  [B]';$('attack').innerHTML=sigil(S.arm);$('level').textContent=S.lvl;$('bm').innerHTML=svg('swords')+'БМ '+fmt(stats.bm);refreshWallet();
-$('auto').className=S.auto?'on':'';$('auto').innerHTML=svg(S.auto?'pause':'play')+(S.auto?'Остановить':'Автоохота');$('auto').title='Автоохота · H';
-$('quest').innerHTML='<strong>◇  Задания  [J]</strong><span>'+huntHint()+'</span>';
+if(id!==prevHUD){prevHUD=id;document.querySelector('[data-panel=craft]').classList.toggle('canCraft',smithReady());$('drop').hidden=S.newDrop<0;if(S.newDrop>=0)$('drop').textContent='◆ '+relics[S.newDrop][0];$('attack').innerHTML=sigil(S.arm);$('level').textContent=S.lvl;$('bm').innerHTML=svg('swords')+'БМ '+fmt(stats.bm);refreshWallet();
+$('auto').className=S.auto?'on':'';$('auto').innerHTML=svg(S.auto?'pause':'play')+(S.auto?'Стоп':'Автоохота');$('auto').title=(S.auto?'Остановить автоохоту':'Начать автоохоту')+' · H';$('auto').setAttribute('aria-label',$('auto').title);$('auto').setAttribute('aria-pressed',String(S.auto));
+$('quest').innerHTML=svg('scroll')+'<span>'+huntHint()+'</span>';$('quest').title='Задания · J';$('quest').setAttribute('aria-label','Задания. '+huntHint());
 $('quick').innerHTML=S.slots.map(quickSkill).join('');
-document.querySelector('[data-panel=skills]').classList.toggle('classReady',needsPath());
+const promote=needsPath();$('side').classList.toggle('promote',promote);$('side').querySelector('[data-panel=skills]').classList.toggle('classReady',promote);
 [...$('quick').children].forEach((b,i)=>{b.onclick=()=>manual(S.slots[i]);b.oncontextmenu=e=>{e.preventDefault();schoolTab=0;slot=i;chosen=S.slots[i];openPanel('skills',true)}})}
 $('hp').style.width=100*S.hp/stats.h+'%';$('hptext').textContent=(shield>0?'ЩИТ  ':'')+Math.ceil(S.hp)+' / '+stats.h;$('xp').style.width=100*S.xp/need()+'%';$('exptext').textContent='XP  '+S.xp+' / '+need();
 [...$('quick').children].forEach((b,i)=>{let c=cd[S.slots[i]],el=b.children[1];el.textContent=c?Math.ceil(c):'';el.style.background=c?'linear-gradient(0deg,#080914c9 '+100*c/cooldown(S.slots[i])+'%,transparent 0)':''});
@@ -5241,7 +5390,7 @@ function setView(high){
  scene.fog.density=high?.014:.029;
  resize()
 }
-$('lens').onclick=()=>{resetTouch();rememberLens();setView(!topView);rememberLens()};
+$('lens').onclick=()=>{setMenu(false);resetTouch();rememberLens();setView(!topView);rememberLens()};
 const fingers=new Map();
 let pinchZoom=null;
 function resetTouch(){
@@ -5258,7 +5407,7 @@ canvas.onpointerdown=e=>{
  if(fingers.size>=2)return;
  const pos={x:e.clientX,y:e.clientY};
  canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,pos);
- if(fingers.size===1)startLook(e.pointerId,pos,false);
+ if(fingers.size===1){const dismiss=menuOpen();setMenu(false);startLook(e.pointerId,pos,dismiss)}
  else{pinchZoom={start:span(),zoom};drag.moved=true;lastLook=performance.now()}
 };
 canvas.onpointermove=e=>{
@@ -5296,8 +5445,8 @@ function tapWorld(x,y){
 for(let en of enemyList)if(!en.dead&&en.i===zone){let a=project(en,0),b=project(en,([0,2.32,1.7,2.37,1.27,2.33,1.65,2.35,2.42][en.kind])*en.size);if(a.z<1&&y>=b.y-10&&y<a.y+3&&Math.abs(x-a.x)<Math.max(21,(a.y-b.y)*.34)){aim(en);return}}
 ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},camera);let hits=ray.intersectObject(floor,true);if(hits.length){let p=hits[0].point;goThere(p.x,p.z);if(goal)effect(p,0x93faff,.6)}};
 const joy=$('joystick');joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);joy.onpointermove(e)};joy.onpointermove=e=>{if(!joy.hasPointerCapture(e.pointerId))return;let r=joy.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.max(28,Math.hypot(x,y));stick={x:x/d,y:y/d};joy.firstChild.style.translate=stick.x*28+'px '+stick.y*28+'px'};joy.onlostpointercapture=()=>{stick={x:0,y:0};joy.firstChild.style.translate='0'};
-function toggleHUD(){document.body.classList.toggle('cinematic');if(document.body.classList.contains('cinematic')){keys={};closePanel()}}
-window.onkeydown=e=>{if(e.ctrlKey||e.metaKey)return;if(e.code==='AltLeft')e.preventDefault();let k=e.code;if(k==='Escape'){if(panel==='gear'&&invPick)return invClick('invBack');document.body.classList.remove('cinematic');return closePanel()}if(panel)return;if(k==='KeyV'&&!e.repeat)return toggleHUD();if(k==='Space')e.preventDefault();keys[k]=1;if(e.repeat)return;let name=({KeyR:'plans',KeyJ:'quest',KeyN:'signs',KeyP:'transfer',KeyB:'bag',KeyM:'map',KeyK:'skills',KeyI:'gear'})[k];if(name)openPanel(name);else if(k==='KeyH')setAuto(!S.auto);else if(k==='Space')manual(-1);else if(/^Digit[1234]$/.test(k))manual(S.slots[+k[5]-1])};window.onkeyup=e=>delete keys[e.code];window.onblur=()=>{keys={};resetTouch()};
+function toggleHUD(){setMenu(false);document.body.classList.toggle('cinematic');if(document.body.classList.contains('cinematic')){keys={};closePanel()}}
+window.onkeydown=e=>{if(e.ctrlKey||e.metaKey)return;if(e.code==='AltLeft')e.preventDefault();let k=e.code;if(k==='Space'&&$('side').contains(e.target)&&e.target.matches(':focus-visible'))return;if(k==='Escape'){if(menuOpen()){setMenu(false);tabButton.focus({preventScroll:true});return}if(panel==='gear'&&invPick)return invClick('invBack');document.body.classList.remove('cinematic');return closePanel()}if(panel)return;if(k==='KeyV'&&!e.repeat)return toggleHUD();if(k==='Space')e.preventDefault();keys[k]=1;if(e.repeat)return;let name=({KeyR:'plans',KeyJ:'quest',KeyN:'signs',KeyP:'transfer',KeyB:'bag',KeyM:'map',KeyK:'skills',KeyI:'gear'})[k];if(name)openPanel(name);else if(k==='KeyH')setAuto(!S.auto);else if(k==='Space')manual(-1);else if(/^Digit[1234]$/.test(k))manual(S.slots[+k[5]-1])};window.onkeyup=e=>delete keys[e.code];window.onblur=()=>{keys={};resetTouch()};
 function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=topView?(camera.aspect<.76?36:32):camera.aspect<.76?61:48;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(1.65,devicePixelRatio,Math.sqrt(2600000/innerWidth/innerHeight)));renderer.setSize(innerWidth,innerHeight,false);mirror.setSize(Math.ceil(renderer.domElement.width*.42),Math.ceil(renderer.domElement.height*.42))}
 let last=performance.now(),lastSave=0,lastHud=0;
 function frame(ms){requestAnimationFrame(frame);if(document.hidden)return;let dt=clamp((ms-last)/1000,0,.13);last=ms;tick(dt,ms*.001);travelTick(dt);renderWorld();labels();if(ms-lastHud>90){hud();drawMap();guidance();lastHud=ms}if(ms-lastSave>3000){if(panel==='market'&&(S.stockGrade!==availableGrade()||Date.now()-S.lastRestock>600000))drawPanel();save();lastSave=ms}}
