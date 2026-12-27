@@ -145,6 +145,22 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
 @media(max-width:390px){.kitHead,.kitLink strong,.kitNote strong{font-size:16px}.kitNav,.kitChoices,.spiritList,.boundRow{gap:3px}.kitOption small,.kitNav button,.boundRow small{font-size:10px}.kitOption b{font-size:15px}.kitLink{gap:6px;padding:6px}.kitHead small{font-size:11px}.kitOption small{overflow-wrap:anywhere}}
 
 #close[hidden]{display:none}
+
+.compareArmor{width:100%;table-layout:fixed;border-collapse:collapse;font:13px/1.28 Arial;font-variant-numeric:tabular-nums;color:#dddfe7;margin:8px 0;background:#0c111b}
+.compareArmor th,.compareArmor td{padding:4px 0;text-align:center;border-bottom:1px solid #dcb1721a;font-weight:400}
+.compareArmor th:first-child{width:38%;text-align:left;color:#bac4d2;padding-left:7px}
+.compareArmor thead th{font:bold 14px Georgia;background:#232733;color:#dbbe8b}
+.compareArmor .picked{background:#58432877;color:#ffe1a8;font-weight:bold;box-shadow:inset 1px 0 #b59155aa,inset -1px 0 #b59155aa}
+.compareArmor thead .picked{background:#634a2d}
+.compareArmor tr:last-child td.picked{border-bottom-color:#b59155aa}
+#content .compareQuick{margin:6px 0;padding:8px 10px}
+#content .compareQuick small{margin-top:2px}
+#content .fitChoices .gearArt{width:min(84%,57px)}
+#content .fitChoices .kitOption{padding:4px 1px;gap:2px}
+#content .fitChoices .kitHead{margin-top:7px}
+#content .fitChoices .kitChoices{margin:5px 0}
+@media(max-width:430px){.compareArmor{font-size:12px}.compareArmor th,.compareArmor td{padding:3px 0}.compareArmor thead th{font-size:13px}.compareArmor th:first-child{padding-left:5px}.fitChoices .kitHead small{font-size:11px}#content .compareQuick small{font-size:11px}.data.armorData{font-size:12px;gap:4px}.data.armorData span{padding:4px 2px}}
+@media(max-width:358px){.compareArmor{font-size:11px}.data.armorData{font-size:11px}#content .fitChoices .gearArt{width:45px}.fitChoices .kitHead small{font-size:10px}}
 </style></head>
 <body><div id="loading"><h1>VEILBOUND</h1><div id="loadtext">Сумрачные земли · Загружаем мир…</div></div>
 <div id="sky"></div><canvas id="scene"></canvas><div id="shade"></div><div id="labels"></div>
@@ -2104,7 +2120,7 @@ function passives(){
  let r=S.journal.ranks,match=sets.map(([a,b])=>Number(!!r[a]&&!!r[b]));
  return {hp:45*r[3]+130*match[0],def:5*r[0],attack:16*r[8],amp:.08*match[2],bonus:.06*r[5],boss:.09*r[9],crit:.01*r[1],drain:.01*r[6]+.03*match[3],spell:.03*r[4],cdr:(2*r[2]+2*r[7]+4*match[1]+5*match[4]),bm:r.reduce((n,k)=>n+k*24,0)+match.reduce((a,b)=>a+60*b,0)}
 }
-const cooldown=n=>Math.round(skills[n][1]*(100-stats.cdr))/100;
+const cooldown=(n,w=S.arm,s=stats)=>Math.round(arsenal[w].list[n][1]*(100-s.cdr))/100;
 function collect(i,count,elite=0,weapon=-1,breed=-1){
  let j=S.journal,base=j.hunts[i];j.hunts[i]+=count;j.lords[i]+=elite;
  if(weapon>=0)j.weapons[weapon]+=count;
@@ -2224,8 +2240,6 @@ function encounter(e,crit,skill){
 // Equipment on the character stays in the original tier/quality/gear arrays.
 // The reserve holds independent weapons and chest pieces, never a second active copy.
 const coats=['Латы','Жилет','Роба'],coatKinds=['Тяжёлая броня','Лёгкая броня','Роба'];
-const coatEffects=['Защита +8%','Крит +4 п. п.','Перезарядка −5%'];
-const masteryText=['Здоровье +6%','Крит. урон +15 п. п.','Урон умений +8%'];
 const familiars=[
  ['Алый сокол','Крит +',' п. п.','Крит. урон +12 п. п.',0xff5444],
  ['Лунный филин','Перезарядка −','%','Урон умений +6%',0x73ccff],
@@ -2288,14 +2302,33 @@ function dress(w,c){
  cd=cooldowns[w];slot=0;chosen=S.slots[0];queued=-1;cuts=[];pendingSwing=rush=target=huntTarget=null;player.model.attack=0;player.model.skill=-1;basic=.24;
  S.stock=[];resetPace();sel=0;applyLook();recalc();save();hud();effect(player,0xffcb79,1.7);toast(arsenal[w].role+' · '+coatKinds[c]);return true
 }
-function classBuffs(){
- const l=S.loadout,coat=l.coat,match=coat===S.arm,main=l.bound[0];
+// The chest upgrade budget is split between HP, flat defence and two kinds
+// of mitigation. Mitigation is applied after the flat defence and its floor.
+const coatTraits=[
+ {atk:2,crit:0,dodge:0,cdr:0,spell:0,masterAtk:2,masterCrit:0,masterSpell:0},
+ {atk:0,crit:4,dodge:4,cdr:0,spell:0,masterAtk:0,masterCrit:8,masterSpell:0},
+ {atk:0,crit:0,dodge:0,cdr:4,spell:3,masterAtk:0,masterCrit:0,masterSpell:4}
+];
+function piecePower(p){
+ if(!p)return 0;
+ const t=Math.min(p[0],availableGrade());
+ return gradeBase[t]+p[1]+Math.min(p[2],enchantCap[t])
+}
+function coatStats(kind,p){
+ const step=Math.min(4,Math.floor(p/10)),half=Math.floor(step/2);
+ return {...coatTraits[kind],hp:15+50*p,guard:1+Math.round(p/2),
+  phys:[9+step,2+half,1+half][kind],magic:[1+half,5+step,9+step*2][kind]}
+}
+function classBuffs(weapon=S.arm,kind=S.loadout.coat){
+ const l=S.loadout,match=kind===weapon,main=l.bound[0];
+ const coat=coatStats(kind,piecePower(storedPiece(3+kind)));
  const rank=i=>l.bound.includes(i)?l.ranks[i]:0;
- return {def:(coat===0?.08:0)+(main===2?.06:0),hp:(match&&coat===0?.06:0)+rank(2)*.01,
- crit:(coat===1?.04:0)+rank(0)*.01,critPower:1.85+(match&&coat===1?.15:0)+(main===0?.12:0),
- cdr:(coat===2?5:0)+rank(1),spell:(match&&coat===2?.08:0)+rank(3)*.01+(main===1?.06:0),
+ return {coat,def:main===2?.06:0,hp:(match?.02:0)+rank(2)*.01,
+ atk:(coat.atk+(match?coat.masterAtk:0))*.01,
+ crit:(coat.crit+rank(0))*.01,critPower:1.85+(match?coat.masterCrit*.01:0)+(main===0?.12:0),
+ cdr:coat.cdr+rank(1),spell:(coat.spell+(match?coat.masterSpell:0)+rank(3))*.01+(main===1?.06:0),
  drain:main===3?.02:0,bonus:rank(4)*.03,xp:main===4?1.08:1,
- bm:l.bound.reduce((sum,i)=>sum+l.ranks[i]*14,0)+(match?28:0)}
+ bm:l.bound.reduce((sum,i)=>sum+l.ranks[i]*14,0)}
 }
 const dropTier=level=>gradeLevel.reduce((t,v,k)=>level>=v?k:t,0);
 function newHaul(){return {dust:0,plans:0,found:Array(18).fill(0),count:0}}
@@ -2442,9 +2475,46 @@ const dropCount=()=>S.loadout.loot.filter(Boolean).length;
 function loadoutNav(active){
  return '<nav class="kitNav">'+[['togear','Вещи'],['outfit','Класс'],['plans','Добыча'+(dropCount()?' · '+dropCount():'')],['spirits','Агатионы']].map(([key,title])=>btn(key,title,true,active===key?'gold':'outline')).join('')+'</nav>'
 }
+function coatPerks(c){
+ const b=coatTraits[c];
+ return ['Атака +'+b.atk+'%','Крит +'+b.crit+' п. п. · Уклонение '+b.dodge+'%','Перезарядка −'+b.cdr+'% · Урон умений +'+b.spell+'%'][c]
+}
+function masteryLabel(c,w){
+ if(w!==c)return 'Для мастерства нужен предмет «'+coats[w]+'»';
+ const b=coatTraits[c];
+ return 'Мастерство · HP +2% · '+['Атака +'+b.masterAtk+'%','Крит. урон +'+b.masterCrit+' п. п.','Урон умений +'+b.masterSpell+'%'][c]
+}
+function coatSummary(c,w){
+ return '<small>'+coatKinds[c]+' · '+coatPerks(c)+'</small><small class="'+(c===w?'tag':'')+'">'+masteryLabel(c,w)+'</small>'
+}
 function classLine(){
- const l=S.loadout,fit=l.coat===S.arm;
- return '<button class="kitLink" data-act="outfit">'+gearIcon(0)+'<span><strong>'+arsenal[S.arm].role+' · '+items[0]+'</strong><small>'+coatKinds[l.coat]+' · '+coatEffects[l.coat]+'</small><small class="'+(fit?'tag':'')+'">'+(fit?'Мастерство · '+masteryText[l.coat]:'Мастерство требует предмет «'+coats[S.arm]+'»')+'</small></span><b>›</b></button>'
+ return '<button class="kitLink" data-act="outfit">'+gearIcon(0)+'<span><strong>'+arsenal[S.arm].role+' · '+items[0]+'</strong>'+coatSummary(S.loadout.coat,S.arm)+'</span><b>›</b></button>'
+}
+function itemBenefits(i,p,from=null){
+ if(i!==1)return attributes[i]+' +'+(p-(from??0))*boost[i];
+ const kind=S.loadout.coat,b=coatStats(kind,p),old=from===null?null:coatStats(kind,from);
+ return [['hp','HP'],['guard','Защита'],['phys','Физ. сопр.'],['magic','Маг. сопр.']].map(([k,label],n)=>{
+  const value=b[k]-(old?old[k]:0);
+  return value?label+' +'+value+(n<2?'':old?' п. п.':'%'):''
+ }).filter(Boolean).join(' · ')
+}
+function changePercent(n){return (n>0?'+':n<0?'−':'')+Math.abs(n)+'%'}
+function spellBonus(w,s){return changePercent(Math.round(100*((1+s.spell)*(w===2?1.18:1)-1)))}
+function armorComparison(w,c){
+ const columns=coats.map((_,i)=>buildStats(w,i));
+ const rows=[
+  ['Здоровье',s=>fmt(s.h)],
+  ['Защита',s=>fmt(s.d)],
+  ['Физ. сопротивл.',s=>s.coat.phys+'%'],
+  ['Маг. сопротивл.',s=>s.coat.magic+'%'],
+  ['Уклонение',s=>s.coat.dodge+'%'],
+  ['Шанс крита',s=>Math.round(s.crit*100)+'%'],
+  ['Откат умений',s=>changePercent(-s.cdr)],
+  ['Урон/с ≈',s=>fmt(Math.round(damageRate(w,s)))]
+ ];
+ return '<table class="compareArmor" aria-label="Показатели героя с выбранным оружием"><thead><tr><th>'+arsenal[w].name+'</th>'+
+  coats.map((name,i)=>'<th class="'+(i===c?'picked':'')+'">'+name+'</th>').join('')+'</tr></thead><tbody>'+
+  rows.map(([label,show])=>'<tr><th scope="row">'+label+'</th>'+columns.map((s,i)=>'<td class="'+(i===c?'picked':'')+'">'+show(s)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
 }
 function kitIcon(k,p=[0,0,0]){
  return gearIcon(Number(k>=3),p[0],p[1],p[2],k%3)
@@ -2456,14 +2526,15 @@ function outfitPanel(){
  const l=S.loadout,w=nextWeapon,c=nextCoat;
  const options=(slot,selected)=>'<div class="kitChoices">'+[0,1,2].map(i=>{
   const k=i+slot*3,p=storedPiece(k);
-  return '<button class="kitOption '+(selected===i?'chosen':'')+'" aria-pressed="'+(selected===i)+'" data-act="planPiece '+k+'">'+kitIcon(k,p||undefined)+'<b>'+kitName(k)+'</b><small>'+(p?tiers[p[0]]+(p[2]?' +'+p[2]:'')+' · '+(kitKey(slot)===k?'Надето':qualityNames[p[1]]):'Купить NG')+'</small></button>'
+  const tier=p?Math.min(availableGrade(),p[0]):0,plus=p?Math.min(p[2],enchantCap[tier]):0;
+  return '<button class="kitOption '+(selected===i?'chosen':'')+'" aria-pressed="'+(selected===i)+'" data-act="planPiece '+k+'">'+kitIcon(k,p?[tier,p[1],plus]:undefined)+'<b>'+kitName(k)+'</b><small>'+(p?tiers[tier]+(plus?' +'+plus:'')+' · '+(kitKey(slot)===k?'Надето':qualityNames[p[1]]):'Купить NG')+'</small></button>'
  }).join('')+'</div>';
  const buyPart=k=>storedPiece(k)?'':'<div class="between partPrice"><span>'+kitName(k)+' NG</span>'+cost(k<3?320:180)+btn('basePiece '+k,'Купить',S.gold>=(k<3?320:180))+'</div>';
- return loadoutNav('outfit')+'<div class="kitHead">Оружие <small>Определяет класс и умения</small></div>'+options(0,w)+
- '<div class="kitHead">Доспех <small>Бонус зависит от типа брони</small></div>'+options(1,c)+
- '<section class="kitNote"><strong>'+arsenal[w].role+'</strong><small>'+arsenal[w].bonus+'</small><small>'+coatKinds[c]+' · '+coatEffects[c]+'</small><small class="'+(w===c?'tag':'')+'">'+(w===c?'Мастерство · '+masteryText[w]:'Для мастерства нужен предмет «'+coats[w]+'»')+'</small></section>'+
+ return loadoutNav('outfit')+'<div class="fitChoices"><div class="kitHead">Оружие <small>Определяет класс и умения</small></div>'+options(0,w)+
+ '<div class="kitHead">Доспех <small>Сравнение с выбранным оружием</small></div>'+options(1,c)+
+ '</div><section class="kitNote compareQuick"><strong>'+arsenal[w].role+'</strong><small>'+arsenal[w].bonus+'</small>'+coatSummary(c,w)+'</section>'+armorComparison(w,c)+
  buyPart(w)+buyPart(c+3)+(S.auto?btn('stanceStop','Остановить автоохоту',true,'outline wide'):'')+
- '<div id="kitConfirm">'+confirmOutfit()+'</div><p>Смена доступна вне боя раз в 20 с. У каждого оружия и доспеха своя заточка. Умения и их позиции сохраняются для каждого класса.</p>'
+ '<div id="kitConfirm">'+confirmOutfit()+'</div><p>В таблице показаны характеристики героя. Для отсутствующих вещей берётся обычный NG. Урон в секунду рассчитан по вашей панели умений для одной цели. Сопротивление снижает оставшийся после защиты урон. Уклонение работает против физических атак.</p><p>Смена доступна вне боя раз в 20 с. У каждого оружия и доспеха своя заточка. Умения и их позиции сохраняются для каждого класса.</p>'
 }
 function confirmOutfit(){
  if(!storedPiece(nextWeapon)||!storedPiece(nextCoat+3))return '<p>Купите недостающую вещь или создайте доспех из добычи.</p>';
@@ -2608,13 +2679,33 @@ let rush=null,hitPause=0;
 
 const player={x:S.x,z:S.z,model:knight()},dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),area=regionOf,fmt=n=>Math.floor(n).toLocaleString('ru-RU'),need=()=>Math.round(115*S.lvl**1.44);
 let zone=area(player.z),target=null,engaged=false,goal=null,cd=cooldowns[S.arm],basic=0,shield=0,revive=0,now=0,keys={},yaw=0,pitch=.128,zoom=6.65,camYaw=0,stick={x:0,y:0},queued=-1,stats,enemyList=[],offline=false;
-function recalc(){let a=32+S.lvl*4,h=505+S.lvl*35,d=5+S.lvl*2;S.gear.forEach((v,i)=>{let b=itemPower(i)*boost[i];if(attributes[i]==='Атака')a+=b;else if(attributes[i]==='Здоровье')h+=b;else d+=b});
-for(let n of S.worn)if(n>=0){a+=relics[n][3];h+=relics[n][4];d+=relics[n][5]}
-if(setParts(0)>=2)a*=1.08;if(setParts(1)>=2)h=Math.round(h*1.12);if(setParts(1)===4)d+=15;
-let buffs=passives();a=(a+buffs.attack)*(1+buffs.amp);d+=buffs.def;h+=buffs.hp;let l=S.dolls[S.pet];a=Math.round(a*(1+(S.pet===0?.09*l:0)));if(!S.arm)a=Math.round(a*1.1);let crit=Math.min(.45,.1+.004*S.lvl)+(S.arm===1?.15:0);
-if(setParts(2)>=2)crit+=.08;const cb=classBuffs();
- crit=Math.min(.85,crit+buffs.crit+cb.crit);d=Math.round(d*(1+cb.def));h=Math.round(h*(1+cb.hp));
- stats={a,h,d,crit,critPower:cb.critPower,xp:cb.xp,cdr:Math.min(45,buffs.cdr+cb.cdr),drain:buffs.drain+cb.drain,spell:buffs.spell+cb.spell,bm:Math.floor(buffs.bm+cb.bm+crit*145+a*6+h*.52+d*8+S.skills.reduce((x,y)=>x+y,0)*10+S.dolls.reduce((x,y)=>x+y,0)*18),bonus:buffs.bonus+cb.bonus+(S.pet===1?.2*l:0)+(setParts(2)===4?.35:0),boss:buffs.boss+(S.pet===2?.38*l:0)+(setParts(0)===4?.25:0)};S.hp=Math.min(S.hp,h)}
+// Calculate both the actual build and fitting-room previews without equipping items.
+function buildStats(weapon=S.arm,kind=S.loadout.coat){
+ const buffs=passives(),cb=classBuffs(weapon,kind),coat=cb.coat;
+ let a=32+S.lvl*4+boost[0]*piecePower(storedPiece(weapon));
+ let h=505+S.lvl*35+coat.hp,d=5+S.lvl*2+coat.guard;
+ for(let i=2;i<S.gear.length;i++){
+  const b=itemPower(i)*boost[i];
+  if(attributes[i]==='Атака')a+=b;else if(attributes[i]==='Здоровье')h+=b;else d+=b
+ }
+ for(let n of S.worn)if(n>=0){a+=relics[n][3];h+=relics[n][4];d+=relics[n][5]}
+ if(setParts(0)>=2)a*=1.08;
+ if(setParts(1)>=2)h=Math.round(h*1.12);
+ if(setParts(1)===4)d+=15;
+ const l=S.dolls[S.pet];
+ a=Math.round((a+buffs.attack)*(1+buffs.amp)*(1+(S.pet===0?.09*l:0))*(weapon===0?1.1:1)*(1+cb.atk));
+ d=Math.round((d+buffs.def)*(1+cb.def));h=Math.round((h+buffs.hp)*(1+cb.hp));
+ const crit=Math.min(.85,Math.min(.45,.1+.004*S.lvl)+(weapon===1?.15:0)+(setParts(2)>=2?.08:0)+buffs.crit+cb.crit);
+ const cdr=Math.min(45,buffs.cdr+cb.cdr),spell=buffs.spell+cb.spell;
+ // Rate extra critical damage, skill effects and avoidance on the same scale as flat stats.
+ const sustain=1+(.65*(coat.phys+coat.dodge*(1-coat.phys/100))+.35*coat.magic)/100;
+ const offense=1+crit*(cb.critPower-1)*.45+spell*.42+cdr*.0025;
+ const bm=Math.floor(buffs.bm+cb.bm+a*6*offense+(h*.52+d*8)*sustain+S.books[weapon].skills.reduce((x,y)=>x+y,0)*10+S.dolls.reduce((x,y)=>x+y,0)*18);
+ return {a,h,d,coat,crit,critPower:cb.critPower,xp:cb.xp,cdr,drain:buffs.drain+cb.drain,spell,bm,
+  bonus:buffs.bonus+cb.bonus+(S.pet===1?.2*l:0)+(setParts(2)===4?.35:0),
+  boss:buffs.boss+(S.pet===2?.38*l:0)+(setParts(0)===4?.25:0)}
+}
+function recalc(){stats=buildStats();S.hp=Math.min(S.hp,stats.h)}
 recalc();applyLook();if(S.hp<=0)S.hp=stats.h;
 function save(){if(restoring)return;S.historyZone=zone;S.historySite=huntSite;S.history=pace;S.snooze=quietUntil;S.x=player.x;S.z=player.z;S.time=Date.now();try{localStorage.setItem(key,JSON.stringify(S))}catch{savable=false}}
 function money(g,o,v){S.gold+=g;S.ore+=o;S.soul+=v}
@@ -2692,16 +2783,21 @@ const recovery=i=>i===3?.091:i===0?.055:.035;
 const resting=i=>i===3?.042:i===0?.029:.022;
 const cure=()=>Math.min(.77,.18+.044*S.skills[2]);
 const guardTime=()=>3+.52*S.skills[4];
-function hitTaken(foe){return Math.max(foe.atk*.13,foe.atk-stats.d)*(1+Math.min(2,gapSteps(foe)*.21))}
-function damageRate(){
- const rate=arsenal[S.arm].rate;
+function incomingHit(foe,mode='expected'){
+ const c=stats.coat,mage=foe.kind===5,dodge=mage?0:c.dodge/100;
+ if(mode==='live'&&dodge&&rand()<dodge)return 0;
+ const raw=Math.max(foe.atk*.13,foe.atk-stats.d)*(1+Math.min(2,gapSteps(foe)*.21));
+ return raw*(1-(mage?c.magic:c.phys)/100)*(mode==='expected'?1-dodge:1)
+}
+function damageRate(w=S.arm,s=stats){
+ const rate=arsenal[w].rate;
  let attacks=1/rate;
- for(const n of S.slots){
+ for(const n of S.books[w].slots){
   if(n===2||n===4)continue;
-  const seconds=S.arm===1?.79:S.arm===2?.93:n===1?.9:.62;
-  attacks+=(power(n)-seconds/rate)/cooldown(n)
+  const seconds=w===1?.79:w===2?.93:n===1?.9:.62;
+  attacks+=(power(n,w,s)-seconds/rate)/cooldown(n,w,s)
  }
- return stats.a*(1+(stats.critPower-1)*stats.crit)*attacks
+ return s.a*(1+(s.critPower-1)*s.crit)*attacks
 }
 function forecast(foe,rate){
  const interval=strikeInterval[foe.kind]||1.7;
@@ -2710,7 +2806,7 @@ function forecast(foe,rate){
  // Ranged characters get a head start before melee enemies reach them.
  const exposure=Math.max(0,time-(S.arm&&foe.kind!==5?1.9:.32));
  const ward=S.slots.includes(4)?Math.min(1,guardTime()/cooldown(4)):0;
- const loss=hitTaken(foe)*exposure/interval*(1-.65*ward);
+ const loss=incomingHit(foe)*exposure/interval*(1-.65*ward);
  const span=time+2.8;
  const healing=S.slots.includes(2)?cure()*Math.min(1,span/cooldown(2)):0;
  const siphon=S.slots.includes(5)?.45*stats.a*power(5)*Math.min(1,span/cooldown(5)):0;
@@ -2745,7 +2841,7 @@ function returnLoot(){
  save();if(S.pending)openPanel('offline')
 }
 
-function power(n){return arsenal[S.arm].power[n]*(1+stats.spell)*(S.arm===2?1.18:1)*(1+.16*(S.skills[n]-1))}
+function power(n,w=S.arm,s=stats){return arsenal[w].power[n]*(1+s.spell)*(w===2?1.18:1)*(1+.16*(S.books[w].skills[n]-1))}
 function nearest(range=Infinity,local=false){let score=e=>dist(e,player)+(e.elite&&!e.angry?5:0)+(e.angry?-2:0)+((e.x-player.x)*Math.sin(camYaw)+(e.z-player.z)*Math.cos(camYaw)>0?2:0);return enemyList.filter(e=>!e.dead&&e.i===zone&&(!local||e.site===huntSite&&canFight(e))&&dist(e,player)<range).sort((a,b)=>score(a)-score(b))[0]}
 function aim(e){resumeAt=-1;if(!canFight(e))return tooStrong(e);huntTarget=null;if(e.dead||e.i!==zone)return;target=e;goal=null;route=[];destination=-1;engaged=true;queued=-1}
 function setAuto(on){
@@ -3001,9 +3097,12 @@ let mage=e.kind===5,reach=e.i===3?1.21:mage?7.7:e.kind===4?1.58:1.91;
 if(e.angry&&d<16){if(d<reach+.15)timeFight(e);threat=true;if(d>reach)active=moveTo(e,player.x,player.z,(e.slow>0?.38:1)*[0,2.1,2.99,2.15,3.21,1.58,2.38,1.77,3.58][e.kind],dt);else{
 turn(g,player.x-e.x,player.z-e.z,dt);e.cd-=dt;let wind=[0,.486,.334,.49,.394,.852,.468,.61,.61][e.kind];if(e.cd<=wind&&e.cd+dt>wind){m.attack=1;m.combo++}
 if(mage&&e.cd<=.26&&e.cd+dt>.26)bolt(m.glint?.getWorldPosition(V())||centerAt(e).add(V(0,.48,0)),centerAt(player),m.tone,.26,false,player);
-if(e.cd<0){e.cd=strikeInterval[e.kind];impact(player,mage?m.tone:shield>0?0x78beff:0xff8c52,false,e);let n=Math.round(hitTaken(e)*(shield>0?.35:1));wounds+=n/stats.h;S.hp=Math.max(0,S.hp-n);player.model.hit=1;shake=.025;pop(player,'−'+n,'red');if(S.hp<=0){resumeAt=-1;route=[];destination=-1;resetPace();revive=3;player.model.death=.05;target=goal=null;queued=-1;pendingSwing=rush=null;engaged=false;
+if(e.cd<0){e.cd=strikeInterval[e.kind];
+ const hit=incomingHit(e,'live');
+ if(!hit){pop(player,'Уклонение','green')}
+ else{impact(player,mage?m.tone:shield>0?0x78beff:0xff8c52,false,e);let n=Math.max(1,Math.round(hit*(shield>0?.35:1)));wounds+=n/stats.h;S.hp=Math.max(0,S.hp-n);player.model.hit=1;shake=.025;pop(player,'−'+n,'red');if(S.hp<=0){resumeAt=-1;route=[];destination=-1;resetPace();revive=3;player.model.death=.05;target=goal=null;queued=-1;pendingSwing=rush=null;engaged=false;
  const hunting=S.auto;S.auto=false;save();
- toast(hunting?'Охота остановлена · Улучшите снаряжение и умения':'Поражение · Возрождение через 3 с')}}}}
+ toast(hunting?'Охота остановлена · Улучшите снаряжение и умения':'Поражение · Возрождение через 3 с')}}}}}
 else e.angry=false
 }else e.angry=false;
 if(!e.angry&&!e.dead&&d<15){let a=Math.atan2(player.x-e.x,player.z-e.z)+.32*Math.sin(.64*t+m.phase);turn(g,Math.sin(a),Math.cos(a),dt*.18)}if(!e.angry&&!e.dead&&dist(e,{x:e.x0,z:e.z0})>.15)active=moveTo(e,e.x0,e.z0,1.46,dt);
@@ -3443,13 +3542,13 @@ let inspectedGrade=-1;
 function ladder(i){
  const equipped=gradeOf(i),g=inspectedGrade;
  const choices=tiers.map((name,t)=>'<button type="button" data-act="inspect '+t+'" aria-label="Осмотреть '+items[i]+' · '+name+' с уровня '+gradeLevel[t]+'" aria-pressed="'+(g===t)+'" class="rank'+t+(t===equipped?' wornGrade':'')+'">'+gearIcon(i,t,null,0)+'<b>'+name+'</b><small>'+gradeLevel[t]+' ур.</small></button>').join('');
- const detail=g<0?'':'<div class="inspectCard rank'+g+'">'+gearIcon(i,g,null,0)+'<div><strong>'+items[i]+' · '+tiers[g]+'</strong><small>'+(g===equipped?'Надето':g>availableGrade()?'Откроется с '+gradeLevel[g]+' ур.':'Доступно с '+gradeLevel[g]+' ур.')+'</small><small>'+attributes[i]+' без улучшений +'+gradeBase[g]*boost[i]+'</small><small>'+(g?'Заточка до +'+enchantCap[g]:'Без заточки')+'</small></div><button data-act="inspect '+g+'" aria-label="Закрыть просмотр">×</button></div>';
+ const detail=g<0?'':'<div class="inspectCard rank'+g+'">'+gearIcon(i,g,null,0)+'<div><strong>'+items[i]+' · '+tiers[g]+'</strong><small>'+(g===equipped?'Надето':g>availableGrade()?'Откроется с '+gradeLevel[g]+' ур.':'Доступно с '+gradeLevel[g]+' ур.')+'</small><small>Без улучшений · '+itemBenefits(i,gradeBase[g])+'</small><small>'+(g?'Заточка до +'+enchantCap[g]:'Без заточки')+'</small></div><button data-act="inspect '+g+'" aria-label="Закрыть просмотр">×</button></div>';
  return '<div class="inspectHint">Нажмите на грейд для осмотра</div><div class="gradeRoad">'+choices+'</div>'+detail
 }
 function gearDetails(i){
  const t=gradeOf(i),lv=sharpness(i),cap=enchantCap[t];
  const held=S.tier[i]>t||S.gear[i]>lv;
- return '<h3 class="rank'+t+'">'+items[i]+' · '+gearLabel(i)+' · '+qualityNames[S.quality[i]]+'</h3><p>'+attributes[i]+' +'+(itemPower(i)*boost[i])+' от предмета. '+(!t?'NG без заточки. С 9-го уровня доступен грейд D.':'Предел заточки +'+cap+'.')+'</p>'+
+ return '<h3 class="rank'+t+'">'+items[i]+' · '+gearLabel(i)+' · '+qualityNames[S.quality[i]]+'</h3><p>'+itemBenefits(i,itemPower(i))+' от предмета. '+(!t?'NG без заточки. С 9-го уровня доступен грейд D.':'Предел заточки +'+cap+'.')+'</p>'+
  (held?'<p class="banked">Сохранено до открытия грейда · '+tiers[S.tier[i]]+' +'+S.gear[i]+'. Бонусы сверх лимита активируются при открытии нужного грейда.</p>':'')
 }
 function enchantPanel(i){
@@ -3461,7 +3560,7 @@ function enchantPanel(i){
 function forgePanel(i){
  const t=gradeOf(i);
  return ladder(i)+gearDetails(i)+(t===5?'<p>Достигнут грейд S.</p>':
- '<p>'+tiers[t]+' → '+tiers[t+1]+' · '+attributes[i]+' +'+(gradeBase[t+1]-gradeBase[t])*boost[i]+' · заточка до +'+enchantCap[t+1]+'</p>'+
+ '<p>'+tiers[t]+' → '+tiers[t+1]+' · '+itemBenefits(i,gradeBase[t+1]+S.quality[i]+Math.min(S.gear[i],enchantCap[t+1]),itemPower(i))+' · заточка до +'+enchantCap[t+1]+'</p>'+
  (t<availableGrade()?buy('craft',priceCraft(i),'Создать '+tiers[t+1]):'<p>Следующий грейд с уровня '+gradeLevel[t+1]+'.</p>'))
 }
 function shopPanel(i){
@@ -3470,7 +3569,7 @@ function shopPanel(i){
  grid(items.map((_,j)=>j),i,'select')+gearDetails(i)+
  qualityNames.map((name,j)=>{
   const has=j<=q,price=has?null:priceQuality(i,j);
-  return '<div class="row '+(j===q?'selected':'')+'">'+gearIcon(i,t,j)+'<div><strong class="rank'+t+'">'+tiers[t]+' · '+name+'</strong><small>'+attributes[i]+' +'+(itemPower(i)+j-q)*boost[i]+'</small>'+(price?cost(price[0]):'')+'</div>'+
+  return '<div class="row '+(j===q?'selected':'')+'">'+gearIcon(i,t,j)+'<div><strong class="rank'+t+'">'+tiers[t]+' · '+name+'</strong><small>'+itemBenefits(i,itemPower(i)+j-q)+'</small>'+(price?cost(price[0]):'')+'</div>'+
   (has?'<small>'+(j===q?'Надето':'Слабее')+'</small>':btn('quality '+j,'Купить',afford(price)))+'</div>'
  }).join('')+btn('togear','Снаряжение',true,'outline wide')+btn('market','На биржу',true,'outline wide')
 }
@@ -3487,7 +3586,7 @@ case 'outfit':out=outfitPanel();break;
 case 'plans':out=workshopPanel();break;
 case 'spirits':out=spiritPanel();break;
 case 'gear':
-out=loadoutNav('togear')+'<div class="splash"><img src="'+art.hero+'"><div><strong>Каэль · ур. '+S.lvl+'</strong><p>'+arsenal[S.arm].role+'</p>Боевая мощь  '+fmt(stats.bm)+'</div></div><div class="data">'+['Атака','Здоровье','Защита','Шанс крита','Крит. урон','Откат'].map((n,j)=>'<span>'+n+'<b>'+[stats.a,stats.h,stats.d,Math.round(stats.crit*100)+'%',Math.round(stats.critPower*100)+'%','−'+stats.cdr+'%'][j]+'</b></span>').join('')+'</div>'+classLine()+cell()+enchantPanel(i)+satchel()+trainingText(zone);break;
+out=loadoutNav('togear')+'<div class="splash"><img src="'+art.hero+'"><div><strong>Каэль · ур. '+S.lvl+'</strong><p>'+arsenal[S.arm].role+'</p>Боевая мощь  '+fmt(stats.bm)+'</div></div><div class="data armorData">'+['Атака','Здоровье','Защита','Уклонение','Физ. сопр.','Маг. сопр.','Шанс крита','Крит. урон','Урон умений','Откат'].map((n,j)=>'<span>'+n+'<b>'+[stats.a,stats.h,stats.d,stats.coat.dodge+'%',stats.coat.phys+'%',stats.coat.magic+'%',Math.round(stats.crit*100)+'%',Math.round(stats.critPower*100)+'%',spellBonus(S.arm,stats),changePercent(-stats.cdr)][j]+'</b></span>').join('')+'</div>'+classLine()+cell()+enchantPanel(i)+satchel()+trainingText(zone);break;
 case 'craft':
 out='<div class="craftNav">'+btn('plans','Рецепты · Добыча '+dropCount(),true,'outline')+btn('casting','Случайное создание',true,'outline')+'</div>'+'<p>Повышение грейда сохраняет заточку и качество вещи.</p>'+cell()+forgePanel(i)+btn('togear','К снаряжению',true,'outline wide')+'<h3>Зелье охоты</h3><p>Сразу удваивает золото за следующие 30 побед, включая офлайн-охоту. Осталось побед с бонусом — '+S.tonic+'.</p>'+buy('tonic',[180,5,1],'Создать и выпить');break;
 case 'skills':
