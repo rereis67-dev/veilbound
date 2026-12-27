@@ -81,6 +81,10 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
 }
 @media(max-width:620px){#dock{bottom:max(13px,env(safe-area-inset-bottom))}#help{bottom:calc(105px + max(0px,env(safe-area-inset-bottom) - 13px))}}
 @media(max-height:565px){#dock{bottom:0}#help{bottom:auto;right:max(10px,env(safe-area-inset-right))}#joystick{left:max(20px,env(safe-area-inset-left))}}
+
+.gradeRoad{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:10px 0}.gradeRoad span{display:grid;gap:4px;text-align:center;padding:6px 0;background:#0e141b;color:#c1bbad;border:1px solid #615949}.gradeRoad span.lit{border-color:#d9aa6a;color:#ffe3a8}.gradeRoad small{font-size:10px}.banked{border-left:2px solid #90b9db;padding:6px 10px;background:#1e2934}
+.places button{display:flex;align-items:center;gap:3px}.places button b{flex-shrink:0}.places button span{flex:1}.places button small{font-size:11px;color:#f6cd91;white-space:nowrap;padding-right:5px}.places button b{width:18px}.isMap .training{margin:5px 0}.isMap .bestiary{margin-bottom:4px}
+@media(max-width:500px){.places button{min-height:32px}.places button small{font-size:10px}.places button span{font-size:11px}.places button b{width:14px}.cell b{font-size:10px}}
 </style></head>
 <body><div id="loading"><h1>VEILBOUND</h1><div id="loadtext">Сумрачные земли · Загружаем мир…</div></div>
 <div id="sky"></div><canvas id="scene"></canvas><div id="shade"></div><div id="labels"></div>
@@ -451,9 +455,9 @@ const order=[3,0,1,2,4,5,6,7,8,9],northOf=i=>order[order.indexOf(i)+1]??-1;
 const lands=[
  ['Сумрачная цитадель',5,8,510,83,24,18,1410],
  ['Лес забвения',9,20,1220,160,55,37,2420],
- ['Пепельный разлом',21,28,2910,316,135,56,4680],
+ ['Пепельный разлом',21,26,2910,316,135,56,4680],
  ['Ясеневые луга',1,4,148,21,17,12,700],
- ['Перевал инея',29,36,4450,430,221,86,6100,0x99bbc9,0x77eaff,1,'Звонкий ледник','Форт метели','Синий наст','Обитель великана'],
+ ['Перевал инея',27,36,4450,430,221,86,6100,0x99bbc9,0x77eaff,1,'Звонкий ледник','Форт метели','Синий наст','Обитель великана'],
  ['Янтарные пустоши',37,44,6050,542,333,128,7150,0xc79a6f,0xffb134,2,'Дюны охры','Колодец солнца','Медный раскоп','Храм песков'],
  ['Топи шёпота',45,52,8340,676,465,174,8560,0x48695b,0x8bff90,1,'Мшистый брод','Омут знахарки','Затонувший двор','Алтарь трясины'],
  ['Сады затмения',53,60,10940,795,611,226,9850,0x786187,0xde93ff,0,'Лиловый сад','Галерея масок','Зеркальный круг','Дворец сумерек'],
@@ -475,13 +479,32 @@ const names=[
 const shapes=[[1,4,5,1],[2,6,4,2],[3,6,5,3],[],[2,7,5,7],[4,1,5,4],[6,4,5,5],[5,7,2,1],[8,7,5,8],[1,8,3,1]];
 const regionOf=z=>z>52?3:z<=-280?Math.min(9,4+Math.floor((-280-z)/112)):Math.max(0,Math.floor((56-z)/112));
 const levelText=i=>'Ур. '+lands[i][1]+'–'+lands[i][2];
-function mobBand(i,v){
- const [,a,b]=lands[i],n=b-a+1;
- if(v===names[i].length-1)return [b,b];
- if(i===3)return [[1,2],[1,2],[1,3],[2,3],[2,4]][v];
- if(i===0)return [[5,6],[5,7],[6,8]][v];
- return n===12?[a+4*v,a+4*v+3]:[[a,a+2],[a+2,a+5],[a+5,b]][v]
+// Site IDs are permanent. Two pairs of waypoints share hunting bands in the Rift.
+function siteRange(id){
+ const i=Math.floor(id/4),k=id%4;
+ if(i===2)return k<2?[21,23]:[24,26];
+ const [,lo,hi]=lands[i],n=hi-lo+1;
+ return [lo+Math.floor(k*n/4),lo+Math.floor((k+1)*n/4)-1]
 }
+const rangeText=id=>{const [a,b]=siteRange(id);return a===b?String(a):a+'–'+b};
+const stageOf=id=>Math.floor(id/4)===2?id-id%2:id;
+function nextStage(id){
+ const i=Math.floor(id/4),next=stageOf(id)+(i===2?2:1);
+ return next<4*i+4?next:northOf(i)*4
+}
+function closestSite(o,i){
+ let best=i*4,d=Infinity;
+ for(let j=i*4;j<i*4+4;j++){
+  const [x,z]=sites[j],r=(o.x-x)**2+(o.z-z)**2;
+  if(r<d){best=j;d=r}
+ }
+ return best
+}
+function siteBM(id){
+ const i=Math.floor(id/4),k=stageOf(id)%4;
+ return Math.round((lands[i][7]+k*[110,365,260,65,230,240,240,225,270,310][i])/10)*10
+}
+
 function addNorth(){
  let prev=[0,-263];
  for(let i=4;i<10;i++){
@@ -1854,7 +1877,7 @@ function animateKnight(f,t,dt,moving){
   socket.children[0].quaternion.identity()
  }
  if(!enemy){
- bladeHue.value.set(S.arm===1?0x66ffbe:S.arm===2?0xad60ff:S.gear[0]>=8?0xff6d21:S.gear[0]>=4?0xab5aff:0x56dffc);
+ bladeHue.value.set(S.arm===1?0x66ffbe:S.arm===2?0xad60ff:sharpness(0)>=8?0xff6d21:sharpness(0)>=4?0xab5aff:0x56dffc);
  for(let o of f.glints){o.material.color.copy(bladeHue.value);o.material.opacity=.32+recover*.28}
  }
  let local=new T.Matrix4().copy(g.matrixWorld).invert();
@@ -1990,8 +2013,8 @@ function regionTasks(i){
 }
 function deeds(){
  return [['Смена стиля','Победите по 3 врага каждым оружием',Math.min(...S.journal.weapons),3],
- ['Сила стали','Заточите 4 предмета до +6',S.gear.filter(x=>x>=6).length,4],
- ['Мастер кузни','Получите 3 предмета из звёздной стали',S.tier.filter(x=>x>=2).length,3],
+ ['Сила стали','Заточите 4 предмета до +6',S.gear.filter((_,i)=>sharpness(i)>=6).length,4],
+ ['Мастер кузни','Получите 3 предмета грейда C или выше',S.tier.filter((_,i)=>gradeOf(i)>=2).length,3],
  ['Хранитель реликвий','Соберите 12 предметов из комплектов',S.found.length,12],
  ['Пантеон','Усильте 5 знаков до третьего уровня',S.journal.ranks.filter(x=>x>=3).length,5],
  ['Покоритель земель','Победите элиту во всех десяти областях',S.journal.lords.filter(Boolean).length,10]]
@@ -2074,9 +2097,26 @@ function encounter(e,crit,skill){
 }
 
 
-const key='veilbound3d.v1',zones=lands.map(a=>a[0]),monsters=names.map(a=>a[0]),bosses=names.map(a=>a.at(-1)),tiers=['Сталь','Лунное серебро','Звёздная сталь','Ледяной сплав','Серебро затмения','Ночная сталь'],items=['Клинок','Кираса','Шлем','Перчатки','Сапоги','Кольцо','Амулет','Плащ'],dolls=['Фенрир','Лиара','Азгар'],attributes=['Атака','Здоровье','Защита','Атака','Защита','Атака','Здоровье','Защита'],boost=[8,62,4,5,3,5,44,3];
+const key='veilbound3d.v1',zones=lands.map(a=>a[0]),monsters=names.map(a=>a[0]),bosses=names.map(a=>a.at(-1)),tiers=['NG','D','C','B','A','S'],items=['Клинок','Кираса','Шлем','Перчатки','Сапоги','Кольцо','Амулет','Плащ'],dolls=['Фенрир','Лиара','Азгар'],attributes=['Атака','Здоровье','Защита','Атака','Защита','Атака','Здоровье','Защита'],boost=[8,62,4,5,3,5,44,3];
 const initial=()=>({lvl:1,xp:0,hp:540,gold:1250,ore:16,soul:5,gear:[1,0,0,0,0,0,0,0],tier:Array(8).fill(0),dolls:[1,0,0],pet:0,skills:[1,1,1,1,1,1],slots:[0,1,2,3],kills:0,elites:0,q:0,tonic:0,auto:false,x:0,z:120,time:Date.now(),stock:[],lastRestock:Date.now(),pending:null,mute:true});
 let S=initial(),savable=true;try{Object.assign(S,JSON.parse(localStorage.getItem(key)||'{}'))}catch{savable=false}
+const gradeLevel=[1,9,21,37,53,69],gradeBase=[0,3,8,14,19,25],enchantCap=[0,4,7,10,13,18];
+const qualityNames=['Обычное','Улучшенное','Редкое'];
+const availableGrade=()=>gradeLevel.reduce((g,min,i)=>S.lvl>=min?i:g,0);
+const gradeOf=i=>Math.min(S.tier[i],availableGrade());
+const sharpness=i=>Math.min(S.gear[i],enchantCap[gradeOf(i)]);
+const itemPower=i=>gradeBase[gradeOf(i)]+S.quality[i]+sharpness(i);
+const gearLabel=i=>tiers[gradeOf(i)]+(gradeOf(i)?' +'+sharpness(i):'');
+function migrateGrades(){
+ // Keep paid upgrades, even when the character cannot yet use them.
+ // The former starting sword +1 becomes an improved NG weapon.
+ if(S.quality)return;
+ S.quality=S.gear.map((n,i)=>S.tier[i]===0?Math.min(2,n):0);
+ if(!S.tier[0]&&S.gear[0]===1)S.gear[0]=0;
+ S.stock=[];S.history=[]
+}
+migrateGrades();
+
 if(!S.realm&&S.kills===0&&S.lvl===1&&S.z===6&&S.x===0&&!S.auto)S.z=120;
 if(!S.realm){let oldArea=clamp(Math.floor((16-S.z)/32),0,2);S.z-=oldArea*80;S.realm=3;S.seen=[0,4,8];S.trips=0}
 if(!S.seen.includes(12))S.seen.push(12);
@@ -2105,68 +2145,89 @@ let rush=null,hitPause=0;
 
 const player={x:S.x,z:S.z,model:knight()},dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),area=regionOf,fmt=n=>Math.floor(n).toLocaleString('ru-RU'),need=()=>Math.round(115*S.lvl**1.44);
 let zone=area(player.z),target=null,engaged=false,goal=null,cd=cooldowns[S.arm],basic=0,shield=0,revive=0,now=0,keys={},yaw=0,pitch=.128,zoom=6.65,camYaw=0,stick={x:0,y:0},queued=-1,stats,enemyList=[],offline=false;
-function recalc(){let a=32+S.lvl*4,h=505+S.lvl*35,d=5+S.lvl*2;S.gear.forEach((v,i)=>{let b=(v+S.tier[i]*5)*boost[i];if(attributes[i]==='Атака')a+=b;else if(attributes[i]==='Здоровье')h+=b;else d+=b});
+function recalc(){let a=32+S.lvl*4,h=505+S.lvl*35,d=5+S.lvl*2;S.gear.forEach((v,i)=>{let b=itemPower(i)*boost[i];if(attributes[i]==='Атака')a+=b;else if(attributes[i]==='Здоровье')h+=b;else d+=b});
 for(let n of S.worn)if(n>=0){a+=relics[n][3];h+=relics[n][4];d+=relics[n][5]}
 if(setParts(0)>=2)a*=1.08;if(setParts(1)>=2)h=Math.round(h*1.12);if(setParts(1)===4)d+=15;
 let buffs=passives();a=(a+buffs.attack)*(1+buffs.amp);d+=buffs.def;h+=buffs.hp;let l=S.dolls[S.pet];a=Math.round(a*(1+(S.pet===0?.09*l:0)));if(!S.arm)a=Math.round(a*1.1);let crit=Math.min(.45,.1+.004*S.lvl)+(S.arm===1?.15:0);
 if(setParts(2)>=2)crit+=.08;crit+=buffs.crit;stats={a,h,d,crit,cdr:buffs.cdr,drain:buffs.drain,spell:buffs.spell,bm:Math.floor(buffs.bm+crit*145+a*6+h*.52+d*8+S.skills.reduce((x,y)=>x+y,0)*10+S.dolls.reduce((x,y)=>x+y,0)*18),bonus:buffs.bonus+(S.pet===1?.2*l:0)+(setParts(2)===4?.35:0),boss:buffs.boss+(S.pet===2?.38*l:0)+(setParts(0)===4?.25:0)};S.hp=Math.min(S.hp,h)}
 recalc();applyLook();if(S.hp<=0)S.hp=stats.h;
-function save(){if(restoring)return;S.historyZone=zone;S.history=pace;S.snooze=quietUntil;S.x=player.x;S.z=player.z;S.time=Date.now();try{localStorage.setItem(key,JSON.stringify(S))}catch{savable=false}}
+function save(){if(restoring)return;S.historyZone=zone;S.historySite=huntSite;S.history=pace;S.snooze=quietUntil;S.x=player.x;S.z=player.z;S.time=Date.now();try{localStorage.setItem(key,JSON.stringify(S))}catch{savable=false}}
 function money(g,o,v){S.gold+=g;S.ore+=o;S.soul+=v}
 function xp(n){S.xp+=n;while(S.xp>=need()){S.xp-=need();S.lvl++;recalc();S.hp=stats.h;if(!offline)toast('Новый уровень  ·  '+S.lvl)}}
 function zoneEnemy(i,elite){return {i,max:lands[i][3]*(elite?3.05:1),atk:lands[i][4]*(elite?1.37:1),name:elite?bosses[i]:monsters[i],level:lands[i][elite?2:1]}}
 const species=names.map(a=>a.slice(0,-1));
-const packs=[[-39,20,0],[39,-17,0],[17,-32,0],[-39,-81,1],[40,-125,1],[-39,-147,1],[40,-194,2],[-40,-232,2],[0,-259,2],[22,24,0],[3,-76,1],[0,-149,1],[0,-186,2],[32,-241,2],[-21,-23,0],[-31,40,0],[3,34,0],[43,26,0],[-45,-9,0],[46,4,0],[-17,-76,1],[29,-92,1],[-25,-118,1],[38,-147,1],[14,-129,1],[-39,-191,2],[14,-207,2],[39,-261,2],[-27,-256,2],[47,-217,2],[-38,104,3],[35,91,3],[3,65,3],[-25,126,3],[25,130,3],[-14,79,3],[17,90,3],[-46,73,3],[47,113,3],[-5,97,3]];
-function packPoints(i){if(i>=4){let y=sites[4*i][1];return [[2,y-6],[-5,y-9],[6,y-12],[-2,y-16],[-6,y+7],[9,y+3],[0,y-22],...[[0,-38],[-36,20],[35,-10],[25,29],[-29,-20],[17,-36],[-19,29],[47,9],[-45,-5],[3,35]].flatMap(([x,z])=>[[x+3,y+z],[x-4,y+z-3],[x+1,y+z-6]])]}return [...(i===3?[[2.29,112],[-3.3,110],[5.6,106],[-5.71,103],[-1.6,99],[3.42,95],[1,104]]:[[2.47,-1.8],[-4.53,-5.66],[6.03,-10],[-2.48,-12],[5.8,11],[-7,9],[.37,-14.33]]),...packs.filter(a=>a[2]===i).flatMap(([u,v])=>[[u+3.7,v+2+(i===3?0:SCALE*i)],[u-2.38,v-4.85+(i===3?0:SCALE*i)],[u+1.1,v-7.34+(i===3?0:SCALE*i)]])]}
-for(let i=0;i<lands.length;i++)for(let [j,[x,z]] of packPoints(i).entries()){
-let elite,variety,kind,rank,m,size,base;
-if(i===3){
- elite=j===12||j===17;rank=elite?3:z<85?2:z<105||Math.abs(x)>22?1:0;
- variety=j<7?[0,1,2,3,0,4,1][j]:elite||rank===2||x>19&&z<106?4:[1,3,2,0][j%4];
- kind=variety===0||variety===4?1:2;m=kind===1?imp(variety===4,elite):figure(2,false,0,variety);
- size=(elite?.84:[.49,.39,.53,.34,.619][variety])*(1+rank*.044);
- base=zoneEnemy(3,elite);if(!elite)base.name=species[3][variety];base.level=1+rank;
- base.max=Math.round(base.max*(1+rank*.205));base.atk=Math.round(base.atk*(1+.16*rank))
-}else if(i<4){
-elite=j===6||j>6&&(j-6)%9===0,variety=elite?0:[0,1,2,0,2,1,0][j%7],kind=shapes[i][variety],rank=elite?3:j<7?0:Math.hypot(x,z-6)>48?2:1,m=elite&&i!==1?knight(true,i):kind>=4?beast(kind,i,rank):figure(kind,elite,rank),size=(elite?1.39:(1+rank*.112)*[1,.977,1.03,.967,1.01,1.04][j%6])*[.98,1.12,1.23][i],base=zoneEnemy(i,elite);
-z-=SCALE*i;
-base.level=[5,9,21][i]+rank*[1,3,4][i]+(elite&&i!==0?1:0);
-if(!elite){
- base.name=species[i][variety];base.max=Math.round(base.max*(1+.196*rank)*({4:.77,5:.86,6:1.29}[kind]||1));
- base.atk=Math.round(base.atk*(1+.116*rank)*({4:.82,5:.9,6:1.26}[kind]||1));if(kind===4)size*=.84;if(kind===5)size*=.92
+function packPoints(i){
+ const pts=[];
+ for(let k=0;k<4;k++){
+  const [x,z]=sites[4*i+k];
+  // A short circuit around each crystal; the centre remains a safe arrival point.
+  for(let j=0;j<10;j++){
+   const angle=j*2.4+.36*k+.18,r=6.3+.98*j;
+   pts.push([x+r*Math.sin(angle),z-r*Math.cos(angle),4*i+k,j])
+  }
+ }
+ return pts
 }
-}
-else{
- elite=[6,9,15,30].includes(j);variety=elite?3:(j<6?j%3:Math.floor((j-7)/3)%3);kind=shapes[i][variety];
- rank=elite?3:variety;
- m=northMob(i,kind,elite,rank);size=([0,1.2,1.29,1.17,1.22,1.2,1.4,1.21,1.13][kind])*(elite?1.33:1);
- base=zoneEnemy(i,elite);base.name=names[i][variety]
-}
-let breed=elite?names[i].length-1:variety,[lo,hi]=mobBand(i,breed);
-let same=enemyList.filter(e=>e.i===i&&e.breed===breed).length;
-base.level=lo+same%(hi-lo+1);
-let stepLevel=(base.level-lands[i][1])/(lands[i][2]-lands[i][1]);
-if(i!==3&&!elite){
- const gain=i===1?.41:i===0?.18:.32;
- base.max*=1+gain*stepLevel;base.atk*=1+gain*.68*stepLevel
-}
-base.max=Math.round(base.max*(1+.027*(base.level-lo)));base.atk=Math.round(base.atk*(1+.016*(base.level-lo)));
-let u=x,v=z;
-for(let k=0;k<300;k++){
- if(!blocked(x,z,.86)&&!riverBlock(x,z)&&area(z)===i&&Math.abs(x)<=61&&z>-946&&z<(i===3?146:50)&&crossings.every(([w])=>Math.abs(z-w)>9)&&sites.every(([a,b])=>Math.hypot(x-a,z-b)>3.18)&&enemyList.every(e=>Math.hypot(x-e.x,z-e.z)>3.6))break;
- x=u+Math.cos(k*2.4)*Math.sqrt(k)*1.46;z=v+Math.sin(k*2.4)*Math.sqrt(k)*1.46
-}
-let en={...base,breed,rank,kind,elite,i,x,z,x0:x,z0:z,model:m,size,hp:base.max,cd:1,dead:0,angry:false,angle:PI+.2};enemyList.push(en);m.g.scale.setScalar(size);m.g.rotation.y=Math.PI+Math.atan2(-x,sites[4*i][1]-z);
+for(const i of order)for(let [x,z,site,j] of packPoints(i)){
+ const k=site%4,[lo,hi]=siteRange(site),elite=k===3&&j===9;
+ const variety=elite?names[i].length-1:i===3?[[0,1,2],[1,2,3],[4,2,0],[3,4,0]][k][j%3]:
+  [[0,0,1],[1,0,1],[1,2,2],[2,1,0]][k][j%3];
+ const rank=elite?3:Math.min(2,k);
+ const breed=variety,base=zoneEnemy(i,elite);
+ base.name=names[i][breed];base.level=elite?hi:lo+(Math.floor(j/3)+j%3)%(hi-lo+1);
+ const stepLevel=(base.level-lands[i][1])/(lands[i][2]-lands[i][1]);
+ let kind,m,size;
+ if(i===3){
+  kind=variety===0||variety>=4?1:2;
+  m=kind===1?imp(variety>=4,elite):figure(2,false,0,variety);
+  size=(elite?.84:[.49,.39,.53,.34,.619][variety])*(1+rank*.044)
+ }else{
+  kind=shapes[i][breed];
+  if(i<3){
+   m=elite&&i!==1?knight(true,i):kind>=4?beast(kind,i,rank):figure(kind,elite,rank);
+   size=(elite?1.39:1+rank*.088)*[.98,1.12,1.23][i]*(kind===4?.84:kind===5?.92:1);
+  }else{
+   m=northMob(i,kind,elite,rank);
+   size=[0,1.2,1.29,1.17,1.22,1.2,1.4,1.21,1.13][kind]*(elite?1.33:1)
+  }
+  size*=1+.035*Math.sin(j*4)
+ }
+ const growth=i===3?.55:i===1?.84:i===0?.48:.54;
+ const weight=elite?1:({4:.86,5:.93,6:1.12,7:1.09}[kind]||1);
+ base.max=Math.round(base.max*weight*(1+growth*stepLevel));
+ base.atk=Math.round(base.atk*weight*(1+growth*.69*stepLevel));
+ let u=x,v=z;
+ for(let n=0;n<800;n++){
+  if(!blocked(x,z,.86)&&!riverBlock(x,z)&&area(z)===i&&Math.abs(x)<=61&&z>-946&&z<146&&closestSite({x,z},i)===site&&crossings.every(([w])=>Math.abs(z-w)>9)&&sites.every(([a,b])=>Math.hypot(x-a,z-b)>4.3)&&enemyList.every(e=>Math.hypot(x-e.x,z-e.z)>3.65))break;
+  x=u+Math.cos(n*2.4)*Math.sqrt(n)*1.16;z=v+Math.sin(n*2.4)*Math.sqrt(n)*1.16
+ }
+
+let en={...base,site,breed,rank,kind,elite,i,x,z,x0:x,z0:z,model:m,size,hp:base.max,cd:1,dead:0,angry:false,angle:PI+.2};enemyList.push(en);m.g.scale.setScalar(size);m.g.rotation.y=Math.PI+Math.atan2(-x,sites[4*i][1]-z);
 let label=document.createElement('button');label.className='enemy'+(elite?' elite':rank===2?' veteran':'');label.innerHTML='<span>'+['','', '◆ ','♛ '][rank]+base.name+' <em>ур. '+base.level+'</em></span><i><b></b></i>';$('labels').append(label);label.onclick=()=>aim(en);en.label=label}
+let huntSite=closestSite(player,zone);
+function updateHuntSite(){
+ const next=closestSite(player,zone);
+ if(next!==huntSite){
+  if(stageOf(next)!==stageOf(huntSite))resetPace();
+  huntSite=next
+ }
+}
+const maxGap=5;
+const canFight=e=>e.level<=S.lvl+maxGap;
+const gapSteps=e=>Math.max(0,e.level-S.lvl-1);
+const dealtFactor=e=>canFight(e)?1/(1+.17*gapSteps(e)**1.5):0;
+function tooStrong(e){
+ toast('Цель ур. '+e.level+' · нужен ур. '+(e.level-maxGap)+' или выше')
+}
 const updateModels=()=>{for(let m of models.children)if(m.visible)m.updateMatrixWorld(true)};
-function award(i,elite,rank=0){let mult=elite?5:1+rank*.25,g=Math.floor((lands[i][6]+rand()*9)*(1+stats.bonus)*(S.tonic>0?2:1)*mult),o=elite?4+(i%3):rand()<.46?1+(i%3):0,v=elite?2:rand()<.082?1:0,e=Math.round(lands[i][5]*mult*Math.max(.12,1-Math.max(0,S.lvl-lands[i][2]-2)*.055));if(S.tonic>0)S.tonic--;S.kills++;if(elite)S.elites++;money(g,o,v);xp(e);return [g,o,v,e]}
+function award(i,elite,rank=0,level=lands[i][2]){let mult=elite?5:1+rank*.25,g=Math.floor((lands[i][6]+rand()*9)*(1+stats.bonus)*(S.tonic>0?2:1)*mult),o=elite?4+(i%3):rand()<.46?1+(i%3):0,v=elite?2:rand()<.082?1:0,e=Math.round(lands[i][5]*mult*Math.max(.12,1-Math.max(0,S.lvl-level-2)*.12));if(S.tonic>0)S.tonic--;S.kills++;if(elite)S.elites++;money(g,o,v);xp(e);return [g,o,v,e]}
 // Expected damage of a sustained rotation. Casting replaces a normal attack.
 const strikeInterval=[0,1.63,1.47,1.67,1.34,2.36,2,2.32,1.89];
 const recovery=i=>i===3?.091:i===0?.055:.035;
 const resting=i=>i===3?.042:i===0?.029:.022;
 const cure=()=>Math.min(.77,.18+.044*S.skills[2]);
 const guardTime=()=>3+.52*S.skills[4];
-function hitTaken(foe){return Math.max(foe.atk*.13,foe.atk-stats.d)}
+function hitTaken(foe){return Math.max(foe.atk*.13,foe.atk-stats.d)*(1+Math.min(2,gapSteps(foe)*.21))}
 function damageRate(){
  const rate=arsenal[S.arm].rate;
  let attacks=1/rate;
@@ -2179,7 +2240,8 @@ function damageRate(){
 }
 function forecast(foe,rate){
  const interval=strikeInterval[foe.kind]||1.7;
- const time=Math.max(.68,foe.max/rate);
+ if(!canFight(foe))return {time:0,risk:Infinity,net:Infinity};
+ const time=Math.max(.68,foe.max/(rate*dealtFactor(foe)));
  // Ranged characters get a head start before melee enemies reach them.
  const exposure=Math.max(0,time-(S.arm&&foe.kind!==5?1.9:.32));
  const ward=S.slots.includes(4)?Math.min(1,guardTime()/cooldown(4)):0;
@@ -2196,16 +2258,18 @@ function returnLoot(){
  if(S.auto&&!S.pending&&secs>=5){
   offline=true;
   const old=[S.gold,S.ore,S.soul,S.xp,S.kills,S.lvl,S.hp],i=zone;
-  const pack=enemyList.filter(e=>e.i===i&&!e.elite);
+  const local=enemyList.filter(e=>e.site===huntSite&&!e.elite);
+  let pack=local.filter(canFight);
   let remain=secs,exp=0,life=S.hp/stats.h,rate=damageRate(),stopped=false;
-  while(remain>0){
+  if(!pack.length)stopped=true;
+  while(remain>0&&pack.length){
    const foe=pack[S.kills%pack.length],trial=forecast(foe,rate);
    remain-=trial.time;if(remain<0)break;
    if(trial.risk>1.05||trial.net>=life){stopped=true;break}
    life=Math.min(1,life-trial.net);
    const lvl=S.lvl;
-   exp+=award(i,false,foe.rank)[3];
-   if(S.lvl!==lvl){rate=damageRate();life=1}
+   exp+=award(i,false,foe.rank,foe.level)[3];
+   if(S.lvl!==lvl){rate=damageRate();life=1;pack=local.filter(canFight)}
   }
   const p=S.pending||{g:0,o:0,v:0,e:0,k:0,s:0};
   p.g+=S.gold-old[0];p.o+=S.ore-old[1];p.v+=S.soul-old[2];p.e+=exp;p.s+=secs;p.k+=S.kills-old[4];
@@ -2217,10 +2281,17 @@ function returnLoot(){
 }
 
 function power(n){return arsenal[S.arm].power[n]*(1+stats.spell)*(S.arm===2?1.18:1)*(1+.16*(S.skills[n]-1))}
-function nearest(range=Infinity){let score=e=>dist(e,player)+(e.elite&&!e.angry?5:0)+(e.angry?-2:0)+((e.x-player.x)*Math.sin(camYaw)+(e.z-player.z)*Math.cos(camYaw)>0?2:0);return enemyList.filter(e=>!e.dead&&e.i===zone&&dist(e,player)<range).sort((a,b)=>score(a)-score(b))[0]}
-function aim(e){huntTarget=null;if(e.dead||e.i!==zone)return;target=e;goal=null;route=[];destination=-1;engaged=true;queued=-1}
-function setAuto(on){huntTarget=null;route=[];destination=-1;S.auto=on;goal=null;engaged=on;queued=-1;if(!on)target=null;save();hud()}
-function teleport(i,site=4*i){huntTarget=null;if(revive>0)return toast('Дождитесь возрождения');if(i!==zone)resetPace();pendingSwing=rush=null;cuts=[];player.model.attack=0;route=[];destination=-1;player.x=sites[site][0];player.z=sites[site][1];player.model.g.rotation.y=0;zone=i;target=goal=null;queued=-1;engaged=false;if(!topView)yaw=camYaw=0;for(let e of enemyList)e.angry=false;closePanel();effect(player,0x6bcaff,2.6);toast(sites[site][2]);save()}
+function nearest(range=Infinity,local=false){let score=e=>dist(e,player)+(e.elite&&!e.angry?5:0)+(e.angry?-2:0)+((e.x-player.x)*Math.sin(camYaw)+(e.z-player.z)*Math.cos(camYaw)>0?2:0);return enemyList.filter(e=>!e.dead&&e.i===zone&&(!local||e.site===huntSite&&canFight(e))&&dist(e,player)<range).sort((a,b)=>score(a)-score(b))[0]}
+function aim(e){if(!canFight(e))return tooStrong(e);huntTarget=null;if(e.dead||e.i!==zone)return;target=e;goal=null;route=[];destination=-1;engaged=true;queued=-1}
+function setAuto(on){
+ if(on){
+  updateHuntSite();
+  const foe=enemyList.find(e=>e.site===huntSite&&e.level===siteRange(huntSite)[0]);
+  if(foe&&!canFight(foe)){S.auto=false;target=null;engaged=false;save();hud();return tooStrong(foe)}
+  if(target?.site!==huntSite)target=null
+ }
+ huntTarget=null;route=[];destination=-1;S.auto=on;goal=null;engaged=on;queued=-1;if(!on)target=null;save();hud()}
+function teleport(i,site=4*i){huntTarget=null;if(revive>0)return toast('Дождитесь возрождения');if(i!==zone)resetPace();pendingSwing=rush=null;cuts=[];player.model.attack=0;route=[];destination=-1;player.x=sites[site][0];player.z=sites[site][1];player.model.g.rotation.y=0;zone=i;updateHuntSite();lastSite=site;target=goal=null;queued=-1;engaged=false;if(!topView)yaw=camYaw=0;for(let e of enemyList)e.angry=false;closePanel();effect(player,0x6bcaff,2.6);toast(sites[site][2]);save()}
 function turn(o,x,z,dt){let angle=Math.atan2(-x,-z),r=o.rotation.y;o.rotation.y+=Math.atan2(Math.sin(angle-r),Math.cos(angle-r))*Math.min(1,14*dt)}
 let combatView=0,tracked=null,trackingSign=1;let effects=[],pendingSwing=null,shake=0;
 const waveGeo=new T.RingGeometry(.985,1,72),sparkGeo=new T.OctahedronGeometry(1);
@@ -2344,6 +2415,7 @@ function impact(v,col,big,source=player){
  effects.push({g,mat,core,particles,list,age:0,ttl:big?.36:.285,slash,shock,big})
 }
 function startSwing(i,enemy){
+ if(!canFight(enemy)){target=null;engaged=false;return tooStrong(enemy)}
  timeFight(enemy);const f=player.model;f.aimHeight=clamp(centerAt(enemy).y-heightAt(player.x,player.z),.33,1.92);f.aimPitch=clamp(Math.atan2(centerAt(enemy).y-heightAt(player.x,player.z)-1.53,dist(player,enemy)),-.45,.34);f.combo++;f.attack=1;f.skill=i;cuts=[];
  if(i>=0)cd[i]=cooldown(i);
  if(!S.arm&&i===3)effect(player,0x9d65ff,1.27);let delay=S.arm===1?.362:S.arm===2?.43:i===1?.431:i<0?.354:.291;
@@ -2404,15 +2476,15 @@ function cast(i){
 }
 
 function hitEnemy(e,mult,col){
-if(e.dead)return;timeFight(e);let crit=rand()<stats.crit,n=Math.round(stats.a*mult*(crit?1.85:1)*(.93+rand()*.14)*(e.elite?1+stats.boss:1));
+if(e.dead||!canFight(e))return 0;timeFight(e);let crit=rand()<stats.crit,n=Math.round(stats.a*mult*dealtFactor(e)*(crit?1.85:1)*(.93+rand()*.14)*(e.elite?1+stats.boss:1));
 if(stats.drain&&S.hp<stats.h)S.hp=Math.min(stats.h,S.hp+Math.min(e.hp,n)*stats.drain);e.hp-=n;encounter(e,crit,mult>1?player.model.skill:-1);e.model.hit=1;e.angry=true;pop(e,(crit?'✦ ':'')+n,crit?'crit':'');impact(e,col,mult>1||crit);
-if(e.hp<=0){recordVictory(e);collect(e.i,1,+e.elite,S.arm,e.breed);e.hp=0;e.angry=false;e.dead=e.elite?34:8;let [g,o,v,ex]=award(e.i,e.elite,e.rank);log('+'+g+' золота'+(o?'  ·  +'+o+' руды':'')+(v?'  ·  +'+v+' душ':'')+'  ·  +'+ex+' XP');S.hp=Math.min(stats.h,S.hp+stats.h*recovery(e.i));if(target===e){target=null;engaged=false;queued=-1}if(e.elite)toast('Элита повержена  ·  +2 камня душ');findRelic(e.elite);if(panel)drawPanel();save()}
+if(e.hp<=0){recordVictory(e);collect(e.i,1,+e.elite,S.arm,e.breed);e.hp=0;e.angry=false;e.dead=e.elite?34:8;let [g,o,v,ex]=award(e.i,e.elite,e.rank,e.level);log('+'+g+' золота'+(o?'  ·  +'+o+' руды':'')+(v?'  ·  +'+v+' душ':'')+'  ·  +'+ex+' XP');S.hp=Math.min(stats.h,S.hp+stats.h*recovery(e.i));if(target===e){target=null;engaged=false;queued=-1}if(e.elite)toast('Элита повержена  ·  +2 камня душ');findRelic(e.elite);if(panel)drawPanel();save()}
 return n}
 function heal(n){n=Math.floor(Math.min(stats.h-S.hp,n));if(zone===6)S.journal.epics[6]+=Math.max(0,n);S.hp+=n;pop(player,'+'+n,'green')}
 
 function manual(i){if(revive||S.pending)return;
 if(i!==-1&&cd[i]>0)return;
-if(i===2||i===4){cast(i);return}let e=target||nearest();if(!e)return toast('Поблизости нет целей');aim(e);queued=i}
+if(i===2||i===4){cast(i);return}let e=target||nearest();if(!e)return toast('Поблизости нет целей');if(!canFight(e))return tooStrong(e);aim(e);queued=i}
 function dirHeld(){return keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD||stick.x||stick.y}
 function moveTo(o,x,z,speed,dt){let dx=x-o.x,dz=z-o.z,l=Math.hypot(dx,dz);if(l<.07)return false;let step=Math.min(speed*dt,l),vx=dx/l,vz=dz/l,nx=o.x+vx*step,nz=o.z+vz*step;
 for(let ob of obstacles){
@@ -2429,7 +2501,7 @@ function tick(dt,t){
 if(!S.pending)played+=dt;now=t;
 if(hitPause>0){let frozen=Math.min(hitPause,dt);dt-=frozen*.79;hitPause-=frozen}
 for(let bank of cooldowns)for(let j=0;j<6;j++)bank[j]=Math.max(0,bank[j]-dt);basic-=dt;shield-=dt;
-if(revive>0){revive-=dt;if(revive<=0){revive=0;S.hp=stats.h;player.x=0;player.z=sites[zone*4][1];target=null;engaged=false;player.model.g.rotation.z=0}}
+if(revive>0){revive-=dt;if(revive<=0){revive=0;S.hp=stats.h;player.x=sites[huntSite][0];player.z=sites[huntSite][1];target=null;engaged=false;player.model.g.rotation.z=0}}
 let dx=Number(!!keys.KeyD)-Number(!!keys.KeyA)+stick.x,dz=Number(!!keys.KeyS)-Number(!!keys.KeyW)+stick.y,moving=false,dir=Math.hypot(dx,dz),auto=S.auto&&!S.pending;
 if(revive<=0&&!S.pending){
 if(dir>.1||goal){rush=null;
@@ -2437,9 +2509,12 @@ if(S.auto){S.auto=false;save()}engaged=false;target=null;queued=-1;
 if(dir>.1){route=[];destination=-1;goal=null;let a=dx/dir,b=dz/dir;moving=moveTo(player,player.x+a*Math.cos(camYaw)+b*Math.sin(camYaw),player.z+b*Math.cos(camYaw)-a*Math.sin(camYaw),keys.AltLeft?1.7:keys.ShiftLeft||keys.ShiftRight?7.6:5.3,dt)}
 else{moving=moveTo(player,goal.x,goal.z,5.3,dt);if(!moving){goal=route.shift()||null;moving=!!goal}}
 
-let q=area(player.z);if(q!==zone){resetPace();zone=q;toast(zones[zone]);save()}
+let q=area(player.z);if(q!==zone){resetPace();zone=q;toast(zones[zone]);save()}updateHuntSite()
 }else{
-if(auto&&!target&&!pendingSwing&&player.model.attack<.32)target=nearest();
+if(auto&&!target&&!pendingSwing&&player.model.attack<.32){
+ target=nearest(Infinity,true);
+ if(!target&&siteRange(huntSite)[0]>S.lvl+maxGap){setAuto(false);tooStrong({level:siteRange(huntSite)[0]})}
+}
 if(target&&(engaged||auto)){
 let e=target,d=dist(player,e);if(!topView&&(auto||engaged)&&!drag&&performance.now()-lastLook>2400){
 let a=Math.atan2(player.x-e.x,player.z-e.z);
@@ -2601,7 +2676,7 @@ function travelTick(dt){
  lastSite=near;
  if(goal){let d=dist(player,oldPoint);if(d<.12)standTime+=dt;else{standTime=0;oldPoint.set(player.x,0,player.z)}
  if(standTime>1.15){route=[];goal=null;destination=-1;standTime=0;toast('Путь преграждён')} }
- if(goal&&destination>=0&&!drag&&performance.now()-lastLook>1700){
+ if(!topView&&goal&&destination>=0&&!drag&&performance.now()-lastLook>1700){
  let ahead=dist(player,goal)<2.8&&route.length?route[0]:goal;let a=Math.atan2(player.x-ahead.x,player.z-ahead.z);yaw+=Math.atan2(Math.sin(a-yaw),Math.cos(a-yaw))*Math.min(1,dt*3.4)}
  pathDots.count=0;
  if(goal&&destination>=0){
@@ -2613,18 +2688,28 @@ function travelTick(dt){
  }else if(!goal)destination=-1
 }
 function dangerText(i){
- const low=stats.bm<lands[i][7];
- $('zoneSub').classList.toggle('danger',low&&destination<0);
- return levelText(i)+(low?'  ·  БМ от '+fmt(lands[i][7]):'')
+ const low=stats.bm<siteBM(huntSite),min=siteRange(huntSite)[0]-maxGap;
+ $('zoneSub').classList.toggle('danger',(low||S.lvl<min)&&destination<0);
+ return 'Ур. '+rangeText(huntSite)+(S.lvl<min?' · бой с ур. '+min:low?'  ·  БМ от '+fmt(siteBM(huntSite)):'')
 }
-function trainingText(i){
- const need=lands[i][7],n=order.indexOf(i);
- const skill=[1,2,4,5,6,7,8,10,11,12][n],sharpen=[0,2,4,6,7,8,9,10,11,12][n];
- const advice=S.skills.some((v,j)=>S.slots.includes(j)&&v<skill)||S.gear[0]<sharpen||stats.bm<need;
- return '<div class="training'+(stats.bm<need?' danger':'')+'">'+zones[i]+' · БМ '+fmt(stats.bm)+' / '+fmt(need)+(advice&&n?'<small>Ориентир для охоты · заточка +'+sharpen+', умения ур. '+skill+(n>2?', металл из кузницы':'')+'</small>':'')+'</div>'
+function trainingText(i,id=huntSite){
+ const need=siteBM(id),n=order.indexOf(i),[lo,hi]=siteRange(id);
+ const t=gradeLevel.reduce((tier,l,k)=>lo>=l?k:tier,0);
+ const skill=[1,2,4,5,6,7,8,10,11,12][n];
+ const advice=t?tiers[t]+' +'+Math.min(enchantCap[t],Math.max(1,Math.round(lo/6))):'NG · '+(n?'редкое':'обычное');
+ return '<div class="training'+(stats.bm<need||S.lvl+maxGap<lo?' danger':'')+'">'+sites[id][2]+' · БМ '+fmt(stats.bm)+' / '+fmt(need)+'<small>Ориентир · '+advice+', умения ур. '+skill+'</small>'+
+ (S.lvl+maxGap<hi?'<small>Урон проходит по целям до ур. '+(S.lvl+maxGap)+'.</small>':'')+'</div>'
 }
+function localBestiary(id){
+ const pack=enemyList.filter(e=>e.site===id);
+ return '<div class="bestiary">'+[...new Set(pack.map(e=>e.breed))].map(v=>{
+  const levels=pack.filter(e=>e.breed===v).map(e=>e.level),lo=Math.min(...levels),hi=Math.max(...levels);
+  return '<small>'+(v===names[sites[id][3]].length-1?'♛ ':'')+names[sites[id][3]][v]+' · '+lo+(hi>lo?'–'+hi:'')+'</small>'
+ }).join('')+'</div>'
+}
+
 function guidance(){
- let title=lastSite>=0?sites[lastSite][2]:zones[zone];if($('zoneName').textContent!==title)$('zoneName').textContent=title;
+ let title=sites[huntSite][2];if($('zoneName').textContent!==title)$('zoneName').textContent=title;
  $('zoneSub').textContent=goal&&destination>=0?'◆ '+sites[destination][2]+' · '+Math.ceil(dist(player,pointOf(destination)))+' м':dangerText(zone)
 }
 const chart=document.createElement('canvas');chart.width=576;chart.height=4416;
@@ -2649,39 +2734,44 @@ function worldPanel(){
  let i=selectedPlace,[x,z,name,j]=sites[i],cy=sites[4*j][1]-4;
  let top=cy-55;
  let pins=sites.slice(j*4,j*4+4).map(([a,b,n],k)=>'<button data-act="place '+(4*j+k)+'" class="pin '+(known(4*j+k)?'lit ':'')+(i===4*j+k?'focus':'')+'" style="left:'+((a+72)/144*100)+'%;top:'+((b-top)/110*100)+'%" title="'+n+'">'+(k+1)+'</button>').join('');
- return '<div class="between"><span>Открыто '+S.seen.length+' / '+sites.length+'</span><small>◆ Неизведанные места</small></div><div class="atlasNew"><div class="regions">'+order.map((k,l)=>'<button class="'+(k===j?'pick':'')+'" data-act="place '+(4*k)+'"><span>'+(k===zone?'✧ ':'')+zones[k]+'</span><small>'+lands[k][1]+'–'+lands[k][2]+'</small></button>').join('')+'</div><div><div class="atlasView local"><img src="'+chartURL+'" style="top:'+(-(top+952)/110*100)+'%;height:'+(1104/110*100)+'%">'+pins+(player.z>=top&&player.z<top+110?'<span class="you" style="left:'+((player.x+72)/144*100)+'%;top:'+((player.z-top)/110*100)+'%">▲</span>':'')+'</div><div class="places">'+sites.slice(j*4,j*4+4).map((p,k)=>'<button data-act="place '+(4*j+k)+'" class="'+(i===4*j+k?'pick':'')+'"><b class="'+(known(4*j+k)?'lit':'')+'">'+(k+1)+'</b>'+p[2]+'</button>').join('')+'</div></div></div><h3>'+name+' · '+Math.round(dist(player,{x,z}))+' м</h3><p>'+levelText(j)+' · '+sigils[j][0]+'</p>'+trainingText(j)+'<div class="bestiary">'+names[j].map((a,v)=>{let [lo,hi]=mobBand(j,v);return '<small>'+(v===names[j].length-1?'♛ ':'')+a+' · '+lo+(hi>lo?'–'+hi:'')+'</small>'}).join('')+'</div><p>'+(known(i)?'Телепорт доступен.':'Найдите золотой кристалл, чтобы открыть телепорт.')+'</p><div class="between">'+btn('journey '+i,'Проложить путь',true,'outline')+btn('portal '+i,'Телепорт',known(i))+'</div>'
+ return '<div class="between"><span>Открыто '+S.seen.length+' / '+sites.length+'</span><small>◆ Неизведанные места</small></div><div class="atlasNew"><div class="regions">'+order.map((k,l)=>'<button class="'+(k===j?'pick':'')+'" data-act="place '+(4*k)+'"><span>'+(k===zone?'✧ ':'')+zones[k]+'</span><small>'+lands[k][1]+'–'+lands[k][2]+'</small></button>').join('')+'</div><div><div class="atlasView local"><img src="'+chartURL+'" style="top:'+(-(top+952)/110*100)+'%;height:'+(1104/110*100)+'%">'+pins+(player.z>=top&&player.z<top+110?'<span class="you" style="left:'+((player.x+72)/144*100)+'%;top:'+((player.z-top)/110*100)+'%">▲</span>':'')+'</div><div class="places">'+sites.slice(j*4,j*4+4).map((p,k)=>'<button data-act="place '+(4*j+k)+'" class="'+(i===4*j+k?'pick':'')+'"><b class="'+(known(4*j+k)?'lit':'')+'">'+(k+1)+'</b><span>'+p[2]+'</span><small>'+rangeText(4*j+k)+'</small></button>').join('')+'</div></div></div><h3>'+name+' · '+Math.round(dist(player,{x,z}))+' м</h3><p>'+'Ур. '+rangeText(i)+' · '+sigils[j][0]+'</p>'+trainingText(j,i)+localBestiary(i)+'<p>'+(known(i)?'Телепорт доступен.':'Найдите золотой кристалл, чтобы открыть телепорт.')+'</p><div class="between">'+btn('journey '+i,'Проложить путь',true,'outline')+btn('portal '+i,'Телепорт',known(i))+'</div>'
 }
 
-let played=0,wounds=0,pace=S.historyZone===zone&&Array.isArray(S.history)?S.history.slice(-10):[],suggested=-1,quietUntil=S.snooze||0;
+let played=0,wounds=0,pace=S.historyZone===zone&&stageOf(S.historySite)===stageOf(huntSite)&&Array.isArray(S.history)?S.history.slice(-10):[],suggested=-1,quietUntil=S.snooze||0;
 function resetPace(){
  pace=[];suggested=-1;quietUntil=0;
  for(let e of enemyList)e.fight=null;
  $('advance').hidden=true
 }
 function timeFight(e){
- if(e.i!==zone||e.elite||northOf(zone)<0)return;
+ if(e.i!==zone||e.elite||nextStage(huntSite)<0)return;
  if(!e.fight)e.fight={start:played,loss:wounds}
 }
 function recordVictory(e){
  const first=e.fight;e.fight=null;
- if(e!==target||!first||e.i!==zone||northOf(zone)<0||e.elite||S.kills<quietUntil)return;
+ if(stageOf(e.site)!==stageOf(huntSite)||e!==target||!first||e.i!==zone||nextStage(huntSite)<0||e.elite||S.kills<quietUntil)return;
  pace.push({time:played-first.start,damage:wounds-first.loss});if(pace.length>10)pace.shift();
  if(pace.length<10)return;
  const fast=pace.reduce((a,f)=>a+f.time,0)/10<=2.4;
  const safe=pace.reduce((a,f)=>a+f.damage,0)/10<=.1;
- const foe=zoneEnemy(northOf(zone),false);
+ const next=nextStage(huntSite);
+ const pack=enemyList.filter(e=>e.site===next&&!e.elite);
+ const foe=pack.sort((a,b)=>a.level-b.level)[Math.floor(pack.length/2)];
  const trial=forecast(foe,damageRate());
  const risk=trial.risk;
- if(!fast||!safe||stats.bm<lands[foe.i][7]||trial.net>.08||risk>.47||S.hp<.55*stats.h){suggested=-1;$('advance').hidden=true;return}
+ if(!fast||!safe||stats.bm<siteBM(next)||S.lvl+1<siteRange(next)[0]||trial.net>.08||risk>.47||S.hp<.55*stats.h){suggested=-1;$('advance').hidden=true;return}
  if(suggested<0){
- suggested=northOf(zone);
+ suggested=next;
  const button=$('nextZone');
- button.querySelector('strong').textContent=zones[suggested]+'  ›';
- button.querySelector('span').textContent='Перейти  ·  от '+lands[suggested][5]+' XP за врага';
- button.title='Десять быстрых побед с малыми потерями. Впереди — '+monsters[suggested].toLowerCase()+', ур. '+foe.level+'.';
+ button.querySelector('strong').textContent=sites[next][2]+'  ›';
+ button.querySelector('span').textContent=(known(next)?'Телепорт':'Проложить путь')+' · ур. '+rangeText(next);
+ button.title='Десять быстрых побед с малыми потерями. Впереди — '+foe.name.toLowerCase()+', ур. '+foe.level+'.';
  $('advance').hidden=false
  }}
-$('nextZone').onclick=()=>{if(suggested===northOf(zone)&&!S.pending&&revive<=0)teleport(suggested)};
+$('nextZone').onclick=()=>{if(suggested>=0&&suggested===nextStage(huntSite)&&!S.pending&&revive<=0){
+ const id=suggested;resetPace();
+ if(known(id))teleport(sites[id][3],id);else goThere(sites[id][0],sites[id][1],id)
+}};
 $('stay').onclick=()=>{resetPace();quietUntil=S.kills+10;save()};
 
 
@@ -2702,12 +2792,13 @@ function validateHero(data){
  check(a.realm===3&&valid(a.lvl,100000)&&a.lvl>0&&valid(a.arm,2)&&valid(a.pet,2));
  for(let k of ['gold','ore','soul','xp','kills','elites','q','trips','tonic'])check(valid(a[k]));
  check(Number.isFinite(a.hp)&&a.hp>=0&&Number.isFinite(a.x)&&Number.isFinite(a.z)&&Math.abs(a.x)<=63&&a.z>=-948&&a.z<=148);
+ if(a.quality!==undefined)check(arr(a.quality,8,2));
  check(arr(a.tier,8,5)&&arr(a.gear,8,18)&&arr(a.dolls,3,5)&&arr(a.seen,null,39)&&arr(a.found,null,11));
  check(Array.isArray(a.worn)&&a.worn.length===4&&a.worn.every((v,n)=>v===-1||a.found.includes(v)&&v%4===n));
  check(Array.isArray(a.books)&&a.books.length===3&&a.books.every(b=>arr(b.slots,4,5)&&new Set(b.slots).size===4&&arr(b.skills,6,15)&&b.skills.every(Boolean)));
  let j=a.journal;j.epics??=zeroes();check(arr(j.ranks,10,5)&&arr(j.badges,null,5)&&arr(j.weapons,3));for(let k of ['hunts','lords','traces','tasks','shards','epics'])check(arr(j[k],10));
  check(!a.pending&&typeof a.auto==='boolean'&&typeof a.mute==='boolean'&&Number.isSafeInteger(a.time));
- check(Array.isArray(a.stock)&&a.stock.length<=7&&a.stock.every(b=>valid(b.p)&&((valid(b.i,7)&&valid(b.t,2))||valid(b.ore)||valid(b.soul))&&Object.values(b).every(v=>typeof v==='boolean'||valid(v))));
+ check(Array.isArray(a.stock)&&a.stock.length<=7&&a.stock.every(b=>valid(b.p)&&((valid(b.i,7)&&valid(b.t,5))||valid(b.ore)||valid(b.soul))&&Object.values(b).every(v=>typeof v==='boolean'||valid(v))));
  check(a.newDrop===-1||valid(a.newDrop,11));
  a.history=[];a.time=Math.min(Date.now(),a.time);a.lastRestock=Number(a.lastRestock)||0;
  return a
@@ -2750,10 +2841,10 @@ const svg=k=>'<svg viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>',icon=(i,s
 paths.bow='M4 4Q21 4 20 20L4 4M3 21L19 5M14 5H19V10M4 17L3 21L7 20';
 paths.staff='M3 21L15 9M9 7Q17 17 21 8M14 4L18 2L22 6L18 10L14 8Z M7 13L11 17';
 const sigil=j=>svg(['swords','bow','staff'][j]),armTabs=()=>arsenal.map((a,j)=>'<button class="arm '+(S.arm===j?'active':'')+'" data-arm="'+j+'" aria-pressed="'+(S.arm===j)+'" title="'+a.bonus+'">'+sigil(j)+a.name+'<kbd>'+['Z','X','C'][j]+'</kbd></button>').join('');
-const armInfo=()=>'<div class="armory">'+armTabs()+'</div><p>'+arsenal[S.arm].bonus+'. Заточка оружия общая. Умения и слоты сохраняются отдельно.</p>';
+const armInfo=()=>'<div class="armory">'+armTabs()+'</div><p>'+arsenal[S.arm].bonus+'. Грейд, качество и заточка оружия общие. Умения и слоты сохраняются отдельно.</p>';
 document.addEventListener('click',e=>{let b=e.target.closest('[data-arm]');if(b)swap(+b.dataset.arm)});
 function satchel(){return btn('bag','Комплекты  ·  '+S.found.length+'/12  [B]',true,'outline wide')}
-const nav={gear:'Снаряжение',skills:'Умения',dolls:'Куклы',craft:'Кузница',market:'Биржа'},titles={...nav,signs:'Знаки земель',transfer:'Перенос героя',bag:'Комплекты',map:'Карта мира',help:'Управление',offline:'Итоги автоохоты',quest:'Журнал заданий'};
+const nav={gear:'Снаряжение',skills:'Умения',dolls:'Куклы',craft:'Кузница',market:'Биржа'},titles={...nav,shop:'Магазин снаряжения',signs:'Знаки земель',transfer:'Перенос героя',bag:'Комплекты',map:'Карта мира',help:'Управление',offline:'Итоги автоохоты',quest:'Журнал заданий'};
 let panel='',sel=0,slot=0,chosen=0,toastTimer,drag=null,lastLook=-1e6,ac=null,prevHUD='',lastZone=-1;
 $('side').innerHTML=Object.entries(nav).map(([k,v])=>'<button data-panel="'+k+'"><i>'+svg(k)+'</i>'+v+'</button>').join('');
 $('attack').innerHTML=svg('swords');$('attack').onclick=()=>manual(-1);$('auto').onclick=()=>setAuto(!S.auto);
@@ -2764,11 +2855,45 @@ function log(str){let l=$('log'),d=document.createElement('div');d.textContent=s
 function project(o,h){let p=V(o.x,heightAt(o.x,o.z)+h,o.z).project(camera);return {x:innerWidth*(1+p.x)/2,y:innerHeight*(1-p.y)/2,z:p.z}}
 function pop(o,n,c){let d=document.createElement('div'),p=project(o,o===player?2.18:2.3*o.size);d.className='popup '+c;d.textContent=n;d.style.left=p.x-21+rand()*42+'px';d.style.top=p.y+'px';$('pops').append(d);setTimeout(()=>d.remove(),1100)}
 function restock(){if(!S.stock.length||Date.now()-S.lastRestock>=600000){S.lastRestock=Date.now();S.stock=[0,1,2,3,4].map((n)=>{let i=n===0?0:n===1?1:Math.floor(rand()*8);return {i,t:n===4?2:1,p:[2500,1900,1650,1730,9400][n]+Math.floor(rand()*240),sold:false}});S.stock.push({ore:20,p:1030},{soul:5,p:1600})}}
-const priceGear=i=>[Math.round(145*1.47**S.gear[i]),1+Math.floor(S.gear[i]*1.42),0],priceSkill=i=>[Math.round(185*1.66**(S.skills[i]-1)),S.skills[i],0],priceDoll=i=>[400*(1+S.dolls[i]),0,5*2**S.dolls[i]],priceCraft=i=>[[640,27,2],[3400,84,12],[12500,170,18],[36500,360,32],[86500,670,59]][S.tier[i]],forgeGate=[1,1,24,40,60];
+const priceGear=i=>[Math.round(145*1.47**S.gear[i]),1+Math.floor(S.gear[i]*1.42),0],priceSkill=i=>[Math.round(185*1.66**(S.skills[i]-1)),S.skills[i],0],priceDoll=i=>[400*(1+S.dolls[i]),0,5*2**S.dolls[i]],priceCraft=i=>[[640,27,2],[3400,84,12],[12500,170,18],[36500,360,32],[86500,670,59]][S.tier[i]];
 const afford=a=>S.gold>=a[0]&&S.ore>=a[1]&&S.soul>=a[2];
 function btn(a,txt,ok=true,style='gold'){return '<button class="'+style+'" data-act="'+a+'" '+(ok?'':'disabled')+'>'+txt+'</button>'}
 function buy(a,c,txt){return '<div class="between">'+cost(...c)+btn(a,txt,afford(c))+'</div>'}
-function grid(list,idx,action,isSkill=false){return '<div class="grid">'+list.map((i,j)=>'<button class="cell '+(idx===j?'selected ':'')+(!isSkill?'rank'+S.tier[i]:'')+'" data-act="'+action+' '+j+'">'+icon(i,isSkill)+'<b>'+(isSkill?'Ур. '+S.skills[i]:'+'+S.gear[i])+'</b>'+(isSkill?'Слот '+(j+1):items[i])+'</button>').join('')+'</div>'}
+function grid(list,idx,action,isSkill=false){return '<div class="grid">'+list.map((i,j)=>'<button class="cell '+(idx===j?'selected ':'')+(!isSkill?'rank'+gradeOf(i):'')+'" data-act="'+action+' '+j+'">'+icon(i,isSkill)+'<b>'+(isSkill?'Ур. '+S.skills[i]:gearLabel(i))+'</b>'+(isSkill?'Слот '+(j+1):items[i])+'</button>').join('')+'</div>'}
+const priceQuality=(i,q)=>[Math.round([185,530,1750,5400,14900,33000][gradeOf(i)]*([0,1,3][q]-[0,1,3][S.quality[i]])),0,0];
+function ladder(){
+ return '<div class="gradeRoad">'+tiers.map((name,t)=>'<span class="'+(t===availableGrade()?'lit':'')+'">'+name+'<small>'+gradeLevel[t]+' ур.</small></span>').join('')+'</div>'
+}
+function gearDetails(i){
+ const t=gradeOf(i),lv=sharpness(i),cap=enchantCap[t];
+ const held=S.tier[i]>t||S.gear[i]>lv;
+ return '<h3 class="rank'+t+'">'+items[i]+' · '+gearLabel(i)+' · '+qualityNames[S.quality[i]]+'</h3><p>'+attributes[i]+' +'+(itemPower(i)*boost[i])+' от предмета. '+(!t?'NG без заточки. С 9-го уровня доступен грейд D.':'Предел заточки +'+cap+'.')+'</p>'+
+ (held?'<p class="banked">Сохранено до открытия грейда · '+tiers[S.tier[i]]+' +'+S.gear[i]+'. Бонусы сверх лимита активируются при открытии нужного грейда.</p>':'')
+}
+function enchantPanel(i){
+ const t=gradeOf(i),up=sharpness(i)<enchantCap[t];
+ return gearDetails(i)+(up?buy('gear',priceGear(i),'Заточить до +'+(sharpness(i)+1)):'')+
+ btn('shop','Магазин · качество',true,'outline wide')+
+ btn('tocraft',t<5?'Кузница · переход в '+tiers[t+1]:'Кузница',true,'outline wide')
+}
+function forgePanel(i){
+ const t=gradeOf(i);
+ return ladder()+gearDetails(i)+(t===5?'<p>Достигнут грейд S.</p>':
+ '<p>'+tiers[t]+' → '+tiers[t+1]+' · '+attributes[i]+' +'+(gradeBase[t+1]-gradeBase[t])*boost[i]+' · заточка до +'+enchantCap[t+1]+'</p>'+
+ (t<availableGrade()?buy('craft',priceCraft(i),'Создать '+tiers[t+1]):'<p>Следующий грейд с уровня '+gradeLevel[t+1]+'.</p>'))
+}
+function shopPanel(i){
+ const t=gradeOf(i),q=S.quality[i];
+ return '<p>Выберите предмет. Новая вещь того же грейда заменяет текущую, заточка сохраняется. В цене учтено качество вашей вещи.</p>'+
+ grid(items.map((_,j)=>j),i,'select')+gearDetails(i)+
+ qualityNames.map((name,j)=>{
+  const has=j<=q,price=has?null:priceQuality(i,j);
+  return '<div class="row '+(j===q?'selected':'')+'">'+icon(i)+'<div><strong class="rank'+t+'">'+tiers[t]+' · '+name+'</strong><small>'+attributes[i]+' +'+(itemPower(i)+j-q)*boost[i]+'</small>'+(price?cost(price[0]):'')+'</div>'+
+  (has?'<small>'+(j===q?'Надето':'Слабее')+'</small>':btn('quality '+j,'Купить',afford(price)))+'</div>'
+ }).join('')+btn('togear','Снаряжение',true,'outline wide')+btn('market','На биржу',true,'outline wide')
+}
+
+
 function quest(n=S.q){let limit=8+12*n+5*n*n;return {limit,done:S.kills>=limit,g:480+275*n,o:6+3*n,v:2+n}}
 function drawPanel(){
 if(!panel)return;let out='',i=sel,t=S.tier[i],lv=S.gear[i],q=quest(),cell=()=>grid(items.map((_,i)=>i),sel,'select');
@@ -2776,24 +2901,25 @@ $('purse').innerHTML=wallet();$('title').textContent=titles[panel];let content=$
 switch(panel){
 case 'bag':out=relicPanel();break;
 case 'gear':
-out='<div class="splash"><img src="'+art.hero+'"><div><strong>Каэль · ур. '+S.lvl+'</strong><p>'+arsenal[S.arm].role+'</p>Боевая мощь  '+fmt(stats.bm)+'</div></div><div class="data">'+['Атака','Здоровье','Защита','Шанс крита'].map((n,j)=>'<span>'+n+'<b>'+[stats.a,stats.h,stats.d,Math.round(stats.crit*100)+'%'][j]+'</b></span>').join('')+'</div>'+armInfo()+trainingText(zone)+satchel()+cell()+'<h3 class="rank'+t+'">'+items[i]+' +'+lv+' · '+tiers[t]+'</h3><p>'+attributes[i]+' +'+((lv+t*5)*boost[i])+' от предмета. '+(lv<18?'Следующая заточка добавит ещё '+boost[i]+'. Шанс успеха 100%.':'Достигнут предел заточки.')+'</p>'+(lv<18?buy('gear',priceGear(i),'Заточить до +'+(lv+1)):'')+btn('tocraft','Перековать в кузнице',t<5,'outline wide');break;
+out='<div class="splash"><img src="'+art.hero+'"><div><strong>Каэль · ур. '+S.lvl+'</strong><p>'+arsenal[S.arm].role+'</p>Боевая мощь  '+fmt(stats.bm)+'</div></div><div class="data">'+['Атака','Здоровье','Защита','Шанс крита'].map((n,j)=>'<span>'+n+'<b>'+[stats.a,stats.h,stats.d,Math.round(stats.crit*100)+'%'][j]+'</b></span>').join('')+'</div>'+armInfo()+trainingText(zone)+satchel()+cell()+enchantPanel(i);break;
 case 'craft':
-out='<p>Выберите предмет. Новый металл даёт силу пяти заточек. Уровень заточки сохраняется. Руду и камни душ можно добыть в бою или купить на бирже.</p>'+cell()+'<h3>'+items[i]+' +'+lv+'</h3><p>'+tiers[t]+(t<5?' → '+tiers[t+1]+' · '+attributes[i]+' +'+boost[i]*5:' · Лучший металл')+'</p>'+(t<5?S.lvl>=forgeGate[t]?buy('craft',priceCraft(i),'Перековать'):'Откроется на уровне '+forgeGate[t]:'')+btn('togear','К снаряжению',true,'outline wide')+'<h3>Зелье охоты</h3><p>Сразу удваивает золото за следующие 30 побед, включая офлайн-охоту. Осталось побед с бонусом — '+S.tonic+'.</p>'+buy('tonic',[180,5,1],'Создать и выпить');break;
+out='<p>Повышение грейда сохраняет заточку и качество вещи.</p>'+cell()+forgePanel(i)+btn('togear','К снаряжению',true,'outline wide')+'<h3>Зелье охоты</h3><p>Сразу удваивает золото за следующие 30 побед, включая офлайн-охоту. Осталось побед с бонусом — '+S.tonic+'.</p>'+buy('tonic',[180,5,1],'Создать и выпить');break;
 case 'skills':
 let n=chosen,k=S.skills[n],desc=skills[n];out=armInfo()+trainingText(zone)+'<p>Выберите слот и умение. Автоохота использует их слева направо по мере готовности. Повторный выбор меняет умения местами.</p>'+grid(S.slots,slot,'slot',true)+'<h3>Книга умений</h3>'+skills.map(([name,sec],j)=>'<button class="row '+(j===n?'selected':'')+'" data-act="pick '+j+'">'+icon(j,true)+'<div><strong>'+name+' · '+S.skills[j]+'</strong><small>'+cooldown(j)+' с · '+(j===2?'Лечение '+Math.round(cure()*100)+'%':j===4?'Защита '+guardTime().toFixed(1)+' с':Math.round(power(j)*100)+'% атаки')+'</small></div><small>'+(S.slots.includes(j)?'Слот '+(1+S.slots.indexOf(j)):'')+'</small></button>').join('')+'<p>'+desc[3]+'.</p>'+(k<15?buy('upskill',priceSkill(n),'Улучшить до '+(k+1)):'Умение на максимуме')+btn('assign','Назначить в слот '+(slot+1),S.slots[slot]!==n,'outline wide');break;
 case 'transfer':out=transferPanel();break;
 case 'signs':out=collection();break;
 case 'dolls':
 out=btn('signs','Знаки земель · '+S.journal.ranks.filter(Boolean).length+'/10  [N]',true,'gold wide')+'<p>Все собранные куклы добавляют БМ. Особый эффект даёт только активная. Камни душ чаще выпадают из элитных монстров.</p>'+dolls.map((name,j)=>{let d=S.dolls[j];return '<div class="row '+(j===S.pet?'selected':'')+'">'+icon(j+9)+'<div><strong>'+name+' '+(d?'· ур. '+d:'')+'</strong><small>'+['Атака +','Золото +','Урон по элите +'][j]+[9,20,38][j]*Math.max(1,d)+'%</small></div>'+(j===S.pet?'<span class="tag">Активна</span>':d?btn('pet '+j,'Выбрать',true,'outline'):'')+'</div>'+(d<5?buy('doll '+j,priceDoll(j),d?'Улучшить':'Призвать'):'Макс. уровень')+'<br>'}).join('');break;
+case 'shop':out=shopPanel(i);break;
 case 'market':restock();
-out='<p>Демо-биржа с вымышленными продавцами. Цены в золоте. Купленное снаряжение надевается сразу с сохранением заточки. Новые лоты каждые 10 минут.</p>'+S.stock.map(({i,t,p,ore,soul,sold},j)=>{let ok=ore||soul||S.tier[i]<t;return '<div class="row">'+icon(ore?13:soul?14:i)+'<div><strong class="rank'+(t||0)+'">'+(ore?'Руда ×20':soul?'Камни душ ×5':items[i])+'</strong><small>'+(t?tiers[t]+' · ':'')+['Арден','Вейла','Мор','Лис','Искра','Торн','Эйра'][j]+'</small>'+cost(p)+'</div>'+btn('buy '+j,sold?'Продано':ok?'Купить':'Уже есть',!sold&&ok&&S.gold>=p)+'</div>'}).join('');break;
+out=btn('shop','Магазин · улучшенные вещи',true,'gold wide')+'<p>Демо-биржа с вымышленными продавцами. Цены в золоте. Купленное снаряжение надевается сразу с сохранением заточки. Новые лоты каждые 10 минут.</p>'+S.stock.map(({i,t,p,ore,soul,sold},j)=>{let ok=ore||soul||(S.tier[i]<t&&t<=availableGrade());return '<div class="row">'+icon(ore?13:soul?14:i)+'<div><strong class="rank'+(t||0)+'">'+(ore?'Руда ×20':soul?'Камни душ ×5':items[i])+'</strong><small>'+(t?tiers[t]+' · ':'')+['Арден','Вейла','Мор','Лис','Искра','Торн','Эйра'][j]+'</small>'+cost(p)+'</div>'+btn('buy '+j,sold?'Продано':ok?'Купить':t>availableGrade()?'Ур. '+gradeLevel[t]:'Уже есть',!sold&&ok&&S.gold>=p)+'</div>'}).join('');break;
 case 'map':out=worldPanel();break;
 case 'quest':out=logbook();break;
 case 'offline':let a=S.pending;out='<div class="splash"><img src="'+art.hero+'"><div><strong>'+Math.floor(a.s/3600)+' ч '+Math.floor(a.s%3600/60)+' мин '+a.s%60+' с</strong><p>'+zones[zone]+'</p></div></div><h3>Побеждено врагов — '+a.k+'</h3><p>Опыт +'+fmt(a.e)+'</p>'+cost(a.g,a.o,a.v)+'<p>'+sigils[zone][0]+' · +'+(Math.floor((S.journal.hunts[zone]+a.k)/5)-Math.floor(S.journal.hunts[zone]/5))+' оск.</p>'+(a.stopped?'<p>Охота остановлена. Улучшите снаряжение и умения или выберите более лёгкую область.</p>':a.k?'':'<p>Мало времени или слишком сильные враги. Попробуйте более лёгкую зону.</p>')+btn('claimAll','Забрать всё',true,'gold wide')+btn('claim','Только добыча',true,'outline wide')+'<p>«Забрать всё» включает награды из журнала заданий.</p>';break;
-case 'help':out='<h3>Сумрачные земли</h3><p>Зажмите WASD или нажмите на землю, чтобы бежать. На телефоне используйте джойстик. Shift ускоряет бег. Удерживайте Alt для ходьбы. Вращайте камеру перетаскиванием, меняйте дистанцию колёсиком или двумя пальцами. Кнопка 2.5D включает фиксированный вид сверху, кнопка 3D возвращает свободную камеру.</p><p>Z — меч, X — лук, C — посох. Сменить оружие также можно над панелью умений. Щёлкните по врагу или нажмите пробел для атаки. Клавиши 1–4 применяют умения, правая кнопка по умению открывает настройку.</p><p>Нажмите H для автоохоты в текущей зоне. Ручное движение остановит её. На карте (M) выберите точку и нажмите «Проложить путь». Герой сам побежит к цели. У золотых кристаллов открываются бесплатные телепорты. J открывает журнал с кнопкой «Забрать всё», N — знаки земель, P — перенос героя. Если переросли область более чем на два уровня, опыт за охоту постепенно уменьшается. B открывает комплекты, I — экипировку, K — умения. V скрывает интерфейс для съёмки. Esc возвращает его и закрывает окно.</p><h3>Следующая локация</h3><p>Если в последних 10 боях вы побеждаете обычных мобов в среднем за 2,4 секунды или быстрее и теряете в среднем не больше 10% здоровья, игра проверит, по силам ли вам следующая область. Кнопка над контрактом перенесёт вас туда, сохранив режим автоохоты. Нажмите ×, чтобы остаться. Всю область зачищать не нужно. Оранжевый ромб отмечает ветеранов, корона — элитных врагов.</p><h3>Знаки земель</h3><p>За охоту в каждой области вы находите осколки. Соберите знак клавишей N. Бонус сохранится при смене оружия. Парные знаки открывают дополнительные свойства. За задания из журнала J можно получить больше осколков.</p><h3>Когда вы уходите</h3><p>Оставьте автоохоту включённой. До восьми часов добычи рассчитываются при возвращении по силе героя и умениям против обычных врагов. Сохранение хранится в этом браузере по адресу игры.</p><p>'+(savable?'Автосохранение включено.':'Хранилище недоступно, прогресс только в этой сессии.')+'</p>';break
+case 'help':out='<h3>Сумрачные земли</h3><p>Зажмите WASD или нажмите на землю, чтобы бежать. На телефоне используйте джойстик. Shift ускоряет бег. Удерживайте Alt для ходьбы. Вращайте камеру перетаскиванием, меняйте дистанцию колёсиком или двумя пальцами. Кнопка 2.5D включает фиксированный вид сверху, кнопка 3D возвращает свободную камеру.</p><p>Z — меч, X — лук, C — посох. Сменить оружие также можно над панелью умений. Щёлкните по врагу или нажмите пробел для атаки. Клавиши 1–4 применяют умения, правая кнопка по умению открывает настройку.</p><p>Нажмите H для автоохоты в текущей зоне. Ручное движение остановит её. На карте (M) выберите точку и нажмите «Проложить путь». Герой сам побежит к цели. У золотых кристаллов открываются бесплатные телепорты. J открывает журнал с кнопкой «Забрать всё», N — знаки земель, P — перенос героя. После десяти быстрых побед игра предложит следующую зону, если герой готов к переходу. За врагов слабее героя на три уровня и больше опыт постепенно уменьшается.</p><p>Противники на 2–5 уровней выше героя получают меньше урона и бьют сильнее. Разница свыше пяти уровней исключает урон по цели, в том числе в офлайн-охоте. При поражении автоохота останавливается.</p><p>Магазин качества доступен из снаряжения и с биржи. Грейд повышается в кузнице. Вещи NG можно заменить улучшенными или редкими. Заточка доступна с грейда D. B открывает комплекты, I — экипировку, K — умения. V скрывает интерфейс для съёмки. Esc возвращает его и закрывает окно.</p><h3>Следующая локация</h3><p>Если в последних 10 боях вы побеждаете обычных мобов в среднем за 2,4 секунды или быстрее и теряете в среднем не больше 10% здоровья, игра проверит, по силам ли вам следующая область. Кнопка над контрактом перенесёт вас туда, сохранив режим автоохоты. Нажмите ×, чтобы остаться. Всю область зачищать не нужно. Оранжевый ромб отмечает ветеранов, корона — элитных врагов.</p><h3>Знаки земель</h3><p>За охоту в каждой области вы находите осколки. Соберите знак клавишей N. Бонус сохранится при смене оружия. Парные знаки открывают дополнительные свойства. За задания из журнала J можно получить больше осколков.</p><h3>Когда вы уходите</h3><p>Оставьте автоохоту включённой. До восьми часов добычи рассчитываются при возвращении по силе героя и умениям против обычных врагов. Сохранение хранится в этом браузере по адресу игры.</p><p>'+(savable?'Автосохранение включено.':'Хранилище недоступно, прогресс только в этой сессии.')+'</p>';break
 }
 content.innerHTML=out;content.scrollTop=y}
-function openPanel(name){if(name==='quest')missionFocus=zone;if(name==='bag'&&S.newDrop>=0){category=relics[S.newDrop][2];S.newDrop=-1;save();hud()}if(name==='map')selectedPlace=destination>=0?destination:lastSite>=0?lastSite:zone*4;document.body.classList.remove('cinematic');if(S.pending)name='offline';panel=name;$('panel').classList.toggle('isMap',name==='map');$('cover').hidden=false;$('close').hidden=name==='offline';keys={};stick.x=stick.y=0;drag=null;$('content').scrollTop=0;drawPanel()}
+function openPanel(name){if(name==='quest')missionFocus=zone;if(name==='bag'&&S.newDrop>=0){category=relics[S.newDrop][2];S.newDrop=-1;save();hud()}if(name==='map')selectedPlace=destination>=0?destination:huntSite;document.body.classList.remove('cinematic');if(S.pending)name='offline';panel=name;$('panel').classList.toggle('isMap',name==='map');$('cover').hidden=false;$('close').hidden=name==='offline';keys={};stick.x=stick.y=0;resetTouch();$('content').scrollTop=0;drawPanel()}
 function closePanel(){if(S.pending)return;if(panel==='transfer')incoming=null;panel='';$('cover').hidden=true}
 $('cover').onclick=e=>{if(e.target===$('cover'))closePanel()};$('close').onclick=closePanel;
 document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>openPanel(b.dataset.panel));$('quest').onclick=()=>openPanel('quest');
@@ -2803,12 +2929,14 @@ if(transferAction(op))return;
 switch(op){
 case 'bag':return openPanel('bag');case 'cat':category=j;break;case 'wear':if(j===-1||S.found.includes(j)&&relics[j][2]===category){S.worn[category]=j;applyLook();effect(player,j<0?0xc8b38b:orders[relics[j][1]][2],1.67)}break;
 case 'tonic':if(pay([180,5,1])){S.tonic+=30;toast('Зелье охоты · золото ×2')}break;case 'select':sel=j;break;case 'tocraft':return openPanel('craft');case 'togear':return openPanel('gear');
-case 'gear':if(S.gear[i]<18&&pay(priceGear(i)))S.gear[i]++;break;
-case 'craft':if(S.tier[i]<5&&S.lvl>=forgeGate[S.tier[i]]&&pay(priceCraft(i)))S.tier[i]++;break;
+case 'shop':return openPanel('shop');case 'market':return openPanel('market');
+case 'quality':if(Number.isInteger(j)&&j>S.quality[i]&&j<=2&&pay(priceQuality(i,j)))S.quality[i]=j;break;
+case 'gear':if(S.gear[i]<enchantCap[gradeOf(i)]&&pay(priceGear(i)))S.gear[i]++;break;
+case 'craft':if(S.tier[i]<availableGrade()&&pay(priceCraft(i)))S.tier[i]++;break;
 case 'signs':return openPanel('signs');case 'companions':return openPanel('dolls');case 'take':finishTask(Math.floor(j/10)-1,j%10);break;case 'fuse':fuse(j);break;case 'focus':missionFocus=j;break;case 'loc':openPanel('map');selectedPlace=4*j;drawPanel();return;case 'slot':slot=j;chosen=S.slots[j];break;case 'pick':chosen=j;break;case 'upskill':if(S.skills[chosen]<15&&pay(priceSkill(chosen)))S.skills[chosen]++;break;
 case 'assign':let prev=S.slots.indexOf(chosen);if(prev>=0)S.slots[prev]=S.slots[slot];S.slots[slot]=chosen;toast('Панель умений обновлена');break;
 case 'pet':if(S.dolls[j])S.pet=j;break;case 'doll':if(S.dolls[j]<5&&pay(priceDoll(j)))S.dolls[j]++;break;
-case 'buy':let a=S.stock[j];if(!a.sold&&(a.ore||a.soul||a.t>S.tier[a.i])&&pay([a.p,0,0])){a.sold=true;if(a.t)S.tier[a.i]=a.t;money(0,a.ore||0,a.soul||0);toast('Покупка получена')}break;
+case 'buy':let a=S.stock[j];if(a&&!a.sold&&(a.ore||a.soul||a.t<=availableGrade()&&a.t>S.tier[a.i])&&pay([a.p,0,0])){a.sold=true;if(a.t)S.tier[a.i]=a.t;money(0,a.ore||0,a.soul||0);toast('Покупка получена')}break;
 case 'place':selectedPlace=j;break;case 'journey':return goThere(sites[j][0],sites[j][1],j);case 'portal':if(known(j))return teleport(sites[j][3],j);break;
 case 'takeAll':takeEverything();break;
 case 'quest':let q=quest();if(q.done){money(q.g,q.o,q.v);S.q++;toast('Награда получена');closePanel()}break;
