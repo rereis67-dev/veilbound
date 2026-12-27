@@ -173,7 +173,7 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
 .inventory strong,.heroLine b{font:19px Georgia;color:#f5d8a0}
 .inventory svg{width:18px;height:18px}
 .paperSide{align-self:start;min-width:0}
-.heroLine,.bagTop,.invReturn,.invMore,.invOffer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.heroLine,.bagTop,.invReturn{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .heroLine{padding:1px 5px 10px}
 .heroLine>div>small{display:block;margin-top:2px}
 .heroLine strong{font-size:22px}
@@ -208,9 +208,7 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
 .pocket em{position:absolute;top:0;left:1px;color:#f1ca80;text-shadow:1px 1px black;font-style:normal}
 .invRune{display:grid;place-items:center;aspect-ratio:1;color:#8ceacf;font-size:26px;background:radial-gradient(#224557,#0d111b)}
 .emptyBag{padding:36px 20px;text-align:center;color:#bfb7ac;border:1px solid #3c3c3d}
-.invLegend{font-size:11px;color:#abb3c2;margin:6px 0 10px}
-.invLegend span,.invMaster .tag,.gain,.invReturn span{color:#99dfb2}
-.invLegend i{color:#d5ac69;margin-left:10px;font-style:normal}
+.invMaster .tag,.gain,.invReturn span{color:#99dfb2}
 .invStats,.invDetail{border-top:1px solid #96835f6e;padding:9px 0 1px}
 .invStats .data{margin:5px 0 10px;gap:2px 14px}
 .invStats .data span{padding:4px}
@@ -230,24 +228,13 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
 .previewPair{display:flex;align-items:center;gap:10px}
 .previewPair .heroPlate{width:64px;flex:none;border:1px solid #766343}
 .previewPair .itemHead>i{width:47px}
-.invOffer{border-bottom:1px solid #9180604f;padding:9px 0}
-.invOffer:first-child{border-top:1px solid #9180604f}
-.invOffer strong{font:15px Georgia}
-.invOffer small{display:block;margin:2px 0;color:#a4d7c6}
-.invOffer button{flex:none;min-width:98px;padding:7px}
-.invOffer.capped strong{color:#aab2bd;font:13px Arial}
-.invOffer .cost{margin-top:5px}
-.invOffer .money{font-size:13px}
-.invEquipped,.inventory .invLocked{display:block;text-align:center;margin:8px 0;padding:7px;color:#a5edc3;background:#32695733;border:1px solid #6ca98b55;border-radius:3px}
+.inventory .invLocked{display:block;text-align:center;margin:8px 0;padding:7px;color:#a5edc3;background:#32695733;border:1px solid #6ca98b55;border-radius:3px}
 .inventory .invLocked{color:#ffdba5;background:#6d472437;border-color:#a8844b66}
 #invCommit .wide{margin:5px 0;min-height:40px}
 #invCommit .gold:disabled{opacity:.72}
 
-.invOffer .cost .money i{width:16px}
-.invUpgrades{margin-top:9px}
 .invReturn span{font-size:12px}
-.invMore{padding:6px 4px}
-.invMore button,.invReturn button{min-height:32px}
+.invReturn button{min-height:32px}
 .invDiff,.itemDiff{display:flex;text-align:center;background:#0a101b8a;margin:8px 0}
 .itemDiff div{flex:1;padding:5px;font-size:11px;color:#bbc3d0}
 .itemDiff strong,.itemDiff small{display:block;font-size:14px;margin:2px}
@@ -257,8 +244,6 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
 .pairToggle{min-height:36px;display:flex;align-items:center;gap:8px;text-align:left;font-size:12px}
 .pairToggle b{display:block;border:1px solid #c3a366;flex:none;width:20px;height:20px;text-align:center;color:#9eebb7}
 @media(min-width:751px){
- .inventory.inspecting .pockets{max-height:clamp(62px,14vh,148px)}
- .inventory.inspecting .invLegend{display:none}
  .inventory.inspecting .invDetail{border:0;padding-top:1px}
  .isGear #content{max-height:calc(100dvh - 123px)}
  .isGear .invMain{max-height:calc(100dvh - 125px);overflow:auto;scrollbar-width:thin;padding-right:4px}
@@ -282,10 +267,6 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
  .pockets{gap:2px;padding:3px;max-height:none}
  .heroLine{padding:1px 3px 7px}
  .invOptions button{gap:4px}
- .invOffer strong{font-size:14px}
- .invOffer button{min-width:86px}
- .invOffer .cost{gap:4px}
- .invOffer .money{font-size:12px}
  .invFoot button{font-size:11px}
  .invFoot svg{width:15px}
  .invOptions .gearArt{width:33px}
@@ -307,7 +288,6 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
 .kitNav{grid-template-columns:1.12fr 1.03fr 1fr 1fr}
 @media(min-width:751px){
  .pockets{max-height:300px}
- .inventory.inspecting .pockets{max-height:123px}
  .invDetail .invReturn{position:sticky;top:0;z-index:2;background:#131924}
 }
 @media(max-width:750px){
@@ -323,7 +303,86 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
 @media(max-width:750px){.invAccessories{display:none}}
 @media(min-width:751px) and (max-height:725px){.invAccessories{display:none}}
 
-@media(min-width:751px) and (max-height:790px){.inventory.inspecting .pockets{max-height:60px}}
+/* Character, backpack and one selected item */
+.invPages,.heroActions,.invManage,.upgradeTabs{display:flex;gap:6px}
+.invPages{display:none}
+.heroActions{margin-top:10px}
+.heroActions button,.invPages button,.upgradeTabs button,.invManage button{flex:1}
+.heroActions button{display:flex;gap:6px;align-items:center;justify-content:center;padding:8px 4px}
+.heroActions button:first-child{color:#ffdf9e;background:linear-gradient(#493721,#2d2118);border-color:#b8945f}
+.invFoot button{background:none;border:none;color:#d3c7ab}
+.invMain .bagTop{margin:4px 0 13px}
+.bagFilter,.upgradeTabs,.invPages{border-bottom:1px solid #96754499;gap:0}
+.bagFilter button,.upgradeTabs button,.invPages button,.bagFilter button[aria-pressed=true]{font:14px Arial;border:none;box-shadow:none;border-radius:0;min-height:40px;color:#b8c2d0;background:none}
+.bagFilter button[aria-pressed=true],.upgradeTabs button[aria-pressed=true],.invPages button[aria-pressed=true]{color:#ffdc9a;box-shadow:inset 0 -2px #e6bc73;background:linear-gradient(transparent,#dfa65617)}
+.bagList{display:grid}
+.bagRow{display:flex;align-items:center;text-align:left;gap:12px;border-bottom:1px solid #ffffff14;padding:10px 5px;font-size:14px;color:#f4e7ca}
+.bagRow:hover,.disposeRow:hover{background:#ffffff08}
+.bagRow .gearArt{width:46px}
+.bagRow small{display:block;margin-top:3px;color:#a7b3c5}
+.bagRow b{margin-left:auto;font:24px Georgia;color:#b59563}
+.invDetail .itemHead{padding:6px 0 14px}
+.invDetail .itemHead span:empty{display:none}
+.invReturn button{flex:none;margin-right:8px}
+.invReturn span{text-align:right}
+.invInfo{margin:10px 0;border-top:1px solid #af916648}
+.invInfo summary{color:#d7be91;font-size:13px;cursor:pointer;padding:13px 0}
+.invSwap{margin-top:18px}
+.invSwap>small{font-size:13px;color:#dec595}
+.invOptions button{min-height:52px}
+.invOptions span{overflow-wrap:anywhere}
+.invManage{margin:10px 0}
+.disposeLink{display:block;margin:9px 0;width:100%;color:#e9c99e}
+.invManage .disposeLink{margin:0;flex:1.45}
+.invManage button{padding:8px 3px;min-height:42px}
+.disposeChoices{display:grid;gap:8px;margin:12px 0}
+.disposeRow{display:flex;align-items:center;justify-content:space-between;gap:5px;text-align:left;min-height:56px;padding:12px;border:1px solid #665c4c;background:#161e2b;font:15px Arial;border-radius:3px}
+.disposeRow span{color:#f3d395;font-size:14px}
+.disposeRow:nth-child(2) span{color:#8cdad3}
+.disposeRow:last-child{border-color:#73524a;color:#ffb79d}
+.disposeRow:last-child span{color:#b7bfce}
+.disposeConfirm{margin:10px 0;padding:15px;background:#49271c40;border:1px solid #a2644855}
+#content .disposeConfirm p{margin:8px 0 0;line-height:1.5}
+#content .disposeConfirm .warnKit{color:#ffc586}
+.dangerBtn{background:#77382a;border:1px solid #d6855c;color:#fff1df;border-radius:3px;font:bold 14px Arial}
+.upgradeBlock{margin-top:6px;border:1px solid #82705499;border-radius:4px;background:linear-gradient(130deg,#212d3c99,#0a0e16a8)}
+.upgradeBody{padding:16px}
+.upgradeBody strong{font:19px Georgia;color:#f8e1b7}
+#content .upgradeBody p{margin:7px 0 0;line-height:1.5}
+.forgeStep,.forgeCost{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.forgeStep small,.forgeCost>span{font:12px Arial;color:#adbbce}
+.forgeStep span,.upgradeGain{color:#92e6b8}
+.upgradeGain{margin:5px 0 12px;font-size:14px}
+.forgeCost{padding-top:9px;border-top:1px solid #fff2}
+.forgeCost .cost{gap:12px}
+.upgradeBody .gold{min-height:44px;font-size:15px}
+.upgradeBody .gold:disabled{opacity:.67}
+.upgradeBody .missingCost{display:block;margin-top:8px;text-align:center;color:#ffb89f}
+.forgeChoose{margin:12px 0 6px;color:#e4c690;font-size:14px}
+.invStats .invAccessories{display:grid}
+@media(max-width:750px){
+ .invPages{display:flex;margin-bottom:10px}
+ .showHero .invMain,.showBag .paperSide{display:none}
+ .invDetail .itemHead>i{width:57px}
+ .inventory .fitting{height:clamp(250px,43dvh,410px)}
+ .invRail{max-width:calc(10.75dvh - 21px)}
+ .invFoot button{min-height:34px}
+ .invMain .bagTop{display:none}
+ .invStats .bagTop{display:flex}
+ .upgradeBody{padding:12px}
+ .invOptions .gearArt{width:30px}
+ .invOptions button{font-size:12px;gap:3px}
+}
+@media(max-height:660px){
+ .invPages button,.bagFilter button,.upgradeTabs button{min-height:33px}
+ .invRail{min-width:37px}
+ .invDetail .itemHead{padding:5px 0}
+ .heroActions{margin-top:5px}
+}
+
+@media(max-width:750px){.heroActions button{font-size:12px}.invPages button{min-height:42px}}
+.upgradeBlock+.craftNav{margin-top:14px}
+@media(max-width:360px){.heroActions button{min-height:42px;padding:5px 3px}}
 </style></head>
 <body><div id="loading"><h1>VEILBOUND</h1><div id="loadtext">Сумрачные земли · Загружаем мир…</div></div>
 <div id="sky"></div><canvas id="scene"></canvas><div id="shade"></div><div id="labels"></div>
@@ -2615,9 +2674,6 @@ function workshopAction(op,j){
  if(op==='stash'){
   const n=l.loot[j];if(!n||!mergeCoat(j,n-1))return;
   l.loot[j]=0;toast('В инвентаре · '+coats[j%3])
- }else if(op==='recycle'){
-  if(!l.loot[j])return;
-  l.loot[j]=0;l.essence+=3;toast('Разбор · +3 эссенции')
  }else if(op==='makeCoat'){
   const t=Math.floor(j/3),c=planPrice(t);
   if(!(l.recipes&1<<j)||!canSpend(c)||!mergeCoat(j,2))return;
@@ -2776,7 +2832,7 @@ function workshopPanel(){
  const loot=l.loot.map((n,k)=>{
   if(!n)return '';
   const id=k%3+3,t=Math.floor(k/3),ok=betterPiece(id,t,n-1),locked=gradeLevel[t]>S.lvl;
-  return '<article class="kitNote"><div class="row">'+kitIcon(id,[t,n-1,0])+'<div><strong>'+kitName(id)+' · '+tiers[t]+'</strong><small>'+qualityNames[n-1]+(locked?' · ур. '+gradeLevel[t]:!ok?' · Уже есть лучше или такое же':'')+'</small></div></div><div class="between">'+(ok?btn((kitKey(1)===id?'stash ':'lootCard ')+k,kitKey(1)===id?'Улучшить':'Надеть / в запас',!locked):'')+btn('recycle '+k,'Разобрать · +3 ✧',true,'outline')+'</div></article>'
+  return '<article class="kitNote"><div class="row">'+kitIcon(id,[t,n-1,0])+'<div><strong>'+kitName(id)+' · '+tiers[t]+'</strong><small>'+qualityNames[n-1]+(locked?' · ур. '+gradeLevel[t]:!ok?' · Уже есть лучше или такое же':'')+'</small></div></div><div class="between">'+btn('lootCard '+k,'Открыть предмет ›',true,'outline wide')+'</div></article>'
  }).join('');
  const recipes=coats.map((name,i)=>{
   const k=3*t+i,learned=l.recipes&1<<k,better=betterPiece(3+i,t,2),price=planPrice(t);
@@ -2805,7 +2861,7 @@ function spiritPanel(){
 }
 
 // Selections are transient. Stable item keys keep live drops from shifting an open card.
-let invPick=null,invFilter=0,invPaired=false,invCompare=false,invMessage='',invReturnY=0;
+let invPick=null,invFilter=1,invPaired=false,invCompare=false,invMessage='',invReturnY=0;
 const invKey=i=>i<2?kitKey(i):i+4;
 const invSlot=k=>k<3?0:k<6?1:k-4;
 const invName=k=>k<6?kitName(k):items[invSlot(k)];
@@ -2820,9 +2876,13 @@ function invEffective(p){
  const t=Math.min(p[0],availableGrade());
  return [t,p[1],Math.min(p[2],enchantCap[t])]
 }
-function invReset(){invPick=null;invMessage='';invPaired=invCompare=false}
+function invReset(){invPick=null;invRemoval=null;invUpgradeOpen=false;upgradeTab=0;invMessage='';invPaired=invCompare=false}
 function invChoose(type,id){
- if(!invPick)invReturnY=$('content').scrollTop;
+ if(!invPick){
+  invReturnY=$('content').scrollTop;
+  bagMainScroll=document.querySelector('.invMain')?.scrollTop||0;
+  bagScroll=document.querySelector('.pockets')?.scrollTop||0
+ }
  invReset();invPick={type,id};
  if(type==='item')sel=invSlot(id);
  $('content').scrollTop=0;const main=document.querySelector('.invMain');if(main)main.scrollTop=0;drawPanel()
@@ -2845,15 +2905,16 @@ function invAccessories(){
  });
  return '<div class="invAccessories">'+buttons.join('')+'<button title="'+familiars[spirit][0]+'" data-act="spiritItem '+spirit+'" aria-label="Главный агатион">'+familiarIcon(spirit)+'</button></div>'
 }
+function invSets(){return('<div class="invPresets">'+[0,1].map(id=>{
+  const kit=S.loadout.presets[id];
+  return '<button class="'+(invSame(kit)?'using':'')+'" data-act="preset '+id+'">'+(kit?sigil(kit[0]):'＋')+' Набор '+(id?'II':'I')+(invSame(kit)?' ✓':'')+'</button>'
+ }).join('')+'</div>')}
 function invAvatar(){
  const w=S.arm,c=S.loadout.coat;
  const rail=a=>'<div class="invRail">'+a.map(i=>invSlotButton(invKey(i))).join('')+'</div>';
  return '<div class="paperSide"><div class="heroLine"><div><strong>Каэль <small>ур. '+S.lvl+'</small></strong><small>'+arsenal[w].role+'</small></div><b>'+svg('swords')+' '+fmt(stats.bm)+' БМ</b></div>'+
  '<div class="fitting">'+rail([2,1,0,3])+invPortrait(w,c)+rail([7,6,5,4])+'</div>'+
- '<div class="invPresets">'+[0,1].map(id=>{
-  const kit=S.loadout.presets[id];
-  return '<button class="'+(invSame(kit)?'using':'')+'" data-act="preset '+id+'">'+(kit?sigil(kit[0]):'＋')+' Набор '+(id?'II':'I')+(invSame(kit)?' ✓':'')+'</button>'
- }).join('')+'</div>'+invAccessories()+
+ '<div class="heroActions">'+btn('invEnhance',svg('craft')+' Заточка',true,'outline')+btn('invStats','Параметры и наборы',true,'outline')+'</div>'+
  '<div class="invFoot">'+[['bag','Комплекты','gear'],['spirits','Агатионы','dolls'],['plans','Добыча'+(dropCount()?' · '+dropCount():''),'craft']].map(([op,name,k])=>'<button data-act="'+op+'">'+svg(k)+name+'</button>').join('')+'</div></div>'
 }
 function invRelicArt(j){return gearIcon([1,2,7,6][j%4],[4,1,3][Math.floor(j/4)],null,0,0)}
@@ -2868,14 +2929,14 @@ function invContents(){
  }
  const l=S.loadout;
  l.loot.forEach((n,k)=>{if(n)add(1,'lootItem',k,'Добыча · '+coats[k%3]+' '+tiers[Math.floor(k/3)],kitIcon(3+k%3,[Math.floor(k/3),n-1,0]),tiers[Math.floor(k/3)],false,'◆')});
- for(const k of [0,1,2,3,4,5,6,7,8,9,10,11]){
+ for(let k=0;k<6;k++){
   const own=invOwned(k);if(!own)continue;
-  const p=invEffective(own);
+  if(invWorn(k))continue;const p=invEffective(own);
   add(1,'item',k,invName(k)+' · '+pieceLabel(p),invKeyIcon(k,p),invBadge(p),invWorn(k))
  }
- for(let j of S.found)add(1,'relicItem',j,relics[j][0],invRelicArt(j),'',S.worn.includes(j),'✦');
- l.ranks.forEach((n,j)=>{if(n)add(1,'spiritItem',j,familiars[j][0],familiarIcon(j),'ур. '+n,l.bound.includes(j))});
- S.dolls.forEach((n,j)=>{if(n)add(1,'dollItem',j,dolls[j],icon(9+j),'ур. '+n,j===S.pet)});
+ for(let j of S.found)if(!S.worn.includes(j))add(1,'relicItem',j,relics[j][0],invRelicArt(j),'',S.worn.includes(j),'✦');
+ l.ranks.forEach((n,j)=>{if(n)add(2,'spiritItem',j,familiars[j][0],familiarIcon(j),'ур. '+n,l.bound.includes(j))});
+ S.dolls.forEach((n,j)=>{if(n)add(2,'dollItem',j,dolls[j],icon(9+j),'ур. '+n,j===S.pet)});
  invMatNames.forEach((name,j)=>{if(invMatCount(j))add(2,'material',j,name,invMatIcon(j),fmt(invMatCount(j)))});
  S.journal.shards.forEach((n,j)=>{if(n)add(2,'shardItem',j,sigils[j][0],invShard(j),fmt(n))});
  for(let k=0;k<18;k++)if(l.recipes&1<<k){
@@ -2884,20 +2945,23 @@ function invContents(){
  return entries
 }
 function invGrid(){
- const all=invContents(),shown=all.filter(e=>!invFilter||invFilter===e.group);
+ const shown=invContents().filter(e=>invFilter===e.group);
  const slots=shown.map(e=>{
-  const current=invPick?.type===e.op&&invPick.id===e.id;
-  return '<button class="pocket'+(current?' current':'')+(e.worn?' worn':'')+'" title="'+e.name+(e.worn?' · Надето':'')+'" aria-label="'+e.name+(e.worn?' · Надето':'')+'" data-act="'+e.op+' '+e.id+'">'+e.art+(e.mark?'<em>'+e.mark+'</em>':'')+(e.amount?'<b>'+e.amount+'</b>':'')+'</button>'
+
+  if(invFilter===1){
+   const note=e.op==='item'?'В запасе':e.op==='lootItem'?'Добыча':orders[relics[e.id][1]][0];
+   return '<button class="bagRow" data-act="'+e.op+' '+e.id+'">'+e.art+'<span>'+e.name.replace('Добыча · ','')+'<small>'+note+'</small></span><b>›</b></button>'
+  }
+  return '<button class="pocket'+(e.worn?' worn':'')+'" title="'+e.name+(e.worn?' · Надето':'')+'" aria-label="'+e.name+(e.worn?' · Надето':'')+'" data-act="'+e.op+' '+e.id+'">'+e.art+(e.mark?'<em>'+e.mark+'</em>':'')+(e.amount?'<b>'+e.amount+'</b>':'')+'</button>'
  }).join('');
- return '<div class="bagTop"><strong>Инвентарь</strong><small>'+shown.length+' / '+all.length+'</small></div>'+
- '<nav class="bagFilter">'+['Все','Вещи','Ресурсы','Рецепты'].map((s,n)=>'<button aria-pressed="'+(invFilter===n)+'" data-act="invFilter '+n+'">'+s+'</button>').join('')+'</nav>'+
- (shown.length?'<div class="pockets">'+slots+'<i></i>'.repeat(Math.max(24,Math.ceil(shown.length/8)*8)-shown.length)+'</div>':'<div class="emptyBag">'+(invFilter===3?'Рецепты выпадают с монстров. Первый гарантирован за 12 побед.':'Ресурсы можно получить на охоте.')+'</div>')+
- '<div class="invLegend"><span>●</span> Надето <i>✦</i> Комплект <i>◆</i> Добыча</div>'
+ return '<div class="bagTop"><strong>Рюкзак</strong><small>'+shown.length+' шт.</small></div>'+
+ '<nav class="bagFilter">'+['Вещи','Ресурсы','Рецепты'].map((s,n)=>'<button aria-pressed="'+(invFilter===n+1)+'" data-act="invFilter '+(n+1)+'">'+s+'</button>').join('')+'</nav>'+
+ (shown.length?'<div class="'+(invFilter===1?'bagList':'pockets')+'">'+slots+'</div>':'<div class="emptyBag">'+(invFilter===3?'Первый рецепт за 12 побед.':invFilter===1?'Здесь появятся добыча и снятые вещи.':'Пока пусто')+'</div>')
 }
 function invSummary(){
  const metrics=['Атака','Защита','Здоровье','Урон/с ≈','Шанс крита','Крит. урон','Физ. сопр.','Маг. сопр.','Уклонение','Откат','Урон умений','Вампиризм'];
  const values=[stats.a,stats.d,fmt(stats.h),fmt(Math.round(damageRate())),Math.round(100*stats.crit)+'%',Math.round(stats.critPower*100)+'%',stats.coat.phys+'%',stats.coat.magic+'%',stats.coat.dodge+'%',changePercent(-stats.cdr),spellBonus(S.arm,stats),Math.round(stats.drain*100)+'%'];
- return '<div class="invStats"><div class="bagTop"><strong>Характеристики</strong>'+btn('invSkills','Умения ›',true,'invText')+'</div><div class="data armorData">'+metrics.map((n,i)=>'<span>'+n+'<b>'+values[i]+'</b></span>').join('')+'</div><div class="invMaster">'+coatSummary(S.loadout.coat,S.arm)+'</div></div>'
+ return '<div class="invStats"><div class="bagTop"><strong>Характеристики</strong>'+btn('invSkills','Умения ›',true,'invText')+'</div><div class="data armorData">'+metrics.map((n,i)=>'<span>'+n+'<b>'+values[i]+'</b></span>').join('')+'</div><div class="invMaster">'+coatSummary(S.loadout.coat,S.arm)+'</div><h3>Наборы</h3>'+invSets()+invAccessories()+'</div>'
 }
 function invItemHead(art,name,sub,desc){
  return '<div class="itemHead">'+art+'<div><small>'+sub+'</small><strong>'+name+'</strong><span>'+desc+'</span></div></div>'
@@ -2964,23 +3028,124 @@ function invUpgrades(k){
  else offer('itemRaise','Грейд','S',null,null,'Максимум');
  return options
 }
-function invUpgradeButtons(k){
- return '<div class="invUpgrades">'+invUpgrades(k).map(o=>{
-  const can=o.next&&!o.lock&&afford(o.price);
-  const info=o.next?o.lock||o.bonus:'';
-  return '<div class="invOffer '+(!o.next?'capped':'')+'"><div><strong>'+o.title+' · '+o.label+'</strong><small>'+info+'</small>'+(o.price&&!o.lock?cost(...o.price):'')+'</div>'+(o.next&&!o.lock?btn(o.op,can?(o.op==='itemEnchant'?'Заточить':o.op==='itemRaise'?'Повысить':'Улучшить'):'Не хватает',can,can?'gold':'outline'):'')+'</div>'
- }).join('')+'</div>'
+let upgradeTab=0,invBagOpen=false,invRemoval=null,invUpgradeOpen=false,bagScroll=0,bagMainScroll=0;
+function upgradeBlock(k){
+ const p=invOwned(k),[t,q,n]=invEffective(p);
+ const list=invUpgrades(k),o=list[upgradeTab];
+ const tabs=['Заточка','Грейд','Качество'].map((label,j)=>{
+  const id=[0,2,1][j];
+  return '<button data-act="upgradeTab '+id+'" aria-pressed="'+(id===upgradeTab)+'">'+label+'</button>'
+ }).join('');
+ const state=upgradeTab===0?'+'+n:upgradeTab===1?qualityNames[q]:tiers[t];
+ const next=upgradeTab===2?tiers[t+1]:o.label;
+ const title=invName(k)+' · '+state;
+ const name=upgradeTab===0?'Заточить до '+next:upgradeTab===2?'Повысить до '+next:'Улучшить качество';
+ let body='';
+ if(!o.next||o.lock){
+  if(upgradeTab===0&&t===0){
+   body='<strong>Заточка с грейда D</strong><p>Вещи NG нельзя заточить. '+(S.lvl<9?'Повысить грейд до D можно с 9-го уровня.':'Сначала повысьте грейд этой вещи до D.')+'</p>'+
+    (availableGrade()>0?btn('upgradeTab 2','Перейти к грейду D',true,'outline wide'):q<2?btn('upgradeTab 1','К улучшению качества',true,'outline wide'):'')
+  }else{
+   const lock=o.lock&&o.next?'Грейд '+next+' с '+gradeLevel[p[0]+1]+'-го уровня':
+    upgradeTab===0?'Максимальная заточка +'+n:upgradeTab===1?'Лучшее качество · Редкое':'Высший грейд · S';
+   body='<strong>'+lock+'</strong>'+(upgradeTab===0&&p[0]<5?btn('upgradeTab 2','Следующий грейд ›',true,'outline wide'):'')
+  }
+ }else{
+  const need=o.price.map((v,i)=>v-[S.gold,S.ore,S.soul][i]);
+  const missing=need.map((v,i)=>v>0?fmt(v)+' '+['зол.','руды','камн. душ'][i]:'').filter(Boolean);
+  body='<div class="forgeStep"><strong>'+title+' <span>→ '+next+'</span></strong>'+
+   (upgradeTab===0?'<small>Предел +'+enchantCap[t]+'</small>':'')+'</div>'+
+   '<div class="upgradeGain">'+o.bonus+'</div>'+
+   '<div class="forgeCost"><span>Цена</span>'+cost(...o.price)+'</div>'+
+   btn(o.op,name,afford(o.price),'gold wide')+
+   (missing.length?'<small class="missingCost">Не хватает '+missing.join(', ')+'</small>':'')
+ }
+ return '<section class="upgradeBlock"><nav class="upgradeTabs">'+tabs+'</nav><div class="upgradeBody">'+body+'</div></section>'
+}
+function upgradeAction(op,j,k){
+ if(op==='upgradeTab'){upgradeTab=j;invMessage='';drawPanel();return true}
+ if(!['itemEnchant','itemRaise','itemFine'].includes(op))return false;
+ const offer=invUpgrades(k)[upgradeTab];
+ if(!offer?.next||offer.op!==op||offer.lock||!afford(offer.price))return true;
+ const old=stats.bm;
+ money(...offer.price.map(n=>-n));
+ if(k<6)putPiece(k,offer.next);
+ else [S.tier[k-4],S.quality[k-4],S.gear[k-4]]=offer.next;
+ recalc();save();
+ if(op==='itemRaise')upgradeTab=0;
+ invMessage=offer.bonus+(stats.bm>old?' · БМ +'+fmt(stats.bm-old):'');
+ if(panel==='craft')toast(invMessage);
+ play(3);hud();drawPanel();return true
 }
 function invEquipment(k){
- const i=invSlot(k),p=invOwned(k),piece=invEffective(p||[0,0,0]);
- const [w,c]=invProposal(k),preview=i<2&&!invWorn(k);
- const head=invItemHead(invKeyIcon(k,piece),invName(k)+' · '+invBadge(piece),(p?invWorn(k)?'Надето':'В запасе':'В продаже')+' · '+qualityNames[piece[1]],i!==1&&!piecePower(p)?'Базовый предмет без усилений':itemBenefits(i,piecePower(p),null,k%3));
- let info=i<2?'<div class="invMaster"><strong>'+arsenal[w].role+' · '+arsenal[w].bonus+'</strong>'+coatSummary(c,w)+'</div>':'';
- if(p&&(p[0]>piece[0]||p[2]>piece[2])) info+='<small>Сохранено до открытия грейда · '+pieceLabel(p)+'</small>';
- return (i<2?invAlternates(i,k):'')+(preview?'<div class="previewPair">'+invPortrait(w,c)+head+'</div>':head)+
- (preview?invChanges(k):'<div class="invEquipped">✓ Уже надето'+(i<2?' · Выберите замену сверху':'')+'</div>')+info+(p?invUpgradeButtons(k):'')+
- (i===1?btn('invCompare',invCompare?'Скрыть сравнение':'Сравнить все доспехи',true,'invText wide')+(invCompare?armorComparison(w,c):''):'')+
- (invWorn(k)?'<div class="invMore">'+btn('tocraft','Кузница ›',true,'invText')+btn('shop','Магазин ›',true,'invText')+'</div>':'')
+ const i=invSlot(k),p=invOwned(k),piece=invEffective(p||[0,0,0]),worn=invWorn(k);
+ const [w,c]=invProposal(k);
+ const head=invItemHead(invKeyIcon(k,piece),invName(k)+' · '+invBadge(piece),(p?worn?'Надето':'В запасе':'В продаже')+' · '+qualityNames[piece[1]],i!==1&&!piecePower(p)?'Базовый предмет':itemBenefits(i,piecePower(p),null,k%3));
+ const kept=p&&(p[0]>piece[0]||p[2]>piece[2])?'<small>Сохранено до открытия грейда · '+pieceLabel(p)+'</small>':'';
+ const alt=i<2&&(!invBagOpen||worn||!p)?'<section class="invSwap"><small>'+(i?'Сменить доспех':'Сменить оружие')+'</small>'+invAlternates(i,k)+'</section>':'';
+ const info=i<2?'<details class="invInfo"><summary>Бонусы'+(i?' и сравнение доспехов':' класса')+'</summary><div class="invMaster"><strong>'+arsenal[w].role+' · '+arsenal[w].bonus+'</strong>'+coatSummary(c,w)+'</div>'+(i?armorComparison(w,c):'')+'</details>':'';
+ if(worn)return head+kept+upgradeBlock(k)+alt+info;
+ if(invUpgradeOpen&&p)return head+kept+upgradeBlock(k);
+ return head+kept+invChanges(k)+(p?'<div class="invManage">'+btn('invImprove','Улучшить',true,'outline')+disposeButton()+'</div>':'')+alt+info
+}
+
+// Snapshot the exact item during confirmation. A better drop can arrive mid-hunt.
+function removalQuote(){
+ if(!invPick)return null;
+ const {type,id}=invPick,l=S.loadout;
+ let label,art,gold,salvage,origin,ref,piece;
+ if(type==='item'&&id<6&&!invWorn(id)){
+  piece=invOwned(id);if(!piece)return null;
+  const [t,q,n]=piece;
+  label=invName(id)+' · '+pieceLabel(piece);art=invKeyIcon(id,piece);
+  gold=Math.floor(invPrice(id)*.35)+[0,90,400,1500,4200,9900][t]+q*20+n*25;
+  salvage=t+1+Math.floor(n/3);
+  origin='Запас';ref=kit=>kit[invSlot(id)]===id%3
+ }else if(type==='lootItem'&&l.loot[id]){
+  const t=Math.floor(id/3),q=l.loot[id]-1;
+  piece=[t,q,0];label=coats[id%3]+' · '+pieceLabel(piece);art=kitIcon(3+id%3,piece);
+  gold=[45,110,320,950,2300,5200][t]+q*15;salvage=3;
+  origin='Добыча';ref=()=>false
+ }else if(type==='relicItem'&&S.found.includes(id)&&!S.worn.includes(id)){
+  label=relics[id][0];art=invRelicArt(id);gold=120;salvage=2;
+  origin=orders[relics[id][1]][0];ref=kit=>kit.slice(2).includes(id)
+ }else return null;
+ const affected=l.presets.flatMap((kit,i)=>kit&&ref(kit)?[i]:[]);
+ return {label,art,origin,gold,salvage,affected,key:JSON.stringify([type,id,piece,affected])}
+}
+function disposeButton(){
+ return btn('invManage','Продать / разобрать',true,'outline disposeLink')
+}
+function disposalView(){
+ const r=removalQuote();
+ if(!r||r.key!==invRemoval.key)return '<p>Предмет изменился. Выберите его заново.</p>';
+ const head=invItemHead(r.art,r.label,r.origin,'');
+ const options=[['Продать','+'+fmt(r.gold)+' зол.'],['Разобрать','+'+r.salvage+(invPick.type==='item'?' руды':' эссенции')],['Выбросить','Без награды']];
+ if(invRemoval.choice===undefined)return head+'<div class="disposeChoices">'+options.map(([verb,value],i)=>btn('invChoice '+i,verb+'<span>'+value+'</span>',true,'disposeRow')).join('')+'</div>';
+ const [verb,value]=options[invRemoval.choice];
+ const warn=r.affected.length?'<p class="warnKit">'+(r.affected.length>1?'Оба сохранённых набора будут сброшены.':'Набор '+(r.affected[0]?'II':'I')+' будет сброшен.')+' Остальные вещи останутся у героя.</p>':'';
+ return head+'<div class="disposeConfirm"><strong>'+verb+' предмет?</strong><p>'+value+' · Вещь исчезнет навсегда.</p>'+warn+'</div>'+
+  '<div class="invManage">'+btn('invBack','Отмена',true,'outline')+btn('invConfirm',verb,true,'dangerBtn')+'</div>'
+}
+function disposalAction(op,j){
+ const r=removalQuote();
+ if(!r||(op!=='invManage'&&r.key!==invRemoval?.key)){
+  invRemoval=null;invMessage='Вещь изменилась';drawPanel();return
+ }
+ if(op==='invManage')invRemoval={key:r.key};
+ if(op==='invChoice'&&[0,1,2].includes(j))invRemoval.choice=j;
+ if(op==='invConfirm'&&[0,1,2].includes(invRemoval.choice)){
+  const {type,id}=invPick,l=S.loadout,choice=invRemoval.choice;
+  if(type==='item')l.reserve[id]=null;
+  if(type==='lootItem')l.loot[id]=0;
+  if(type==='relicItem'){S.found=S.found.filter(n=>n!==id);if(S.newDrop===id)S.newDrop=-1}
+  for(const slot of r.affected)l.presets[slot]=null;
+  if(choice===0)S.gold+=r.gold;
+  if(choice===1){if(type==='item')S.ore+=r.salvage;else l.essence+=r.salvage}
+  const text=['Продано · +'+fmt(r.gold)+' зол.','Разобрано · +'+r.salvage+(invPick.type==='item'?' руды':' эссенции'),'Предмет выброшен'][choice];
+  invReset();invBagOpen=true;invFilter=1;recalc();save();hud();toast(text);log(text)
+ }
+ $('content').scrollTop=0;drawPanel();document.querySelector('.invMain').scrollTop=0
 }
 
 function invPreset(j){
@@ -2993,11 +3158,12 @@ function invPreset(j){
 }
 function invMisc(type,j){
  const l=S.loadout;
+ if(type==='stats')return invSummary();
  if(type==='preset')return invPreset(j);
  if(type==='relicItem'){
   const [name,order,cat,...bonuses]=relics[j],on=S.worn[cat]===j;
   const line=bonuses.map((v,n)=>v?['Атака','HP','Защита'][n]+' +'+v:'').filter(Boolean).join(' · ');
-  return invItemHead(invRelicArt(j),name,orders[order][0]+' · '+setParts(order)+'/4',line)+'<p>'+orders[order][3]+'</p>'+btn('invRelic',on?'Снять':'Надеть',true,'gold wide')+btn('bag','Все комплекты',true,'outline wide')
+  return invItemHead(invRelicArt(j),name,orders[order][0]+' · '+setParts(order)+'/4',line)+'<p>'+orders[order][3]+'</p>'+btn('invRelic',on?'Снять':'Надеть',true,'gold wide')+(on?'':disposeButton())
  }
  if(type==='lootItem'||type==='recipeItem'){
   const loot=type==='lootItem',t=Math.floor(j/3),kind=j%3,q=loot?l.loot[j]-1:2,price=planPrice(t),id=3+kind;
@@ -3007,7 +3173,7 @@ function invMisc(type,j){
    '<p>'+(!better?'У вас уже есть такой доспех или лучше.':!can?'Доступно с уровня '+gradeLevel[t]:invWorn(id)?'Заменит текущую броню с сохранением заточки.':loot?'Можно надеть сразу или оставить в запасе.':'После создания доспех появится в запасе.')+'</p>'+
    (loot&&better&&can&&!invWorn(id)?'<div id="invCommit">'+invCommit()+'</div>':'')+
    (better&&can?loot?btn('invStash',invWorn(id)?'Улучшить надетое':'В запас',true,invWorn(id)?'gold wide':'outline wide'):spendLine('invMake',price,'Создать'):'')+
-   (loot?btn('invSalvage',invCompare?'Подтвердить разбор · +3 ✧':'Разобрать · +3 ✧',true,'outline wide'):'')+btn('plans','Добыча и рецепты',true,'invText wide')
+   (loot?disposeButton():btn('plans','Все рецепты',true,'invText wide'))
  }
  if(type==='material'){
   return invItemHead(invMatIcon(j),invMatNames[j]+' · '+fmt(invMatCount(j)),'Ресурс',['Для заточки, создания предметов и развития умений.','Для улучшения кукол, браслета и грейда вещей.','Для агатионов и создания предметов.','Оставшиеся победы с двойным золотом.'][j])+btn(['tocraft','companions','spirits','tocraft'][j],['В кузницу','Куклы','Агатионы','В кузницу'][j],true,'gold wide')
@@ -3019,23 +3185,35 @@ function invMisc(type,j){
 }
 function invDetail(){
  const {type,id}=invPick;
- return '<section class="invDetail"><div class="invReturn">'+btn('invBack','‹ Инвентарь',true,'invText')+'<span aria-live="polite">'+invMessage+'</span></div>'+
- (type==='item'?invEquipment(id):invMisc(type,id))+'</section>'
+ return '<section class="invDetail"><div class="invReturn">'+btn('invBack',invRemoval||invUpgradeOpen?'‹ Предмет':invBagOpen?'‹ Рюкзак':'‹ Назад',true,'invText')+'<span aria-live="polite">'+invMessage+'</span></div>'+
+ (invRemoval?disposalView():type==='item'?invEquipment(id):invMisc(type,id))+'</section>'
 }
 function inventoryPanel(){
- return '<div class="inventory '+(invPick?'inspecting':'')+'">'+invAvatar()+'<div class="invMain">'+invGrid()+(invPick?invDetail():invSummary())+'</div></div>'
+ const pages='<nav class="invPages">'+['Герой','Рюкзак'].map((s,i)=>'<button data-act="invPage '+i+'" aria-pressed="'+(!!i===invBagOpen)+'">'+s+'</button>').join('')+'</nav>';
+ return '<div class="inventory '+(invPick?'inspecting':invBagOpen?'showBag':'showHero')+'">'+(invPick?'':pages)+invAvatar()+'<div class="invMain">'+(invPick?invDetail():invGrid())+'</div></div>'
 }
 function invClick(op,j){
+ if(op==='invPage'){invReset();invBagOpen=!!j;$('content').scrollTop=0;drawPanel();return true}
+ if(op==='invStats'){invChoose('stats',0);return true}
+ if(op==='invEnhance'){sel=0;openPanel('craft');return true}
  if(op==='invSocket'){openPanel('bag');category=j;drawPanel();return true}
+ if(!invPick&&['lootItem','relicItem','item'].includes(op)&&!(op==='item'&&invWorn(j)))invBagOpen=true;
  if(['item','relicItem','lootItem','recipeItem','spiritItem','dollItem','material','shardItem','preset'].includes(op)){invChoose(op,j);return true}
  if(op==='invSkills'){openPanel('skills');return true}
  if(op==='invFilter'){invFilter=j;invReset();drawPanel();return true}
  if(!invPick)return false;
  const {type,id}=invPick,l=S.loadout;
  const old=stats.bm;
- if(op==='invBack'){invReset();drawPanel();$('content').scrollTop=invReturnY;return true}
+ if(op==='invBack'){
+  if(invRemoval||invUpgradeOpen){invRemoval=null;invUpgradeOpen=false;invMessage='';drawPanel();return true}
+  invReset();drawPanel();$('content').scrollTop=invReturnY;
+  const main=document.querySelector('.invMain'),grid=document.querySelector('.pockets');
+  if(main)main.scrollTop=bagMainScroll;if(grid)grid.scrollTop=bagScroll;return true
+ }
+ if(['invManage','invChoice','invConfirm'].includes(op)){disposalAction(op,j);return true}
+ if(op==='invImprove'){invUpgradeOpen=true;invPaired=false;drawPanel();return true}
+ if(type==='item'&&upgradeAction(op,j,id))return true;
  if(op==='invPair'){invPaired=!invPaired;invMessage='';drawPanel();return true}
- if(op==='invCompare'){invCompare=!invCompare;drawPanel();if(invCompare)$('content').querySelector('.compareArmor')?.scrollIntoView({block:'nearest'});return true}
  if(op==='invSpirit'){openPanel('spirits');spiritChoice=id;drawPanel();return true}
  if(op==='invRemember'){
   if(l.presets[id]&&!invCompare){invCompare=true;invMessage='Нажмите ещё раз для замены';drawPanel();return true}
@@ -3053,12 +3231,12 @@ function invClick(op,j){
    S.gold+=fee;
    return true
   }
-  invReset();$('content').scrollTop=0
+  invReset();invBagOpen=false;$('content').scrollTop=0
  }else if(op==='invLootWear'&&type==='lootItem'){
   const kind=id%3,n=l.loot[id];
   if(!n||kind===l.coat||changeBlock()||!mergeCoat(id,n-1))return true;
   l.loot[id]=0;
-  dress(S.arm,kind);invReset();$('content').scrollTop=0
+  dress(S.arm,kind);invReset();invBagOpen=false;$('content').scrollTop=0
  }else if(op==='invDress'){
   const preset=type==='preset',kit=preset?l.presets[id]:invProposal(id);
   if(!kit||changeBlock())return true;
@@ -3066,18 +3244,10 @@ function invClick(op,j){
    if(!dress(kit[0],kit[1]))return true
   }else if(!preset)return true;
   if(preset){S.worn=kit.slice(2);l.until=Date.now()+20000;applyLook()}
-  invReset();$('content').scrollTop=0
- }else if(['itemEnchant','itemRaise','itemFine'].includes(op)&&type==='item'){
-  const offer=invUpgrades(id).find(x=>x.op===op);
-  if(!offer?.next||offer.lock||!afford(offer.price))return true;
-  money(...offer.price.map(n=>-n));
-  if(id<6)putPiece(id,offer.next);
-  else [S.tier[id-4],S.quality[id-4],S.gear[id-4]]=offer.next;
-  invMessage=offer.bonus
- }else if(op==='invStash'||op==='invMake'||op==='invSalvage'){
-  if(op==='invSalvage'&&!invCompare){invCompare=true;drawPanel();return true}
-  workshopAction(op==='invStash'?'stash':op==='invMake'?'makeCoat':'recycle',id);
-  invReset();if(op!=='invSalvage'){invPick={type:'item',id:3+id%3};sel=1;invMessage='В инвентаре'}
+  invReset();invBagOpen=false;$('content').scrollTop=0
+ }else if(op==='invStash'||op==='invMake'){
+  workshopAction(op==='invStash'?'stash':'makeCoat',id);
+  invReset();invPick={type:'item',id:3+id%3};sel=1;invMessage='В инвентаре'
  }else return false;
  recalc();if(stats.bm>old){invMessage='БМ +'+fmt(stats.bm-old);play(3)}
  save();hud();drawPanel();return true
@@ -4040,7 +4210,7 @@ function marketPanel(){
 }
 
 
-const enchantPrice=n=>[Math.round(145*1.47**n),1+Math.floor(n*1.42),0],priceGear=i=>enchantPrice(S.gear[i]),priceSkill=i=>[Math.round(185*1.66**(S.skills[i]-1)),S.skills[i],0],priceDoll=i=>[400*(1+S.dolls[i]),0,5*2**S.dolls[i]],gradePrice=t=>[[640,27,2],[3400,84,12],[12500,170,18],[36500,360,32],[86500,670,59]][t],priceCraft=i=>gradePrice(S.tier[i]);
+const enchantPrice=n=>[Math.round(145*1.47**n),1+Math.floor(n*1.42),0],priceSkill=i=>[Math.round(185*1.66**(S.skills[i]-1)),S.skills[i],0],priceDoll=i=>[400*(1+S.dolls[i]),0,5*2**S.dolls[i]],gradePrice=t=>[[640,27,2],[3400,84,12],[12500,170,18],[36500,360,32],[86500,670,59]][t],priceCraft=i=>gradePrice(S.tier[i]);
 const afford=a=>S.gold>=a[0]&&S.ore>=a[1]&&S.soul>=a[2];
 function btn(a,txt,ok=true,style='gold'){return '<button class="'+style+'" data-act="'+a+'" '+(ok?'':'disabled')+'>'+txt+'</button>'}
 function buy(a,c,txt){return '<div class="between">'+cost(...c)+btn(a,txt,afford(c))+'</div>'}
@@ -4096,18 +4266,6 @@ function gearDetails(i){
  return '<h3 class="rank'+t+'">'+items[i]+' · '+gearLabel(i)+' · '+qualityNames[S.quality[i]]+'</h3><p>'+itemBenefits(i,itemPower(i))+' от предмета. '+(!t?'NG без заточки. С 9-го уровня доступен грейд D.':'Предел заточки +'+cap+'.')+'</p>'+
  (held?'<p class="banked">Сохранено до открытия грейда · '+tiers[S.tier[i]]+' +'+S.gear[i]+'. Бонусы сверх лимита активируются при открытии нужного грейда.</p>':'')
 }
-function enchantPanel(i){
- const t=gradeOf(i),up=sharpness(i)<enchantCap[t];
- return gearDetails(i)+(up?buy('gear',priceGear(i),'Заточить до +'+(sharpness(i)+1)):'')+
- btn('shop','Магазин · качество',true,'outline wide')+
- btn('tocraft',t<5?'Кузница · переход в '+tiers[t+1]:'Кузница',true,'outline wide')
-}
-function forgePanel(i){
- const t=gradeOf(i);
- return ladder(i)+gearDetails(i)+(t===5?'<p>Достигнут грейд S.</p>':
- '<p>'+tiers[t]+' → '+tiers[t+1]+' · '+itemBenefits(i,gradeBase[t+1]+S.quality[i]+Math.min(S.gear[i],enchantCap[t+1]),itemPower(i))+' · заточка до +'+enchantCap[t+1]+'</p>'+
- (t<availableGrade()?buy('craft',priceCraft(i),'Создать '+tiers[t+1]):'<p>Следующий грейд с уровня '+gradeLevel[t+1]+'.</p>'))
-}
 function shopPanel(i){
  const t=gradeOf(i),q=S.quality[i];
  return '<p>Выберите предмет. Новая вещь того же грейда заменяет текущую, заточка сохраняется. В цене учтено качество вашей вещи.</p>'+
@@ -4132,7 +4290,7 @@ case 'plans':out=workshopPanel();break;
 case 'spirits':out=spiritPanel();break;
 case 'gear':out=inventoryPanel();break;
 case 'craft':
-out='<div class="craftNav">'+btn('plans','Рецепты · Добыча '+dropCount(),true,'outline')+btn('casting','Случайное создание',true,'outline')+'</div>'+'<p>Повышение грейда сохраняет заточку и качество вещи.</p>'+cell()+forgePanel(i)+btn('togear','К снаряжению',true,'outline wide')+'<h3>Зелье охоты</h3><p>Сразу удваивает золото за следующие 30 побед, включая офлайн-охоту. Осталось побед с бонусом — '+S.tonic+'.</p>'+buy('tonic',[180,5,1],'Создать и выпить');break;
+out='<div class="forgeChoose">Выберите надетую вещь</div>'+cell()+upgradeBlock(invKey(i))+'<div class="craftNav">'+btn('plans','Рецепты · Добыча '+dropCount(),true,'outline')+btn('casting','Случайное создание',true,'outline')+'</div>'+'<details class="invInfo" '+(inspectedGrade>=0?'open':'')+'><summary>Все грейды · '+items[i]+'</summary>'+ladder(i)+'</details><details class="invInfo"><summary>Зелье охоты</summary><p>Сразу удваивает золото за следующие 30 побед, включая офлайн-охоту. Осталось побед с бонусом — '+S.tonic+'.</p>'+buy('tonic',[180,5,1],'Создать и выпить')+'</details>'+btn('togear','К снаряжению',true,'invText wide');break;
 case 'skills':
 let n=chosen,k=S.skills[n],desc=skills[n];out=classLine()+trainingText(zone)+'<p>Выберите слот и умение. Автоохота использует их слева направо по мере готовности. Повторный выбор меняет умения местами.</p>'+grid(S.slots,slot,'slot',true)+'<h3>Книга умений</h3>'+skills.map(([name,sec],j)=>'<button class="row '+(j===n?'selected':'')+'" data-act="pick '+j+'">'+icon(j,true)+'<div><strong>'+name+' · '+S.skills[j]+'</strong><small>'+cooldown(j)+' с · '+(j===2?'Лечение '+Math.round(cure()*100)+'%':j===4?'Защита '+guardTime().toFixed(1)+' с':Math.round(power(j)*100)+'% атаки')+'</small></div><small>'+(S.slots.includes(j)?'Слот '+(1+S.slots.indexOf(j)):'')+'</small></button>').join('')+'<p>'+desc[3]+'.</p>'+(k<15?buy('upskill',priceSkill(n),'Улучшить до '+(k+1)):'Умение на максимуме')+btn('assign','Назначить в слот '+(slot+1),S.slots[slot]!==n,'outline wide');break;
 case 'transfer':out=transferPanel();break;
@@ -4144,7 +4302,7 @@ case 'market':out=marketPanel();break;
 case 'map':out=worldPanel();break;
 case 'quest':out=logbook();break;
 case 'offline':let a=S.pending;out='<div class="splash"><img src="'+art.hero+'"><div><strong>'+Math.floor(a.s/3600)+' ч '+Math.floor(a.s%3600/60)+' мин '+a.s%60+' с</strong><p>'+zones[zone]+'</p></div></div><h3>Побеждено врагов — '+a.k+'</h3><p>Опыт +'+fmt(a.e)+'</p>'+cost(a.g,a.o,a.v)+haulText(a.haul)+'<p>'+sigils[zone][0]+' · +'+(Math.floor((S.journal.hunts[zone]+a.k)/5)-Math.floor(S.journal.hunts[zone]/5))+' оск.</p>'+(a.stopped?'<p>Охота остановлена. Улучшите снаряжение и умения или выберите более лёгкую область.</p>':a.k?'':'<p>Мало времени или слишком сильные враги. Попробуйте более лёгкую зону.</p>')+btn('claimAll','Забрать всё',true,'gold wide')+btn('claim','Только добыча',true,'outline wide')+'<p>«Забрать всё» включает награды из журнала заданий.</p>';break;
-case 'help':out='<h3>Сумрачные земли</h3><p>Зажмите WASD или нажмите на землю, чтобы бежать. На телефоне используйте джойстик. Shift ускоряет бег. Удерживайте Alt для ходьбы. Вращайте камеру перетаскиванием, меняйте дистанцию колёсиком или двумя пальцами. Кнопка 2.5D включает фиксированный вид сверху, кнопка 3D возвращает свободную камеру.</p><p>В «Снаряжении» нажмите на надетую вещь для улучшения. В карточке оружия или доспеха можно выбрать замену и надеть её вне боя. Сохраните любимые сочетания в двух наборах. Оружие определяет умения. Латы подходят рыцарю, жилет — стрелку, роба — магу. R открывает добычу и рецепты. В разделе «Агатионы» можно улучшать браслет за эссенцию с охоты. Щёлкните по врагу или нажмите пробел для атаки. Клавиши 1–4 применяют умения, правая кнопка по умению открывает настройку.</p><p>Нажмите H для автоохоты в текущей зоне. Ручное движение остановит её. На карте (M) выберите точку и нажмите «Проложить путь». Герой сам побежит к цели. У золотых кристаллов открываются бесплатные телепорты. J открывает журнал с кнопкой «Забрать всё», N — знаки земель, P — перенос героя. Для перехода учитываются 10 последних боёв с обычными целями. Ориентир на бой в среднем — до 2,4 с и до 10% потерь HP. Если вы идёте по подсказке на автоохоте, она продолжится у нового кристалла. За врагов слабее героя на три уровня и больше опыт постепенно уменьшается.</p><p>Противники на 2–5 уровней выше героя получают меньше урона и бьют сильнее. Разница свыше пяти уровней исключает урон по цели, в том числе в офлайн-охоте. При поражении автоохота останавливается.</p><p>Магазин качества доступен из снаряжения и с биржи. Грейд повышается в кузнице. Вещи NG можно заменить улучшенными или редкими. Заточка доступна с грейда D. B открывает комплекты, I — экипировку, K — умения. V скрывает интерфейс для съёмки. Esc возвращает его и закрывает окно.</p><h3>Следующая локация</h3><p>Если в последних 10 боях вы побеждаете обычных мобов в среднем за 2,4 секунды или быстрее и теряете в среднем не больше 10% здоровья, игра проверит, по силам ли вам следующая область. Кнопка над контрактом перенесёт вас туда, сохранив режим автоохоты. Нажмите ×, чтобы остаться. Всю область зачищать не нужно. Оранжевый ромб отмечает ветеранов, корона — элитных врагов.</p><h3>Знаки земель</h3><p>За охоту в каждой области вы находите осколки. Соберите знак клавишей N. Бонус сохранится при смене оружия. Парные знаки открывают дополнительные свойства. За задания из журнала J можно получить больше осколков.</p><h3>Когда вы уходите</h3><p>Оставьте автоохоту включённой. До восьми часов добычи рассчитываются при возвращении по силе героя и умениям против обычных врагов. Сохранение хранится в этом браузере по адресу игры.</p><p>'+(savable?'Автосохранение включено.':'Хранилище недоступно, прогресс только в этой сессии.')+'</p>';break
+case 'help':out='<h3>Сумрачные земли</h3><p>Зажмите WASD или нажмите на землю, чтобы бежать. На телефоне используйте джойстик. Shift ускоряет бег. Удерживайте Alt для ходьбы. Вращайте камеру перетаскиванием, меняйте дистанцию колёсиком или двумя пальцами. Кнопка 2.5D включает фиксированный вид сверху, кнопка 3D возвращает свободную камеру.</p><p>Нажмите на вещь героя или откройте «Кузницу». Вкладка «Заточка» показывает цену и прибавку. Для NG сначала повысьте грейд до D с 9-го уровня. В рюкзаке выберите ненужную вещь и нажмите «Продать / разобрать». Можно также выбросить её без награды. В карточке оружия или доспеха можно выбрать замену и надеть её вне боя. Сохраните любимые сочетания в двух наборах. Оружие определяет умения. Латы подходят рыцарю, жилет — стрелку, роба — магу. R открывает добычу и рецепты. В разделе «Агатионы» можно улучшать браслет за эссенцию с охоты. Щёлкните по врагу или нажмите пробел для атаки. Клавиши 1–4 применяют умения, правая кнопка по умению открывает настройку.</p><p>Нажмите H для автоохоты в текущей зоне. Ручное движение остановит её. На карте (M) выберите точку и нажмите «Проложить путь». Герой сам побежит к цели. У золотых кристаллов открываются бесплатные телепорты. J открывает журнал с кнопкой «Забрать всё», N — знаки земель, P — перенос героя. Для перехода учитываются 10 последних боёв с обычными целями. Ориентир на бой в среднем — до 2,4 с и до 10% потерь HP. Если вы идёте по подсказке на автоохоте, она продолжится у нового кристалла. За врагов слабее героя на три уровня и больше опыт постепенно уменьшается.</p><p>Противники на 2–5 уровней выше героя получают меньше урона и бьют сильнее. Разница свыше пяти уровней исключает урон по цели, в том числе в офлайн-охоте. При поражении автоохота останавливается.</p><p>Магазин качества доступен из снаряжения и с биржи. Грейд повышается в кузнице. Вещи NG можно заменить улучшенными или редкими. Заточка доступна с грейда D. B открывает комплекты, I — экипировку, K — умения. V скрывает интерфейс для съёмки. Esc возвращает его и закрывает окно.</p><h3>Следующая локация</h3><p>Если в последних 10 боях вы побеждаете обычных мобов в среднем за 2,4 секунды или быстрее и теряете в среднем не больше 10% здоровья, игра проверит, по силам ли вам следующая область. Кнопка над контрактом перенесёт вас туда, сохранив режим автоохоты. Нажмите ×, чтобы остаться. Всю область зачищать не нужно. Оранжевый ромб отмечает ветеранов, корона — элитных врагов.</p><h3>Знаки земель</h3><p>За охоту в каждой области вы находите осколки. Соберите знак клавишей N. Бонус сохранится при смене оружия. Парные знаки открывают дополнительные свойства. За задания из журнала J можно получить больше осколков.</p><h3>Когда вы уходите</h3><p>Оставьте автоохоту включённой. До восьми часов добычи рассчитываются при возвращении по силе героя и умениям против обычных врагов. Сохранение хранится в этом браузере по адресу игры.</p><p>'+(savable?'Автосохранение включено.':'Хранилище недоступно, прогресс только в этой сессии.')+'</p>';break
 }
 const mainY=content.querySelector('.invMain')?.scrollTop||0,gridY=content.querySelector('.pockets')?.scrollTop||0;
 content.innerHTML=out;content.scrollTop=y;
@@ -4156,7 +4314,8 @@ if(panel==='gear'){
 }}
 function openPanel(name){
  if(name==='casting'&&!S.loadout.casting){rollCasting();save()}
- if(name==='gear'){invReset();invFilter=0}
+ if(name==='gear'){invReset();invFilter=1;invBagOpen=false}
+ if(name==='craft'){upgradeTab=0;if(sel<0||sel>=8)sel=0}
  if(name==='plans')planTier=availableGrade();
  if(name==='spirits')spiritChoice=S.loadout.bound[0];
  inspectedGrade=-1;if(name==='quest')missionFocus=zone;if(name==='bag'&&S.newDrop>=0){category=relics[S.newDrop][2];S.newDrop=-1;save();hud()}if(name==='map')selectedPlace=destination>=0?destination:huntSite;document.body.classList.remove('cinematic');if(S.pending)name='offline';panel=name;$('panel').classList.toggle('isGear',name==='gear');$('cover').classList.toggle('isGear',name==='gear');$('panel').classList.toggle('isMap',name==='map');$('cover').hidden=false;$('close').hidden=name==='offline';keys={};stick.x=stick.y=0;resetTouch();$('content').scrollTop=0;drawPanel()}
@@ -4168,19 +4327,18 @@ function pay(a){if(!afford(a))return false;money(-a[0],-a[1],-a[2]);return true}
 if(transferAction(op))return;
 if(['pin','reroll','castOne'].includes(op))castAction(op,j);
 if(panel==='gear'&&invClick(op,j))return;
+if(panel==='craft'&&upgradeAction(op,j,invKey(i)))return;
 if(['plans','spirits','casting'].includes(op))return openPanel(op);
 if(op==='planGrade'){planTier=j;drawPanel();return}
 if(op==='spiritPick'){spiritChoice=j;drawPanel();return}
 if(op==='stanceStop'){setAuto(false);drawPanel();return}
-if(op==='lootCard'){openPanel('gear');invChoose('lootItem',j);return}
-if(['stash','recycle','makeCoat','basePiece','summon','expand','socket','lead'].includes(op))workshopAction(op,j);
+if(op==='lootCard'){openPanel('gear');invBagOpen=true;invChoose('lootItem',j);return}
+if(['stash','makeCoat','basePiece','summon','expand','socket','lead'].includes(op))workshopAction(op,j);
 switch(op){
 case 'bag':return openPanel('bag');case 'cat':category=j;break;case 'wear':if(j===-1||S.found.includes(j)&&relics[j][2]===category){S.worn[category]=j;applyLook();effect(player,j<0?0xc8b38b:orders[relics[j][1]][2],1.67)}break;
-case 'tonic':if(pay([180,5,1])){S.tonic+=30;toast('Зелье охоты · золото ×2')}break;case 'inspect':inspectedGrade=inspectedGrade===j?-1:j;drawPanel();return;case 'select':sel=j;break;case 'tocraft':return openPanel('craft');case 'togear':return openPanel('gear');
+case 'tonic':if(pay([180,5,1])){S.tonic+=30;toast('Зелье охоты · золото ×2')}break;case 'inspect':inspectedGrade=inspectedGrade===j?-1:j;drawPanel();return;case 'select':sel=j;inspectedGrade=-1;break;case 'tocraft':return openPanel('craft');case 'togear':return openPanel('gear');
 case 'shop':return openPanel('shop');case 'market':return openPanel('market');
 case 'quality':if(Number.isInteger(j)&&j>S.quality[i]&&j<=2&&pay(priceQuality(i,j)))S.quality[i]=j;break;
-case 'gear':if(S.gear[i]<enchantCap[gradeOf(i)]&&pay(priceGear(i)))S.gear[i]++;break;
-case 'craft':if(S.tier[i]<availableGrade()&&pay(priceCraft(i))){S.tier[i]++;inspectedGrade=-1}break;
 case 'signs':return openPanel('signs');case 'companions':return openPanel('dolls');case 'take':finishTask(Math.floor(j/10)-1,j%10);break;case 'fuse':fuse(j);break;case 'focus':missionFocus=j;break;case 'loc':openPanel('map');selectedPlace=4*j;drawPanel();return;case 'slot':slot=j;chosen=S.slots[j];break;case 'pick':chosen=j;break;case 'upskill':if(S.skills[chosen]<15&&pay(priceSkill(chosen)))S.skills[chosen]++;break;
 case 'assign':let prev=S.slots.indexOf(chosen);if(prev>=0)S.slots[prev]=S.slots[slot];S.slots[slot]=chosen;toast('Панель умений обновлена');break;
 case 'pet':if(S.dolls[j])S.pet=j;break;case 'doll':if(S.dolls[j]<5&&pay(priceDoll(j)))S.dolls[j]++;break;
