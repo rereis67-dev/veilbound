@@ -1589,63 +1589,89 @@ function wrapHand(f,press){
  b[44].position.copy(f.rests[44]);b[44].quaternion.copy(socketBasis);
  return socketBasis.clone().multiply(mount.quaternion).invert()
 }
-function gripFrame(axis,edge){
- let y=axis.normalize(),z=edge.cross(y).normalize(),x=y.clone().cross(z);
- return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z))
+// Right arm in degrees, relative to the character's heading. Each key gives
+// time, forearm azimuth / pitch, elbow plane, flexion, forearm roll and
+// wrist deviation. The elbow never has to solve for a moving blade target.
+const swordMotion=[
+ [ // diagonal cut from the right
+  [0.19,41,28,39,104,87,13],
+  [0.295,36,15,39,80,94,14],
+  [0.465,-20,-27,37,20,115,35],
+  [0.645,-57,-47,38,30,90,32],
+  [0.77,-49,-45,33,43,73,27]
+ ],
+ [ // return cut from the left
+  [0.21,-61,19,53,89,51,14],
+  [0.305,-43,8,51,61,35,17],
+  [0.465,9,-17,38,21,19,35],
+  [0.66,55,-40,28,36,33,32],
+  [0.79,43,-44,25,48,55,27]
+ ],
+ [ // sweeping turn
+  [0.2,57,12,55,76,61,14],
+  [0.33,59,-8,69,42,45,21],
+  [0.48,20,-12,68,24,39,32],
+  [0.68,23,-15,60,25,61,30],
+  [0.81,4,-31,34,49,65,23]
+ ],
+ [ // lunge
+  [0.21,-19,-10,63,102,72,24],
+  [0.34,7,-16,59,55,48,31],
+  [0.464,10,-18,48,16,35,37],
+  [0.56,10,-18,47,17,35,37],
+  [0.75,-1,-18,44,64,56,28]
+ ]
+];
+// Shape-preserving cubic segments. Zero velocity at direction changes;
+// the hand keeps moving through contact instead of pausing there.
+function swordPose(keys,carry,p){
+ const frames=[[0,...carry],...keys,[1,...carry]];
+ let k=1;while(p>frames[k][0])k++;
+ const a=frames[k-1],b=frames[k],dt=b[0]-a[0],u=(p-a[0])/dt;
+ function slope(n,i){
+  const l=frames[n-1],m=frames[n],r=frames[n+1];if(!l||!r)return 0;
+  const v=(m[i]-l[i])/(m[0]-l[0]),w=(r[i]-m[i])/(r[0]-m[0]);
+  return v*w<=0?0:2*v*w/(v+w)
+ }
+ return carry.map((_,j)=>{
+  const i=j+1;
+  return mix(a[i],b[i],u*u*(3-2*u))+dt*u*(1-u)*((1-u)*slope(k-1,i)-u*slope(k,i))
+ })
 }
-function swordArm(f,dir,p,wind,breath,fade,turn){
- const b=f.bones,g=f.g,arm=b[49],elbow=b[47],hand=b[45];
- const pressure=wind*ease(.12,.46,p)*(1-ease(.48,.82,p));
+const hingeAxis=V(-.2,0,-1).normalize(),armY=V(0,1,0),armX=V(1,0,0),armZ=V(0,0,1);
+const armBasis=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(armY,V(0,0,-1),V(-1,0,0)))
+ .multiply(new T.Quaternion().setFromAxisAngle(armY,-Math.atan(.2)));
+function swordPitch(f,p){
+ return clamp((f.aimHeight??1.16)-1.16,-.78,.68)*.52*ease(.16,.455,p)*(1-ease(.49,.78,p))
+}
+function swordArm(f,p,breath,fade,turn){
+ const b=f.bones,arm=b[49],elbow=b[47],hand=b[45],deg=PI/180;
+ const pressure=ease(.17,.46,p)*(1-ease(.51,.82,p));
  const palmMount=wrapHand(f,pressure);
- const local=g.matrixWorld.clone().invert();
- const yaw=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().extractRotation(local.clone().multiply(arm.parent.matrixWorld)));
- const r=f.run,guard=f.guard*(1-r),cycle=2*PI*f.cycle;
- // Orient the knuckle side along the cutting edge. Carry the blade in
- // front of the thigh, leaving room for the knee even during a sprint.
- let blade=gripFrame(V(.53,-.263+.021*breath,-.8),V(.06,-1,-.15));
- blade.slerp(gripFrame(V(.19,.72+.03*breath,-.74),V(-.18,-.71,-.73)),guard);
- blade.slerp(gripFrame(V(.43+.058*Math.cos(cycle),.30+.102*Math.sin(cycle),-.89),V(.025,-.94,-.36)),r);
- let upper=V(.32,-.94,.156).lerp(V(.34,-.92,-.22),guard)
-  .lerp(V(.32,-.93,.2+.235*Math.sin(cycle-.65)),r);
- let bend=.216+.006*guard-.022*r;
- if(wind>0){
-  const sign=f.combo%2?1:-1,spin=f.skill===1,thrust=f.skill===3;
-  const cut=ease(.24,.485,p),pass=ease(.48,.765,p);
-  const ready=gripFrame(V(sign*.57,.94,.09),V(-sign*.36,-.28,-1));
-  const contact=gripFrame(dir.clone(),V(-sign*.49,-.92,-.1));
-  const end=gripFrame(V(-sign*.68,-.24,-.74),V(-sign*.25,-.92,-.46));
-  let strike=ready.slerp(contact,cut).slerp(end,pass);
-  let reach=V(.59,-.72,.14).lerp(V(-.08,-.05,-1),ease(.14,.435,p)).lerp(V(-sign*.27,-.4,-.84),pass);
-  if(thrust){
-   strike=gripFrame(dir.clone(),V(-.43,-.68,-.23));
-   reach.set(.34,-.7,.47).lerp(V(-.06,.14,-.99),ease(.175,.437,p))
-  }
-  if(spin){
-   const a=.08-1.41*ease(.21,.48,p)+.32*pass;
-   strike=gripFrame(V(Math.cos(a),.06,Math.sin(a)),V(.81*Math.sin(a),-.49,-.81*Math.cos(a)));
-   reach.set(Math.cos(a+.16),-.27,Math.sin(a+.16))
-  }
-  blade.slerp(strike,wind);
-  upper.lerp(reach,wind);
-  bend=mix(bend,.149+(thrust?.32:.214)*pressure,wind)
- }
- if(turn){
-  let spinQ=new T.Quaternion().setFromAxisAngle(V(0,1,0),turn);
-  upper.applyQuaternion(spinQ);blade.premultiply(spinQ)
- }
- const soft=1-fade;
- const align=new T.Quaternion().setFromUnitVectors(V(0,1,0).applyQuaternion(arm.quaternion).applyQuaternion(yaw),upper.normalize());
- const upperQ=align.multiply(yaw.clone().multiply(arm.quaternion));
- arm.quaternion.slerp(yaw.clone().invert().multiply(upperQ),soft*(1-.12*r));
- const parent=yaw.multiply(arm.quaternion);
- // The forearm carries the roll. Only a small hinge angle remains at the wrist.
- const foreQ=blade.clone().multiply(new T.Quaternion().setFromAxisAngle(V(0,0,1),bend)).multiply(palmMount);
- const relative=parent.invert().multiply(foreQ);
- // Transfer axial rotation up the arm to keep the elbow hinge from twisting.
- const roll=new T.Quaternion(0,relative.y,0,relative.w).normalize();
- arm.quaternion.multiply(new T.Quaternion().slerp(roll,soft));
- elbow.quaternion.slerp(roll.invert().multiply(relative),soft);
- hand.quaternion.slerp(foreQ.invert().multiply(blade).multiply(palmMount),soft);
+ const r=f.run,cycle=2*PI*f.cycle;
+ const idle=[18,-58+breath,24,37,84,23],guard=[-7,-14+1.4*breath,23,68,65,21];
+ const run=[13+4*Math.cos(cycle),-34+6*Math.sin(cycle),26,58+10*Math.sin(cycle-.55),78,21];
+ const carry=idle.map((a,i)=>mix(mix(a,guard[i],f.guard),run[i],r));
+ const style=f.skill===3?3:f.skill===1?2:f.combo%2?0:1;
+ const [az,el,plane,bend,roll,wrist]=f.attack?swordPose(swordMotion[style],carry,p):carry;
+ const aim=swordPitch(f,p);
+ const rot=(axis,d)=>new T.Quaternion().setFromAxisAngle(axis,d*deg);
+ const parent=arm.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(f.g.getWorldQuaternion(new T.Quaternion()));
+ // Build the shoulder frame from the plane of flexion, even near extension.
+ // Moving that plane with the shoulder leaves the ulna on its natural hinge.
+ const shoulder=parent.multiply(new T.Quaternion().setFromAxisAngle(armY,turn))
+  .multiply(new T.Quaternion().setFromAxisAngle(armX,aim))
+  .multiply(rot(armY,-az)).multiply(rot(armX,el)).multiply(rot(armZ,plane))
+  .multiply(rot(armX,-bend)).multiply(armBasis);
+ const flex=rot(hingeAxis,clamp(bend,14,116));
+ const fore=flex.multiply(rot(armY,roll));
+ // Deviation brings the edge into line at impact, without rolling the elbow.
+ const radial=armY.clone().cross(armY.clone().applyQuaternion(palmMount.invert())).normalize();
+ arm.quaternion.slerp(shoulder,1-fade);
+ elbow.quaternion.slerp(fore,1-fade);
+ hand.quaternion.slerp(rot(radial,-wrist),1-fade);
+ b[46].quaternion.slerp(rot(armY,(40-roll)*.46),1-fade);
+ b[48].quaternion.slerp(rot(armY,0),1-fade);
  arm.updateMatrixWorld(true)
 }
 
@@ -1709,7 +1735,11 @@ function animateKnight(f,t,dt,moving){
  let style=f.skill===3?3:f.skill===1?2:f.combo%2;
  let anim=['km_attack_slash_sword','km_parry_riposte_sword','km_attack_overhead','km_attack_thrust'][style];
  let at=style===0?.095+p*.43:style===1?.04+p*.448:.055+p*.552;
- overlay(f,spin?'km_spin_slash':anim,spin?p:at,wind);
+ if(enemy)overlay(f,anim,at,wind);
+ else {
+  const beat=spin?.087+.755*p:style===3?.224+.474*p:style===1?.083+.567*p:.13+.385*p;
+  overlay(f,spin?'km_spin_slash':anim,beat,wind*(spin?.94:.82))
+ }
  }
  if(reaction>.01)overlay(f,'km_hit_front',.12+(1-f.hit)*.434,reaction*(1-wind)*.58);
  if(f.death)overlay(f,'km_death_backward_inplace',Math.min(.88,f.death*.87),fade);
@@ -1727,9 +1757,14 @@ function animateKnight(f,t,dt,moving){
  }
  bones[51].rotation.y+=.094*Math.sin(f.elapsed*1.14)*idle*(1-f.guard);
  bones[68].position.y+=.006*breath*idle;
- const spinTurn=spin&&p<.89?2*PI*ease(.417,.89,p):0;
+ const spinTurn=spin&&p<.89?2*PI*ease(.454,.89,p):0;
  body.rotation.y=PI+spinTurn;
  g.updateMatrixWorld(true);
+ if(!enemy&&!ranged&&wind>0){
+  // Follow low targets with the torso as the hero shifts weight forward.
+  const spine=bones[55],local=spine.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(g.getWorldQuaternion(new T.Quaternion()));
+  spine.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(armX.clone().applyQuaternion(local),swordPitch(f,p)*.48))
+ }
  body.position.set(0,-Math.max(0,f.death-.864)*1.76,-(ranged?.064:.34)*recover+.126*reaction);
  body.updateMatrixWorld(true);
  if(!enemy){
@@ -1737,8 +1772,7 @@ function animateKnight(f,t,dt,moving){
  if(ranged)rangedPose(f,S.arm===1,p,wind,r)
  }
  if(!ranged&&!enemy){
-  const h=f.aimHeight??1.16,dir=V(-.22,clamp((h-1.23)*.79,-.65,.61),-1).normalize();
-  swordArm(f,dir,p,wind,breath,fade,spinTurn)
+  swordArm(f,p,breath,fade,spinTurn)
   // Refresh the skinned glove in the same simulation step as the rigid blade, even across render passes.
   if(!renderer.cpu)f.skeleton.update()
  }
@@ -2092,10 +2126,11 @@ function weaponPath(dt){
  let f=player.model;
  for(let a of cuts)a.age+=dt;
  cuts=cuts.filter(a=>a.age<.154);
- if(!S.arm&&f.attack>.19&&f.attack<.84){
+ if(!S.arm&&f.attack>(f.skill===1?.17:.31)&&f.attack<.73){
  let tip=V(0,1.69,0).applyMatrix4(f.weapon.matrixWorld),inner=V(0,.5,0).applyMatrix4(f.weapon.matrixWorld);
  let last=cuts[0];if(last){let n=Math.min(10,Math.ceil(last.tip.distanceTo(tip)*8));for(let k=1;k<n;k++){
- let m=last.inner.clone().lerp(inner,k/n),p=last.tip.clone().lerp(tip,k/n).sub(m).normalize().multiplyScalar(1.22).add(m);
+ // Intermediate samples must follow the same blade radius as rendered frames.
+ let m=last.inner.clone().lerp(inner,k/n),p=last.tip.clone().lerp(tip,k/n).sub(m).setLength(tip.distanceTo(inner)).add(m);
  cuts.unshift({inner:m,tip:p,age:dt*(1-k/n)})}}
  cuts.unshift({tip,inner,age:0});if(cuts.length>trailSteps)cuts.length=trailSteps;
  }
