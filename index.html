@@ -434,6 +434,49 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
 
 .bracelet .spend button{font-size:14px;padding:8px 10px}
 .bracelet .spend .money,.bracelet .spend .dust{font-size:14px}
+
+.socketBands{display:grid;grid-template-columns:5fr 3fr;gap:11px;margin-top:3px}
+.socketBands section{min-width:0}
+.socketTitle{font:14px Georgia;color:#f2d5a5;text-align:left;min-height:29px;display:flex;align-items:center;justify-content:space-between}
+.socketTitle:hover{color:#fff3c5}
+.socketBands .socketTitle{width:100%}
+.socketBands .socketTitle small{font:12px Arial;color:#d5be94}
+.socketLine{display:flex;gap:4px}
+.socketCell{flex:1;position:relative;aspect-ratio:1;min-width:0;background:linear-gradient(145deg,#141d2a,#090c11);border:1px solid #766349;border-radius:3px;display:grid;place-items:center;color:#e4c68e}
+.socketCell .art,.socketCell .spiritArt,.socketCell .gearArt,.ghost{display:block;width:100%;height:100%;min-width:0;aspect-ratio:1;border-radius:2px}
+.socketCell.leader{border-color:#ffdb88;box-shadow:0 0 6px #f7b24373}
+.socketCell b{position:absolute;bottom:0;right:0;background:#080b11db;padding:0 3px;font:11px Arial;color:#ffe2a9}
+.socketCell.locked{border-color:#49505c;color:#989fa9;background:#111723}
+.socketCell.locked svg{width:48%;height:48%}
+.socketCell:hover{border-color:#efc784;background:#2a2c30}
+.socketCell.free{font:22px Georgia}
+.setStrip{display:flex;align-items:center;gap:4px;border-block:1px solid #74604466;padding:6px 0;margin-top:7px}
+.setStrip .socketTitle{font-size:13px;min-height:35px}
+.setStrip .socketTitle:first-child{margin-right:auto}
+.setStrip .socketTitle:last-child{margin-left:auto}
+.setStrip .socketCell{max-width:36px}
+.ghost{opacity:.4;filter:grayscale(1)}
+.dollChoices .art{width:54px;height:54px}
+.dollChoices .tag{color:#8adfb7}
+.bracelet .swapSpirit .art{width:38px;height:38px}
+.slotPath nav button{font-size:13px;padding:6px 0}
+.slotPath nav small{display:block;margin-top:4px}
+.gateLine{display:flex;justify-content:space-between;gap:6px;align-items:center;border-bottom:1px solid #c9bd9450;padding:9px 0;font:14px Arial;color:#dadfef}
+.gateLine b{white-space:nowrap}
+.slotPath .loss{color:#ffa997}.slotPath .gain{color:#8fdfae}
+.slotPath .kitNote>small{margin:14px 0 5px}
+@media(min-width:751px){.inventory .fitting{min-height:280px;height:clamp(282px,calc(100dvh - 414px),395px)}.invRail{max-width:clamp(44px,calc(25dvh - 126px),65px)}}
+@media(max-width:750px){.inventory .fitting{height:clamp(235px,calc(100dvh - 413px),378px)}.invRail{max-width:clamp(37px,calc(25dvh - 125px),61px)}.socketBands{gap:8px}}
+@media(max-width:365px){.socketBands .socketTitle{font-size:12px}.socketBands .socketTitle small{font-size:10px}.setStrip .socketTitle{font-size:12px}.socketLine,.setStrip{gap:2px}}
+
+.dollSlot{grid-template-columns:minmax(0,1fr)}
+.dollSlot small{white-space:nowrap}
+@media(max-height:710px){
+ .invRail{gap:2px}
+ .dollSlot small{font:10px/12px Arial}
+ .dollSlot b{bottom:14px;font-size:10px}
+}
+@media(max-width:750px) and (max-height:680px){.invRail{min-width:36px;max-width:38px}}
 </style></head>
 <body><div id="loading"><h1>VEILBOUND</h1><div id="loadtext">Сумрачные земли · Загружаем мир…</div></div>
 <div id="sky"></div><canvas id="scene"></canvas><div id="shade"></div><div id="labels"></div>
@@ -2610,6 +2653,8 @@ function initLoadout(legacy){
   if(legacy)for(let k=0;k<3;k++)if(k!==S.arm)reserve[k]=[S.tier[0],S.quality[0],S.gear[0]];
   S.loadout={reserve,coat:S.arm,until:0,essence:0,recipes:0,loot:Array(18).fill(0),wins:0,band:1,ranks:[1,0,0,0,0],bound:[0]};
  }
+ S.loadout.amuletSlots??=1;
+ S.loadout.amulets??=S.dolls[S.pet]?[S.pet]:[];
  S.loadout.presets??=[invState(),null];
  items[1]=coats[S.loadout.coat]
 }
@@ -2618,6 +2663,9 @@ function validateLoadout(a,check,valid,arr){
  check(valid(l.coat,2)&&valid(l.until,1e14)&&valid(l.essence)&&valid(l.wins)&&valid(l.recipes,262143)&&arr(l.loot,18,3));
  check(Array.isArray(l.reserve)&&l.reserve.length===6&&l.reserve.every((p,k)=>p===null||k!==a.arm&&k!==l.coat+3&&arr(p,3,18)&&p[0]<6&&p[1]<3));
  check(valid(l.band,5)&&l.band>0&&arr(l.ranks,5,5)&&arr(l.bound,null,4)&&l.bound.length>0&&l.bound.length<=l.band&&new Set(l.bound).size===l.bound.length&&l.bound.every(i=>l.ranks[i]))
+ if(l.amulets!==undefined||l.amuletSlots!==undefined){
+  check(valid(l.amuletSlots,3)&&l.amuletSlots>=1&&arr(l.amulets,null,2)&&l.amulets.length<=l.amuletSlots&&new Set(l.amulets).size===l.amulets.length&&l.amulets.every(i=>a.dolls[i]>0))
+ }
  if(l.presets!==undefined)check(Array.isArray(l.presets)&&l.presets.length===2&&l.presets.every(k=>k===null||Array.isArray(k)&&k.length===6&&valid(k[0],2)&&valid(k[1],2)&&(a.arm===k[0]||!!l.reserve[k[0]])&&(l.coat===k[1]||!!l.reserve[3+k[1]])&&k.slice(2).every((id,i)=>id===-1||a.found.includes(id)&&id%4===i)));
  if(l.targetRecipe!==undefined)check(valid(l.targetRecipe,71));
  if(l.parts!==undefined)check(arr(l.parts,30)&&arr(l.progress,30,2));
@@ -2724,7 +2772,44 @@ function mergeCoat(k){
  putPiece(id,[t,0,p?.[2]||0]);return true
 }
 const spiritPrice=n=>[240*(n+1)**2,0,n*2,4+5*n];
-const bandPrice=n=>[550*n*n,5*n,2*n,8*n];
+// First socket is free. Each row unlocks the next one in order.
+// [minimum level, [gold, ore, soul stones, essence], local material, quantity]
+const slotCosts=[
+ [null,[12,[6500,0,6,35],4,8],[28,[28000,0,14,90],13,15],[45,[85000,0,25,180],18,24],[65,[210000,0,45,330],26,36]],
+ [null,[21,[18000,0,12,70],6,12],[53,[140000,0,36,260],21,30]]
+];
+const slotCount=type=>type?S.loadout.amuletSlots:S.loadout.band;
+const bandPrice=n=>slotCosts[0][n]?.[1];
+function socketReady(type,n){
+ const rule=slotCosts[type]?.[n];
+ return !!rule&&slotCount(type)===n&&S.lvl>=rule[0]&&canSpend(rule[1])&&S.loadout.parts[rule[2]]>=rule[3]
+}
+function unlockSocket(type,n){
+ if(!socketReady(type,n))return false;
+ const [,price,i,qty]=slotCosts[type][n];
+ if(!spend(price))return false;
+ S.loadout.parts[i]-=qty;
+ if(type)S.loadout.amuletSlots++;else S.loadout.band++;
+ return true
+}
+const dollOn=i=>S.loadout.amulets.includes(i);
+function dollRank(i){return dollOn(i)?S.dolls[i]:0}
+function setDoll(i,remove=-1){
+ const l=S.loadout,a=l.amulets;
+ if(!Number.isInteger(i)||!S.dolls[i])return false;
+ if(remove>=0){
+  const ix=a.indexOf(remove);
+  if(ix<0||dollOn(i)||a.length!==l.amuletSlots)return false;
+  a[ix]=i
+ }else if(dollOn(i))a.splice(a.indexOf(i),1);
+ else if(a.length<l.amuletSlots)a.push(i);
+ else return false;
+ // Keep the single companion field readable by earlier saves.
+ S.pet=a[0]??0;
+ toast(dolls[i]+(dollOn(i)?' · надет':' · в запасе'));
+ return true
+}
+
 function canSpend(c){return afford(c)&&S.loadout.essence>=c[3]}
 function spend(c){if(!canSpend(c))return false;money(-c[0],-c[1],-c[2]);S.loadout.essence-=c[3];return true}
 function workshopAction(op,j){
@@ -2740,9 +2825,6 @@ function workshopAction(op,j){
   l.ranks[j]++;
   if(!n&&l.bound.length<l.band)l.bound.push(j);
   toast(familiars[j][0]+' · '+(n?'ур. '+l.ranks[j]:spiritStatus(j)))
- }else if(op==='expand'){
-  if(l.band>=5||!spend(bandPrice(l.band)))return;
-  l.band++;toast('Свободна новая ячейка')
  }else if(['socket','lead','replace'].includes(op)){
   const id=op==='replace'?Math.floor(j/5):j,idx=l.bound.indexOf(id);
   if(!Number.isInteger(j)||!l.ranks[id])return;
@@ -2927,11 +3009,80 @@ function spiritPanel(){
  '<small class="'+(idx===0?'tag':'')+'">Бонус главного · '+f[3]+'</small>'+
  spiritControls(i)+
  (r<5?'<div class="spiritGrow">'+(r?'<small>Ур. '+(r+1)+' · '+spiritEffect(i,r+1)+'</small>':'')+spiritCost('summon '+i,spiritPrice(r),r?'Улучшить':l.bound.length<l.band?'Призвать и надеть':'Призвать в запас')+'</div>':'<small>Максимальный уровень</small>')+'</section>'+
- '<section class="kitNote"><strong>Браслет · '+l.band+' / 5</strong>'+
- '<small>Уровень браслета определяет число ячеек. Уровень агатиона усиливает его эффект.</small>'+
- (l.band<5?spiritCost('expand',bandPrice(l.band),'Открыть ячейку'):'<small>Все ячейки открыты.</small>')+'</section>'+
+ socketLink(0)+
  '<p>За каждые 3 победы вы получаете 1 эссенцию, за элитного врага — 5.</p>'+
  '<div class="spiritActions">'+btn('togear','Снаряжение',true,'outline')+btn('companions','Куклы',true,'outline')+'</div></div>'
+}
+
+let slotView=0;
+function socketLink(type){
+ const n=slotCount(type),limit=slotCosts[type].length;
+ return n===limit?'<small class="tag">Открыты все ячейки · '+limit+'</small>':
+ btn('slotInfo '+(10*type+n),(type?'Амулеты':'Браслет')+' · открыть '+(n+1)+'-ю ячейку'+(socketReady(type,n)?' ✓':' ›'),true,'outline wide')
+}
+function slotPanel(){
+ const type=Math.floor(slotView/10),idx=slotView%10,n=slotCount(type);
+ const [level,price,part,amount]=slotCosts[type][idx],can=socketReady(type,idx);
+ const status=n>idx?'Открыта':n<idx?'Сначала откройте ячейку '+(n+1):S.lvl<level?'С уровня '+level:!can?'Нужны ресурсы':'Открыть ячейку '+(idx+1);
+ const needs=[['Золото',price[0],S.gold],['Камни душ',price[2],S.soul],['Эссенция',price[3],S.loadout.essence]];
+ const nav=slotCosts[type].map((rule,j)=>!j?'':'<button aria-pressed="'+(idx===j)+'" data-act="slotInfo '+(type*10+j)+'">Ячейка '+(j+1)+'<small>'+(n>j?'Открыта':'Ур. '+rule[0])+'</small></button>').join('');
+ return '<div class="slotPath"><div class="kitHead">'+(type?'Амулеты кукол':'Браслет агатионов')+'<small>Открыто '+n+' / '+slotCosts[type].length+'</small></div>'+
+ '<nav class="upgradeTabs">'+nav+'</nav><p>Можно надеть '+(idx+1)+' '+(type?'амулета':idx===4?'агатионов':'агатиона')+' одновременно. Все бонусы действуют вместе.</p>'+
+ '<section class="kitNote"><div class="gateLine">Уровень героя <b class="'+(S.lvl>=level?'gain':'loss')+'">'+S.lvl+' / '+level+'</b></div>'+
+ needs.map(([name,qty,have])=>'<div class="gateLine">'+name+'<b class="'+(have>=qty?'gain':'loss')+'">'+fmt(have)+' / '+fmt(qty)+'</b></div>').join('')+
+ '<small>Нажмите на трофей, чтобы найти его на карте</small>'+partLine(part,amount)+
+ btn('unlockSlot '+slotView,status,can,'gold wide')+'</section>'+
+ '<p>За каждые три победы вы получаете 1 эссенцию. Элитный враг даёт 5 эссенций и 2 камня душ.</p>'+
+ '<div class="spiritActions">'+btn(type?'companions':'spirits',type?'К амулетам':'К агатионам',true,'outline')+btn('togear','Снаряжение',true,'outline')+'</div></div>'
+}
+function dollEffect(i){
+ return ['Атака +','Золото +','Урон по элите +'][i]+dollPercent(i,Math.max(1,S.dolls[i]))+'%'
+}
+function dollControls(i){
+ const l=S.loadout,a=l.amulets;
+ if(!S.dolls[i])return '';
+ if(dollOn(i))return btn('pet '+i,'Снять',true,'outline wide');
+ if(a.length<l.amuletSlots)return btn('pet '+i,'Надеть',true,'gold wide');
+ return '<div class="swapSpirit"><small>Все места заняты. Кого заменить?</small>'+a.map(id=>
+  '<button data-act="swapDoll '+(3*i+id)+'">'+icon(9+id)+'<span>'+dolls[id]+'<small>'+dollEffect(id)+'</small></span><b>Заменить</b></button>').join('')+'</div>'
+}
+let dollChoice=0;
+function dollPanel(){
+ const l=S.loadout,i=dollChoice,n=S.dolls[i];
+ const choices=dolls.map((name,j)=>'<button class="kitOption '+(j===i?'chosen':'')+'" data-act="dollPick '+j+'" aria-pressed="'+(j===i)+'">'+icon(j+9)+'<b>'+name+'</b><small class="'+(dollOn(j)?'tag':'')+'">'+(dollOn(j)?'Надет':S.dolls[j]?'В запасе':'Призвать')+'</small></button>').join('');
+ return '<div class="bracelet"><div class="kitHead">Амулеты · '+l.amulets.length+' из '+l.amuletSlots+'<small>Золото с охоты +'+Math.round(100*goldBonus(stats.bonus))+'%</small></div>'+
+ '<div class="kitChoices dollChoices">'+choices+'</div><section class="kitNote"><strong>'+dolls[i]+' · '+(n?'ур. '+n:'не призван')+'</strong>'+
+ '<small class="'+(dollOn(i)?'tag':'')+'">'+(dollOn(i)?'Действует':'При надевании')+' · '+dollEffect(i)+'</small>'+
+ dollControls(i)+'<div class="spiritGrow">'+dollOffer(i)+'</div></section>'+
+ socketLink(1)+'<p>Каждая кукла даёт БМ. Надетые амулеты добавляют свои бонусы одновременно.</p>'+
+ btn('signs','Знаки земель · '+S.journal.ranks.filter(Boolean).length+'/10',true,'outline wide')+
+ '<div class="spiritActions">'+btn('togear','Снаряжение',true,'outline')+btn('spirits','Агатионы',true,'outline')+'</div></div>'
+}
+function companionAction(op,j){
+ if(op==='slotInfo'){
+  const t=Math.floor(j/10),k=j%10;
+  if(!slotCosts[t]?.[k])return true;
+  slotView=j;openPanel('socketPanel');return true
+ }
+ if(op==='unlockSlot'){
+  if(panel!=='socketPanel'||slotView!==j)return true;
+  const type=Math.floor(j/10);
+  if(!unlockSocket(type,j%10))return true;
+  save();hud();play(3);toast('Ячейка открыта · '+slotCount(type));
+  openPanel(type?'dolls':'spirits');
+  if(type)dollChoice=dolls.findIndex((_,i)=>!dollOn(i));
+  else spiritChoice=familiars.findIndex((_,i)=>!S.loadout.bound.includes(i));
+  drawPanel();return true
+ }
+ if(op==='dollPick'){dollChoice=j;drawPanel();return true}
+ if(op==='manageDoll'){openPanel('dolls');dollChoice=j;drawPanel();return true}
+ if(op==='freeSpirit'){
+  openPanel('spirits');spiritChoice=familiars.findIndex((_,i)=>!S.loadout.bound.includes(i));drawPanel();return true
+ }
+ if(op==='freeDoll'){
+  openPanel('dolls');dollChoice=dolls.findIndex((_,i)=>!dollOn(i));drawPanel();return true
+ }
+ return false
 }
 
 // Selections are transient. Stable item keys keep live drops from shifting an open card.
@@ -2972,12 +3123,23 @@ function invPortrait(w,c){
  return '<div class="heroPlate" role="img" aria-label="Каэль · '+arsenal[w].name+' · '+coats[c]+'" style="--hx:'+50*w+'%;--hy:'+50*c+'%"></div>'
 }
 function invAccessories(){
- const spirit=S.loadout.bound[0];
- const buttons=S.worn.map((id,cat)=>{
+ const l=S.loadout;
+ function lineup(type){
+  const ids=type?l.amulets:l.bound,n=slotCount(type),label=type?'Амулеты':'Агатионы',go=type?'companions':'spirits';
+  const cells=slotCosts[type].map((_,j)=>{
+   const id=ids[j],empty=id===undefined,locked=j>=n,level=type?S.dolls[id]:l.ranks[id],main=!type&&j===0;
+   const name=locked?'Открыть ячейку '+(j+1)+' · ур. '+slotCosts[type][j][0]:empty?'Свободная ячейка':(type?dolls[id]:familiars[id][0])+' · ур. '+level+(main?' · Главный':'');
+   const action=locked?'slotInfo '+(type*10+j):empty?(type?'freeDoll':'freeSpirit'):(type?'dollItem ':'spiritItem ')+id;
+   const art=locked?svg('lock'):empty?'＋':(type?icon(9+id):familiarIcon(id))+'<b>'+level+'</b>';
+   return '<button class="socketCell '+(locked?'locked':empty?'free':main?'leader':'')+'" data-act="'+action+'" aria-label="'+name+'" title="'+name+'">'+art+'</button>'
+  }).join('');
+  return '<section><button class="socketTitle" data-act="'+go+'">'+label+' <small>'+ids.length+'/'+n+' ›</small></button><div class="socketLine">'+cells+'</div></section>'
+ }
+ const parts=S.worn.map((id,cat)=>{
   const title=id>=0?relics[id][0]:'Выбрать · '+relicKinds[cat];
-  return '<button title="'+title+'" aria-label="'+title+'" data-act="'+(id>=0?'relicItem '+id:'invSocket '+cat)+'">'+(id>=0?invRelicArt(id):'<span>'+relicKinds[cat]+'</span>')+'</button>'
- });
- return '<div class="invAccessories">'+buttons.join('')+'<button title="'+familiars[spirit][0]+'" data-act="spiritItem '+spirit+'" aria-label="Главный агатион">'+familiarIcon(spirit)+'</button></div>'
+  return '<button class="socketCell" title="'+title+'" aria-label="'+title+'" data-act="'+(id>=0?'relicItem '+id:'invSocket '+cat)+'">'+(id>=0?invRelicArt(id):'<i class="ghost">'+icon([1,2,7,6][cat])+'</i>')+'</button>'
+ }).join('');
+ return '<div class="socketBands">'+lineup(0)+lineup(1)+'</div><div class="setStrip"><button class="socketTitle" data-act="bag">Комплекты ›</button>'+parts+'<button class="socketTitle" data-act="plans">Добыча'+(dropCount()?' · '+dropCount():'')+' ›</button></div>'
 }
 function invSets(){return('<div class="invPresets">'+[0,1].map(id=>{
   const kit=S.loadout.presets[id];
@@ -2987,9 +3149,9 @@ function invAvatar(){
  const w=S.arm,c=S.loadout.coat;
  const rail=a=>'<div class="invRail">'+a.map(i=>invSlotButton(invKey(i))).join('')+'</div>';
  return '<div class="paperSide"><div class="heroLine"><div><strong>Каэль <small>ур. '+S.lvl+'</small></strong><small>'+arsenal[w].role+'</small></div><b>'+svg('swords')+' '+fmt(stats.bm)+' БМ</b></div>'+
- '<div class="fitting">'+rail([2,1,0,3])+invPortrait(w,c)+rail([7,6,5,4])+'</div>'+
+ '<div class="fitting">'+rail([2,1,0,3])+invPortrait(w,c)+rail([7,6,5,4])+'</div>'+invAccessories()+
  '<div class="heroActions">'+btn('invEnhance',svg('craft')+' Заточка',true,'outline')+btn('invStats','Параметры и наборы',true,'outline')+'</div>'+
- '<div class="invFoot">'+[['bag','Комплекты','gear'],['spirits','Агатионы','dolls'],['plans','Добыча'+(dropCount()?' · '+dropCount():''),'craft']].map(([op,name,k])=>'<button data-act="'+op+'">'+svg(k)+name+'</button>').join('')+'</div></div>'
+ '</div>'
 }
 function invRelicArt(j){return gearIcon([1,2,7,6][j%4],[4,1,3][Math.floor(j/4)],null,0,0)}
 const invMatNames=['Лунная руда','Камни душ','Эссенция','Зелье охоты'];
@@ -3010,7 +3172,7 @@ function invContents(){
  }
  for(let j of S.found)if(!S.worn.includes(j))add(1,'relicItem',j,relics[j][0],invRelicArt(j),'',S.worn.includes(j),'✦');
  l.ranks.forEach((n,j)=>{if(n)add(2,'spiritItem',j,familiars[j][0],familiarIcon(j),'ур. '+n,l.bound.includes(j))});
- S.dolls.forEach((n,j)=>{if(n)add(2,'dollItem',j,dolls[j],icon(9+j),'ур. '+n,j===S.pet)});
+ S.dolls.forEach((n,j)=>{if(n)add(2,'dollItem',j,dolls[j],icon(9+j),'ур. '+n,dollOn(j))});
  invMatNames.forEach((name,j)=>{if(invMatCount(j))add(2,'material',j,name,invMatIcon(j),fmt(invMatCount(j)))});
  S.journal.shards.forEach((n,j)=>{if(n)add(2,'shardItem',j,sigils[j][0],invShard(j),fmt(n))});
  l.parts.forEach((n,i)=>{if(n)add(3,'partMap',i,trophyNames[i])});
@@ -3034,7 +3196,7 @@ function invGrid(){
 function invSummary(){
  const metrics=['Атака','Защита','Здоровье','Урон/с ≈','Шанс крита','Крит. урон','Физ. сопр.','Маг. сопр.','Уклонение','Откат','Урон умений','Вампиризм','Золото с охоты'];
  const values=[stats.a,stats.d,fmt(stats.h),fmt(Math.round(damageRate())),Math.round(100*stats.crit)+'%',Math.round(stats.critPower*100)+'%',stats.coat.phys+'%',stats.coat.magic+'%',stats.coat.dodge+'%',changePercent(-stats.cdr),spellBonus(S.arm,stats),Math.round(stats.drain*100)+'%','+'+Math.round(100*goldBonus(stats.bonus))+'%'];
- return '<div class="invStats"><div class="bagTop"><strong>Характеристики</strong>'+btn('invSkills','Умения ›',true,'invText')+'</div><div class="data armorData">'+metrics.map((n,i)=>'<span>'+n+'<b>'+values[i]+'</b></span>').join('')+'</div><div class="invMaster">'+coatSummary(S.loadout.coat,S.arm)+'</div><h3>Наборы</h3>'+invSets()+invAccessories()+'</div>'
+ return '<div class="invStats"><div class="bagTop"><strong>Характеристики</strong>'+btn('invSkills','Умения ›',true,'invText')+'</div><div class="data armorData">'+metrics.map((n,i)=>'<span>'+n+'<b>'+values[i]+'</b></span>').join('')+'</div><div class="invMaster">'+coatSummary(S.loadout.coat,S.arm)+'</div><h3>Наборы</h3>'+invSets()+'</div>'
 }
 function invItemHead(art,name,sub,desc){
  return '<div class="itemHead">'+art+'<div><small>'+sub+'</small><strong>'+name+'</strong><span>'+desc+'</span></div></div>'
@@ -3224,11 +3386,11 @@ function invMisc(type,j){
    disposeButton()
  }
  if(type==='material'){
-  return invItemHead(invMatIcon(j),invMatNames[j]+' · '+fmt(invMatCount(j)),'Ресурс',['Для заточки и развития умений.','Для улучшения кукол и браслета.','Для агатионов и браслета.','Оставшиеся победы с прибавкой 100% к базовому золоту.'][j])+btn(['tocraft','companions','spirits','tocraft'][j],['В кузницу','Куклы','Агатионы','В кузницу'][j],true,'gold wide')
+  return invItemHead(invMatIcon(j),invMatNames[j]+' · '+fmt(invMatCount(j)),'Ресурс',['Для заточки и развития умений.','Для улучшения кукол и браслета.','Для агатионов, браслета и ячеек амулетов.','Оставшиеся победы с прибавкой 100% к базовому золоту.'][j])+btn(['tocraft','companions','spirits','tocraft'][j],['В кузницу','Куклы','Агатионы','В кузницу'][j],true,'gold wide')
  }
  if(type==='shardItem')return invItemHead(invShard(j),sigils[j][0],'Осколки · '+S.journal.shards[j],sigils[j][1])+btn('signs','Знаки земель',true,'gold wide')
  if(type==='spiritItem')return '<div class="bracelet">'+invItemHead(familiarIcon(j),familiars[j][0],spiritStatus(j)+' · ур. '+l.ranks[j],spiritEffect(j,l.ranks[j])+' · Бонус главного — '+familiars[j][3])+spiritControls(j)+btn('invSpirit','Открыть браслет',true,'outline wide')+'</div>'
- if(type==='dollItem')return invItemHead(icon(9+j),dolls[j],'Кукла · ур. '+S.dolls[j],['Атака +','Золото +','Урон по элите +'][j]+dollPercent(j,S.dolls[j])+'%')+btn('companions','Управление куклами',true,'gold wide')
+ if(type==='dollItem')return '<div class="bracelet">'+invItemHead(icon(9+j),dolls[j],'Амулет · ур. '+S.dolls[j]+' · '+(dollOn(j)?'Надет':'В запасе'),dollEffect(j))+dollControls(j)+btn('manageDoll '+j,'Все амулеты',true,'outline wide')+'</div>'
  return ''
 }
 function invDetail(){
@@ -3245,7 +3407,7 @@ function invClick(op,j){
  if(op==='invStats'){invChoose('stats',0);return true}
  if(op==='invEnhance'){sel=0;openPanel('craft');forgeMode=1;drawPanel();return true}
  if(op==='invSocket'){openPanel('bag');category=j;drawPanel();return true}
- if(!invPick&&['lootItem','relicItem','item'].includes(op)&&!(op==='item'&&invWorn(j)))invBagOpen=true;
+ if(!invPick&&(op==='lootItem'||op==='relicItem'&&!S.worn.includes(j)||op==='item'&&!invWorn(j)))invBagOpen=true;
  if(['item','relicItem','lootItem','spiritItem','dollItem','material','shardItem','preset'].includes(op)){invChoose(op,j);return true}
  if(op==='invSkills'){openPanel('skills');return true}
  if(op==='invFilter'){invFilter=j;invReset();drawPanel();return true}
@@ -3517,8 +3679,8 @@ function buildStats(weapon=S.arm,kind=S.loadout.coat){
  if(setParts(0)>=2)a*=1.08;
  if(setParts(1)>=2)h=Math.round(h*1.12);
  if(setParts(1)===4)d+=15;
- const l=S.dolls[S.pet];
- a=Math.round((a+buffs.attack)*(1+buffs.amp)*(1+(S.pet===0?.09*l:0))*(weapon===0?1.1:1)*(1+cb.atk));
+
+ a=Math.round((a+buffs.attack)*(1+buffs.amp)*(1+(dollPercent(0,dollRank(0))/100))*(weapon===0?1.1:1)*(1+cb.atk));
  d=Math.round((d+buffs.def)*(1+cb.def));h=Math.round((h+buffs.hp)*(1+cb.hp));
  const crit=Math.min(.85,Math.min(.45,.1+.004*S.lvl)+(weapon===1?.15:0)+(setParts(2)>=2?.08:0)+buffs.crit+cb.crit);
  const cdr=Math.min(45,buffs.cdr+cb.cdr),spell=buffs.spell+cb.spell;
@@ -3527,8 +3689,8 @@ function buildStats(weapon=S.arm,kind=S.loadout.coat){
  const offense=1+crit*(cb.critPower-1)*.45+spell*.42+cdr*.0025;
  const bm=Math.floor(buffs.bm+cb.bm+a*6*offense+(h*.52+d*8)*sustain+S.books[weapon].skills.reduce((x,y)=>x+y,0)*10+S.dolls.reduce((x,y)=>x+y,0)*18);
  return {a,h,d,coat,crit,critPower:cb.critPower,xp:cb.xp,cdr,drain:buffs.drain+cb.drain,spell,bm,
-  bonus:buffs.bonus+cb.bonus+(S.pet===1?dollPercent(1,l)/100:0)+(setParts(2)===4?.35:0),
-  boss:buffs.boss+(S.pet===2?.38*l:0)+(setParts(0)===4?.25:0)}
+  bonus:buffs.bonus+cb.bonus+(dollPercent(1,dollRank(1))/100)+(setParts(2)===4?.35:0),
+  boss:buffs.boss+(dollPercent(2,dollRank(2))/100)+(setParts(0)===4?.25:0)}
 }
 function recalc(){stats=buildStats();S.hp=Math.min(S.hp,stats.h)}
 recalc();applyLook();if(S.hp<=0)S.hp=stats.h;
@@ -4319,11 +4481,12 @@ window.addEventListener('hashchange',checkLink);
 
 const paths={swords:'M3 3l4 1 12 13-2 2L4 7z M14 20l6-6 M19 19l3 3 M3 22l4-4 M4 14l6 6 M5 17l4-4 M14 9l5-5 3-1-1 4-5 5',gear:'M8 3L3 5 1 10l4 2 1-2 1 6-1 4 6 2 6-2-1-4 1-6 1 2 4-2-2-5-5-2q-4 7-8 0z M8 12l4 3 4-3 M12 8v7',skills:'M13 2C17 9 8 10 11 15c2-2 4-2 6-7 9 11-3 16-8 13C2 18 3 12 8 7c-1 5 4 3 5-5Z M9 21q-2-3 3-5 4 1 3 5',dolls:'M12 2l7 5-1 7-6 6-6-6-1-7z M5 7L1 5l2 7 4 5M19 7l4-2-2 7-4 5M8 10l2 2M16 10l-2 2M12 20v3',craft:'M2 8h20l-4 5h-3l-1 3 4 3v2H6v-2l4-3-1-3H6z M8 3h11v5M5 8v-3',market:'M12 2v19M7 21h10M3 6l9-2 9 2M5 6l-4 9h8L5 6M19 6l-4 9h8L19 6M1 15q4 6 8 0M15 15q4 6 8 0',play:'M6 3l14 9L6 21z',pause:'M5 4h4v16H5zM15 4h4v16h-4z',audio:'M3 9h4l6-5v16l-6-5H3z M17 8q4 4 0 8M20 5q6 7 0 14',mute:'M3 9h4l6-5v16l-6-5H3z M17 9l6 6M17 15l6-6'};
 const svg=k=>'<svg viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>',icon=(i,skill=false)=>'<i class="'+(skill?'skill':'art')+'" style="--x:'+(i%(skill?3:4)*(skill?50:100/3))+'%;--y:'+Math.floor(i/(skill?3:4))*(skill?100:100/3)+'%;filter:hue-rotate('+(skill?[0,-55,43][S.arm]:0)+'deg)">'+(skill&&S.arm?'<span class="sigil">'+sigil(S.arm)+'</span>':'')+'</i>',cash=(i,n)=>'<span class="money" title="'+['Золото','Лунная руда','Камни душ'][i]+'">'+icon(12+i)+fmt(n)+'</span>',wallet=()=>cash(0,S.gold)+cash(1,S.ore)+cash(2,S.soul),cost=(g,o=0,v=0)=>'<div class="cost">'+[g,o,v].map((x,i)=>x?cash(i,x):'').join('')+'</div>';
+paths.lock='M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3';
 paths.bow='M4 4Q21 4 20 20L4 4M3 21L19 5M14 5H19V10M4 17L3 21L7 20';
 paths.staff='M2 22L14 10M7 14L10 17M11 10L14 13M11 4Q9 13 20 13M14 6L17 10L21 7L22 2L17 3Z';
 const sigil=j=>svg(['swords','bow','staff'][j]);
 function satchel(){return btn('bag','Комплекты  ·  '+S.found.length+'/12  [B]',true,'outline wide')}
-const nav={gear:'Снаряжение',skills:'Умения',dolls:'Куклы',craft:'Кузница',market:'Биржа'},titles={...nav,plans:'Добыча',spirits:'Агатионы',signs:'Знаки земель',transfer:'Перенос героя',bag:'Комплекты',map:'Карта мира',help:'Управление',offline:'Итоги автоохоты',quest:'Журнал заданий'};
+const nav={gear:'Снаряжение',skills:'Умения',dolls:'Куклы',craft:'Кузница',market:'Биржа'},titles={...nav,socketPanel:'Новая ячейка',plans:'Добыча',spirits:'Агатионы',signs:'Знаки земель',transfer:'Перенос героя',bag:'Комплекты',map:'Карта мира',help:'Управление',offline:'Итоги автоохоты',quest:'Журнал заданий'};
 let panel='',sel=0,slot=0,chosen=0,toastTimer,drag=null,lastLook=-1e6,ac=null,prevHUD='',lastZone=-1;
 $('side').innerHTML=Object.entries(nav).map(([k,v])=>'<button data-panel="'+k+'"><i>'+svg(k)+'</i>'+v+'</button>').join('');
 $('attack').innerHTML=svg('swords');$('attack').onclick=()=>manual(-1);$('auto').onclick=()=>setAuto(!S.auto);
@@ -4409,7 +4572,7 @@ function canGrowDoll(j){return S.dolls[j]<5&&(j!==1||S.lvl>=liaraLevels[S.dolls[
 function dollOffer(j){
  const n=S.dolls[j];if(n>=5)return '<small>Максимальный уровень</small>';
  const price=priceDoll(j),unlocked=canGrowDoll(j);
- const label=!unlocked?'С ур. '+liaraLevels[n]:n?(j===1?'До +'+dollPercent(j,n+1)+'%':'Улучшить'):'Призвать';
+ const label=!unlocked?'С ур. '+liaraLevels[n]:n?(j===1?'До +'+dollPercent(j,n+1)+'%':'Улучшить'):S.loadout.amulets.length<S.loadout.amuletSlots?'Призвать и надеть':'Призвать в запас';
  return '<div class="between">'+cost(...price)+btn('doll '+j,label,unlocked&&afford(price))+'</div>'
 }
 function tonicPanel(){
@@ -4435,12 +4598,13 @@ let n=chosen,k=S.skills[n],desc=skills[n];out=classLine()+trainingText(zone)+'<p
 case 'transfer':out=transferPanel();break;
 case 'signs':out=collection();break;
 case 'dolls':
-out=btn('spirits','Агатионы · Браслет ур. '+S.loadout.band,true,'outline wide')+btn('signs','Знаки земель · '+S.journal.ranks.filter(Boolean).length+'/10  [N]',true,'gold wide')+'<p>Все куклы дают БМ. Особый эффект действует у активной куклы.</p><p>Золото с охоты · +'+Math.round(100*goldBonus(stats.bonus))+'% со всеми бонусами</p>'+dolls.map((name,j)=>{let d=S.dolls[j];return '<div class="row '+(j===S.pet?'selected':'')+'">'+icon(j+9)+'<div><strong>'+name+' '+(d?'· ур. '+d:'')+'</strong><small>'+['Атака +','Золото +','Урон по элите +'][j]+dollPercent(j,Math.max(1,d))+'%</small></div>'+(j===S.pet?'<span class="tag">Активна</span>':d?btn('pet '+j,'Выбрать',true,'outline'):'')+'</div>'+dollOffer(j)+'<br>'}).join('');break;
+out=dollPanel();break;
+case 'socketPanel':out=slotPanel();break;
 case 'market':out=marketPanel();break;
 case 'map':out=worldPanel();break;
 case 'quest':out=logbook();break;
 case 'offline':let a=S.pending;out='<div class="splash"><img src="'+art.hero+'"><div><strong>'+Math.floor(a.s/3600)+' ч '+Math.floor(a.s%3600/60)+' мин '+a.s%60+' с</strong><p>'+zones[zone]+'</p></div></div><h3>Побеждено врагов — '+a.k+'</h3><p>Опыт +'+fmt(a.e)+'</p>'+cost(a.g,a.o,a.v)+haulText(a.haul)+'<p>'+sigils[zone][0]+' · +'+(Math.floor((S.journal.hunts[zone]+a.k)/5)-Math.floor(S.journal.hunts[zone]/5))+' оск.</p>'+(a.stopped?'<p>Охота остановлена. Улучшите снаряжение и умения или выберите более лёгкую область.</p>':a.k?'':'<p>Мало времени или слишком сильные враги. Попробуйте более лёгкую зону.</p>')+btn('claimAll','Забрать всё',true,'gold wide')+btn('claim','Только добыча',true,'outline wide')+'<p>«Забрать всё» включает награды из журнала заданий.</p>';break;
-case 'help':out='<h3>Сумрачные земли</h3><p>Зажмите WASD или нажмите на землю, чтобы бежать. На телефоне используйте джойстик. Shift ускоряет бег. Удерживайте Alt для ходьбы. Вращайте камеру перетаскиванием, меняйте дистанцию колёсиком или двумя пальцами. Кнопка 2.5D включает фиксированный вид сверху, кнопка 3D возвращает свободную камеру.</p><p>Нажмите на вещь героя или откройте «Кузницу». Вкладка «Заточка» показывает цену и прибавку. На 9-м уровне можно создать вещь грейда D. В рюкзаке выберите ненужную вещь и нажмите «Продать / разобрать». Можно также выбросить её без награды. В карточке оружия или доспеха можно выбрать замену и надеть её вне боя. Сохраните любимые сочетания в двух наборах. Оружие определяет умения. Латы подходят рыцарю, жилет — стрелку, роба — магу. R открывает добычу и трофеи. В разделе «Агатионы» выберите спутника и нажмите «Надеть» или укажите, кого заменить. Новые ячейки открывает браслет. Последний шаг заточки требует местный трофей. Нажмите на него, чтобы увидеть место охоты. Щёлкните по врагу или нажмите пробел для атаки. Клавиши 1–4 применяют умения, правая кнопка по умению открывает настройку.</p><p>Нажмите H для автоохоты в текущей зоне. Ручное движение остановит её. На карте (M) выберите точку и нажмите «Проложить путь». Герой сам побежит к цели. У золотых кристаллов открываются бесплатные телепорты. J открывает журнал с кнопкой «Забрать всё», N — знаки земель, P — перенос героя. Для перехода учитываются 10 последних боёв с обычными целями. Ориентир на бой в среднем — до 2,4 с и до 10% потерь HP. Если вы идёте по подсказке на автоохоте, она продолжится у нового кристалла. За врагов слабее героя на три уровня и больше опыт постепенно уменьшается.</p><p>Противники на 2–5 уровней выше героя получают меньше урона и бьют сильнее. Разница свыше пяти уровней исключает урон по цели, в том числе в офлайн-охоте. При поражении автоохота останавливается.</p><p>В кузнице выберите категорию, предмет и грейд. Нажмите на материал, чтобы открыть карту с местом охоты. При создании нового грейда заточка сохраняется. Заточка доступна с грейда D. B открывает комплекты, I — экипировку, K — умения. V скрывает интерфейс для съёмки. Esc возвращает его и закрывает окно.</p><h3>Следующая локация</h3><p>Если в последних 10 боях вы побеждаете обычных мобов в среднем за 2,4 секунды или быстрее и теряете в среднем не больше 10% здоровья, игра проверит, по силам ли вам следующая область. Кнопка над контрактом перенесёт вас туда, сохранив режим автоохоты. Нажмите ×, чтобы остаться. Всю область зачищать не нужно. Оранжевый ромб отмечает ветеранов, корона — элитных врагов.</p><h3>Знаки земель</h3><p>За охоту в каждой области вы находите осколки. Соберите знак клавишей N. Бонус сохранится при смене оружия. Парные знаки открывают дополнительные свойства. За задания из журнала J можно получить больше осколков.</p><h3>Когда вы уходите</h3><p>Оставьте автоохоту включённой. До восьми часов добычи рассчитываются при возвращении по силе героя и умениям против обычных врагов. Сохранение хранится в этом браузере по адресу игры.</p><p>'+(savable?'Автосохранение включено.':'Хранилище недоступно, прогресс только в этой сессии.')+'</p>';break
+case 'help':out='<h3>Сумрачные земли</h3><p>Зажмите WASD или нажмите на землю, чтобы бежать. На телефоне используйте джойстик. Shift ускоряет бег. Удерживайте Alt для ходьбы. Вращайте камеру перетаскиванием, меняйте дистанцию колёсиком или двумя пальцами. Кнопка 2.5D включает фиксированный вид сверху, кнопка 3D возвращает свободную камеру.</p><p>Нажмите на вещь героя или откройте «Кузницу». Вкладка «Заточка» показывает цену и прибавку. На 9-м уровне можно создать вещь грейда D. В рюкзаке выберите ненужную вещь и нажмите «Продать / разобрать». Можно также выбросить её без награды. В карточке оружия или доспеха можно выбрать замену и надеть её вне боя. Сохраните любимые сочетания в двух наборах. Оружие определяет умения. Латы подходят рыцарю, жилет — стрелку, роба — магу. R открывает добычу и трофеи. В разделе «Агатионы» выберите спутника и нажмите «Надеть» или укажите, кого заменить. В снаряжении нажмите на замок под героем, чтобы увидеть цену ячейки. У агатионов и амулетов кукол отдельные места. Все надетые бонусы действуют вместе. Последний шаг заточки требует местный трофей. Нажмите на него, чтобы увидеть место охоты. Щёлкните по врагу или нажмите пробел для атаки. Клавиши 1–4 применяют умения, правая кнопка по умению открывает настройку.</p><p>Нажмите H для автоохоты в текущей зоне. Ручное движение остановит её. На карте (M) выберите точку и нажмите «Проложить путь». Герой сам побежит к цели. У золотых кристаллов открываются бесплатные телепорты. J открывает журнал с кнопкой «Забрать всё», N — знаки земель, P — перенос героя. Для перехода учитываются 10 последних боёв с обычными целями. Ориентир на бой в среднем — до 2,4 с и до 10% потерь HP. Если вы идёте по подсказке на автоохоте, она продолжится у нового кристалла. За врагов слабее героя на три уровня и больше опыт постепенно уменьшается.</p><p>Противники на 2–5 уровней выше героя получают меньше урона и бьют сильнее. Разница свыше пяти уровней исключает урон по цели, в том числе в офлайн-охоте. При поражении автоохота останавливается.</p><p>В кузнице выберите категорию, предмет и грейд. Нажмите на материал, чтобы открыть карту с местом охоты. При создании нового грейда заточка сохраняется. Заточка доступна с грейда D. B открывает комплекты, I — экипировку, K — умения. V скрывает интерфейс для съёмки. Esc возвращает его и закрывает окно.</p><h3>Следующая локация</h3><p>Если в последних 10 боях вы побеждаете обычных мобов в среднем за 2,4 секунды или быстрее и теряете в среднем не больше 10% здоровья, игра проверит, по силам ли вам следующая область. Кнопка над контрактом перенесёт вас туда, сохранив режим автоохоты. Нажмите ×, чтобы остаться. Всю область зачищать не нужно. Оранжевый ромб отмечает ветеранов, корона — элитных врагов.</p><h3>Знаки земель</h3><p>За охоту в каждой области вы находите осколки. Соберите знак клавишей N. Бонус сохранится при смене оружия. Парные знаки открывают дополнительные свойства. За задания из журнала J можно получить больше осколков.</p><h3>Когда вы уходите</h3><p>Оставьте автоохоту включённой. До восьми часов добычи рассчитываются при возвращении по силе героя и умениям против обычных врагов. Сохранение хранится в этом браузере по адресу игры.</p><p>'+(savable?'Автосохранение включено.':'Хранилище недоступно, прогресс только в этой сессии.')+'</p>';break
 }
 const mainY=content.querySelector('.invMain')?.scrollTop||0,gridY=content.querySelector('.pockets')?.scrollTop||0;
 content.innerHTML=out;content.scrollTop=y;
@@ -4456,13 +4620,14 @@ function openPanel(name){
  startForge();
  if(sel<0||sel>=8)sel=0}
  if(name==='spirits')spiritChoice=S.loadout.bound[0];
+ if(name==='dolls')dollChoice=S.loadout.amulets[0]??0;
  inspectedGrade=-1;if(name==='quest')missionFocus=zone;if(name==='bag'&&S.newDrop>=0){category=relics[S.newDrop][2];S.newDrop=-1;save();hud()}if(name==='map')selectedPlace=destination>=0?destination:huntSite;document.body.classList.remove('cinematic');if(S.pending)name='offline';panel=name;$('panel').classList.toggle('isGear',name==='gear');$('cover').classList.toggle('isGear',name==='gear');$('panel').classList.toggle('isMap',name==='map');$('cover').hidden=false;$('close').hidden=name==='offline';keys={};stick.x=stick.y=0;resetTouch();$('content').scrollTop=0;drawPanel()}
 function closePanel(){if(S.pending)return;if(panel==='transfer')incoming=null;panel='';$('cover').hidden=true}
 $('cover').onclick=e=>{if(e.target===$('cover'))closePanel()};$('close').onclick=closePanel;
 document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>openPanel(b.dataset.panel));$('quest').onclick=()=>openPanel('quest');
 $('content').onclick=e=>{let b=e.target.closest('[data-act]');if(!b||b.disabled)return;let [op,s]=b.dataset.act.split(' '),j=+s,i=sel,old=stats.bm;
 function pay(a){if(!afford(a))return false;money(-a[0],-a[1],-a[2]);return true}
-if(transferAction(op))return;
+if(transferAction(op)||companionAction(op,j))return;
 if(forgeAction(op,j))return;
 if(panel==='gear'&&invClick(op,j))return;
 if(panel==='craft'&&upgradeAction(op,j,invKey(i)))return;
@@ -4470,14 +4635,19 @@ if(['plans','spirits'].includes(op))return openPanel(op);
 if(op==='spiritPick'){spiritChoice=j;drawPanel();return}
 if(op==='stanceStop'){setAuto(false);drawPanel();return}
 if(op==='lootCard'){openPanel('gear');invBagOpen=true;invChoose('lootItem',j);return}
-if(['stash','basePiece','summon','expand','socket','lead','replace'].includes(op))workshopAction(op,j);
+if(['stash','basePiece','summon','socket','lead','replace'].includes(op))workshopAction(op,j);
 switch(op){
 case 'bag':return openPanel('bag');case 'cat':category=j;break;case 'wear':if(j===-1||S.found.includes(j)&&relics[j][2]===category){S.worn[category]=j;applyLook();effect(player,j<0?0xc8b38b:orders[relics[j][1]][2],1.67)}break;
 case 'tonic':if(S.lvl>=tonicLevel&&!S.tonic&&pay(tonicPrice)){S.tonic=30;toast('Зелье охоты · +100% золота')}break;case 'inspect':inspectedGrade=inspectedGrade===j?-1:j;drawPanel();return;case 'select':sel=j;inspectedGrade=-1;break;case 'tocraft':return openPanel('craft');case 'togear':return openPanel('gear');
 case 'market':return openPanel('market');
 case 'signs':return openPanel('signs');case 'companions':return openPanel('dolls');case 'take':finishTask(Math.floor(j/10)-1,j%10);break;case 'fuse':fuse(j);break;case 'focus':missionFocus=j;break;case 'loc':openPanel('map');selectedPlace=4*j;drawPanel();return;case 'slot':slot=j;chosen=S.slots[j];break;case 'pick':chosen=j;break;case 'upskill':if(S.skills[chosen]<15&&pay(priceSkill(chosen)))S.skills[chosen]++;break;
 case 'assign':let prev=S.slots.indexOf(chosen);if(prev>=0)S.slots[prev]=S.slots[slot];S.slots[slot]=chosen;toast('Панель умений обновлена');break;
-case 'pet':if(S.dolls[j])S.pet=j;break;case 'doll':if(canGrowDoll(j)&&pay(priceDoll(j)))S.dolls[j]++;break;
+case 'pet':setDoll(j);break;
+case 'swapDoll':setDoll(Math.floor(j/3),j%3);break;
+case 'doll':if(canGrowDoll(j)&&pay(priceDoll(j))){
+ const fresh=!S.dolls[j];S.dolls[j]++;
+ if(fresh&&S.loadout.amulets.length<S.loadout.amuletSlots)setDoll(j)
+}break;
 case 'buy':{
  const a=S.stock[j];if(!canBuyLot(a)||!pay([a.p,0,0]))break;
  a.sold=true;
