@@ -62,6 +62,12 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
 .atlasNew{display:grid;grid-template-columns:42% 1fr;gap:10px;margin:12px 0}.regions{display:grid;gap:2px}.regions button{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:6px 5px;background:#070c1377;color:#ddd3c5;font-size:13px;border:1px solid transparent}.regions small{white-space:nowrap;color:#b6c3d0}.regions button.pick{border-color:#b3914c;color:var(--gold);background:#ab853731}.atlasView.local{min-height:0;aspect-ratio:144/110;overflow:hidden;margin-bottom:7px}.atlasView.local img{bottom:auto;object-fit:fill}.bestiary{display:grid;grid-template-columns:1fr 1fr;gap:5px;color:#e2c793}.rowNums{display:flex;margin:12px 0;gap:4px}.rowNums button{flex:1;padding:7px 0;background:#292f36;border:1px solid #776247}.rowNums .lit{background:#315057}.crestBtn{font:27px Georgia;color:var(--gold);width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:radial-gradient(#343d49,#0e1622)}.rank3{color:#9df3dd}.rank4{color:#e0a0ff}.rank5{color:#ffb668}#panel.isMap{width:min(570px,100%)}
 @media(max-width:550px){.regions button{font-size:11px;padding:3px}.bestiary{font-size:12px}.atlasNew{gap:6px}.rowNums{font-size:11px}}
 
+
+.rewardTray{display:flex;gap:12px;justify-content:space-between;align-items:center;border-bottom:1px solid #b4976066;margin-bottom:14px;padding:4px 0 14px}
+.rewardTray strong{color:#f6dfb6;font:18px Georgia}
+.rewardTray small{display:block;font-size:12px;color:#b2b9c6;margin-top:4px;max-width:200px}
+.rewardTray button{white-space:nowrap;min-height:40px;min-width:118px}
+@media(max-width:420px){.rewardTray small{font-size:11px}.rewardTray{gap:6px}.rewardTray button{font-size:12px}}
 </style></head>
 <body><div id="loading"><h1>VEILBOUND</h1><div id="loadtext">Сумрачные земли · Загружаем мир…</div></div>
 <div id="sky"></div><canvas id="scene"></canvas><div id="shade"></div><div id="labels"></div>
@@ -1552,8 +1558,8 @@ function overlay(f,name,s,weight=1){
 function swordMesh(){
  const geo=armourParts[6].clone(),a=geo.attributes.position;
  for(let i=0;i<a.count;i++){
-  let h=a.getY(i),k=.67+.43*ease(.015,.056,h)+.19*(1-ease(-.228,-.189,h));
-  let y=.037+h*.83+.55*Math.max(0,h-.064);
+  let h=a.getY(i),k=.62+.34*ease(.015,.056,h)+.15*(1-ease(-.228,-.189,h));
+  let y=.026+h*.68+.52*Math.max(0,h-.064);
   a.setXYZ(i,a.getX(i)*k,y,a.getZ(i)*k)
  }
  geo.computeBoundingSphere();
@@ -1562,45 +1568,66 @@ function swordMesh(){
 const glovePose=avatar.clips.km_attack_slash_sword.tracks.filter(t=>t.quat&&t.n>=29&&t.n<=43)
  .map(t=>[t.n,new T.Quaternion().fromArray(t.sampler.evaluate(0))]);
 const socketBasis=new T.Quaternion(...avatar.bones[44].rotation);
-const gripTilt=new T.Quaternion().setFromAxisAngle(V(0,0,1),-.148);
-const palmMount=socketBasis.clone().multiply(gripTilt).invert();
+const gripTilt=new T.Quaternion().setFromAxisAngle(V(0,0,1),-.21);
+// Seat just under the cross on the index side. Keep this contact fixed as
+// the lower fingers close and the pommel draws towards the heel of the hand.
+const pinch=V(.021,.041,.002);
+function wrapHand(f,press){
+ const b=f.bones,mount=f.weapon.parent;
+ const tilt=.212+.111*press;
+ mount.quaternion.setFromAxisAngle(V(0,0,1),-tilt);
+ mount.position.copy(pinch).sub(V(0,.042,0).applyQuaternion(mount.quaternion));
+ for(const [n,q] of glovePose){
+  b[n].quaternion.copy(q);
+  if(n===31)b[n].rotateZ(-.042);
+  if(n===43)b[n].rotateX(.078);
+  if(n===42)b[n].rotateZ(.095);
+  if(n===41)b[n].rotateX(.135);
+  if(n===37||n===40||n===34)b[n].rotateX((.038+.077*press)*(n===34?.6:1));
+  if(n===36||n===39||n===33)b[n].rotateX(-.048+.097*press);
+ }
+ b[44].position.copy(f.rests[44]);b[44].quaternion.copy(socketBasis);
+ return socketBasis.clone().multiply(mount.quaternion).invert()
+}
 function gripFrame(axis,edge){
  let y=axis.normalize(),z=edge.cross(y).normalize(),x=y.clone().cross(z);
  return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z))
 }
 function swordArm(f,dir,p,wind,breath,fade,turn){
  const b=f.bones,g=f.g,arm=b[49],elbow=b[47],hand=b[45];
- // Keep the same finger curl, thumb opposition and weapon mount in every clip.
- for(const [n,q] of glovePose)b[n].quaternion.copy(q);
- b[44].position.copy(f.rests[44]);b[44].quaternion.copy(socketBasis);
+ const pressure=wind*ease(.12,.46,p)*(1-ease(.48,.82,p));
+ const palmMount=wrapHand(f,pressure);
  const local=g.matrixWorld.clone().invert();
  const yaw=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().extractRotation(local.clone().multiply(arm.parent.matrixWorld)));
  const r=f.run,guard=f.guard*(1-r),cycle=2*PI*f.cycle;
- let blade=gripFrame(V(.39,-.46+.02*breath,-.81),V(.1,-1,.1));
- blade.slerp(gripFrame(V(.04,.65,-.8),V(-.19,-.7,-.72)),guard);
- blade.slerp(gripFrame(V(.62,-.29+.09*Math.sin(cycle),.69),V(.18,-1,-.25)),r);
- let upper=V(.35,-.94,.038).lerp(V(.46,-.81,-.38),guard);
- let bend=.165+.129*guard+.04*r;
+ // Orient the knuckle side along the cutting edge. Carry the blade in
+ // front of the thigh, leaving room for the knee even during a sprint.
+ let blade=gripFrame(V(.53,-.263+.021*breath,-.8),V(.06,-1,-.15));
+ blade.slerp(gripFrame(V(.19,.72+.03*breath,-.74),V(-.18,-.71,-.73)),guard);
+ blade.slerp(gripFrame(V(.43+.058*Math.cos(cycle),.30+.102*Math.sin(cycle),-.89),V(.025,-.94,-.36)),r);
+ let upper=V(.32,-.94,.156).lerp(V(.34,-.92,-.22),guard)
+  .lerp(V(.32,-.93,.2+.235*Math.sin(cycle-.65)),r);
+ let bend=.216+.006*guard-.022*r;
  if(wind>0){
   const sign=f.combo%2?1:-1,spin=f.skill===1,thrust=f.skill===3;
-  let cut=ease(.24,.475,p),pass=ease(.476,.74,p);
-  let prepared=gripFrame(V(sign*.72,.75,-.35),V(-sign*.43,-.43,-.93));
-  let impact=gripFrame(dir.clone(),V(-sign*.86,-.48,-.04));
-  let end=gripFrame(V(-sign*.77,-.21,-.56),V(sign*.32,-.66,-.72));
-  let strike=prepared.slerp(impact,cut).slerp(end,pass);
-  let reach=V(.69,-.56,.21).lerp(V(.14,-.27,-.96),cut).lerp(V(-.32*sign,-.45,-.89),pass);
+  const cut=ease(.24,.485,p),pass=ease(.48,.765,p);
+  const ready=gripFrame(V(sign*.57,.94,.09),V(-sign*.36,-.28,-1));
+  const contact=gripFrame(dir.clone(),V(-sign*.49,-.92,-.1));
+  const end=gripFrame(V(-sign*.68,-.24,-.74),V(-sign*.25,-.92,-.46));
+  let strike=ready.slerp(contact,cut).slerp(end,pass);
+  let reach=V(.59,-.72,.14).lerp(V(-.08,-.05,-1),ease(.14,.435,p)).lerp(V(-sign*.27,-.4,-.84),pass);
   if(thrust){
-   strike=gripFrame(dir.clone(),V(-.64,-.62,-.14));
-   reach.set(.61,-.72,.34).lerp(V(-.01,-.19,-.99),ease(.18,.43,p))
+   strike=gripFrame(dir.clone(),V(-.43,-.68,-.23));
+   reach.set(.34,-.7,.47).lerp(V(-.06,.14,-.99),ease(.175,.437,p))
   }
   if(spin){
-   let a=.17-1.36*ease(.23,.49,p)+.26*pass;
-   strike=gripFrame(V(Math.cos(a),.07,Math.sin(a)),V(.78*Math.sin(a),-.54,-.78*Math.cos(a)));
-   reach.set(Math.cos(a+.12),-.32,Math.sin(a+.12))
+   const a=.08-1.41*ease(.21,.48,p)+.32*pass;
+   strike=gripFrame(V(Math.cos(a),.06,Math.sin(a)),V(.81*Math.sin(a),-.49,-.81*Math.cos(a)));
+   reach.set(Math.cos(a+.16),-.27,Math.sin(a+.16))
   }
   blade.slerp(strike,wind);
   upper.lerp(reach,wind);
-  bend=mix(bend,.18+(thrust?.29:.23)*cut-.12*pass,wind)
+  bend=mix(bend,.149+(thrust?.32:.214)*pressure,wind)
  }
  if(turn){
   let spinQ=new T.Quaternion().setFromAxisAngle(V(0,1,0),turn);
@@ -1609,7 +1636,7 @@ function swordArm(f,dir,p,wind,breath,fade,turn){
  const soft=1-fade;
  const align=new T.Quaternion().setFromUnitVectors(V(0,1,0).applyQuaternion(arm.quaternion).applyQuaternion(yaw),upper.normalize());
  const upperQ=align.multiply(yaw.clone().multiply(arm.quaternion));
- arm.quaternion.slerp(yaw.clone().invert().multiply(upperQ),soft*(1-.7*r));
+ arm.quaternion.slerp(yaw.clone().invert().multiply(upperQ),soft*(1-.12*r));
  const parent=yaw.multiply(arm.quaternion);
  // The forearm carries the roll. Only a small hinge angle remains at the wrist.
  const foreQ=blade.clone().multiply(new T.Quaternion().setFromAxisAngle(V(0,0,1),bend)).multiply(palmMount);
@@ -1633,10 +1660,10 @@ function knight(enemy=false,region=0){
  let socket=group(bones[44]),weapon=group(socket),glints=[];
  if(!enemy){
  socket.position.set(.013,0,.002);socket.quaternion.copy(gripTilt);
- let sword=new T.Mesh(swordMesh(),mat[3]);sword.castShadow=true;sword.receiveShadow=true;socket.add(sword);weapon.scale.setScalar(.69);
- const path=new T.CylinderGeometry(.002,.013,.958,7);let edge=new T.MeshBasicMaterial({color:bladeHue.value});edge.color=bladeHue.value;
- for(let s of [-1,1])mesh(socket,path,edge,0,.678,s*.015,1,1,1);
- for(let j=0;j<8;j++)glints.push(glow(socket,0,.252+j*.125,0,0x46eaff,.18))
+ let sword=new T.Mesh(swordMesh(),mat[3]);sword.castShadow=true;sword.receiveShadow=true;socket.add(sword);weapon.scale.setScalar(.592);
+ const path=new T.CylinderGeometry(.002,.009,.81,7);let edge=new T.MeshBasicMaterial({color:bladeHue.value});edge.color=bladeHue.value;
+ for(let s of [-1,1])mesh(socket,path,edge,0,.578,s*.015,1,1,1);
+ for(let j=0;j<8;j++)glints.push(glow(socket,0,.218+j*.106,0,0x46eaff,.14))
  }else{
  if(region===2)for(let s of [-1,1]){
  for(let j=0;j<4;j++){let a=V(s*(.15+.094*j),.3,.11),b=V(s*(.36+.28*j),1.17-.124*j,.57);
@@ -1878,10 +1905,37 @@ function deeds(){
 const completed=t=>t[2]>=t[3];
 function claimed(i,n){return i<0?S.journal.badges.includes(n):!!(S.journal.tasks[i]&(1<<n))}
 function rewardFor(i,n){let t=i<0?4+n:order.indexOf(i)+1;return [520*t,6+t*3,3+t,120*t*t,i<0?5:2+n]}
-function finishTask(i,n){
+function finishTask(i,n,batch=false){
  let task=(i<0?deeds():regionTasks(i))[n];if(!task||claimed(i,n)||!completed(task))return;
  if(i<0)S.journal.badges.push(n);else S.journal.tasks[i]|=1<<n;
- let [g,o,v,e,f]=rewardFor(i,n);money(g,o,v);xp(e);S.journal.shards[i<0?zone:i]+=f;play(3);toast('Награда · '+fmt(e)+' XP · '+f+' оск.')
+ let [g,o,v,e,f]=rewardFor(i,n);money(g,o,v);xp(e);S.journal.shards[i<0?zone:i]+=f;if(batch)return [g,o,v,e,f];play(3);toast('Награда · '+fmt(e)+' XP · '+f+' оск.')
+}
+// Same eligibility and payouts as the individual buttons, across the entire journal.
+function pendingRewards(){
+ const tasks=[];
+ for(const k of [...order,-1]){
+  const list=k<0?deeds():regionTasks(k);
+  list.forEach((task,n)=>{if(!claimed(k,n)&&completed(task))tasks.push([k,n])})
+ }
+ // 8 + 12n + 5n² is the cumulative kill threshold of contract n.
+ const contracts=S.kills<8?0:Math.max(0,1+Math.floor((Math.sqrt(20*S.kills-16)-12)/10)-S.q);
+ return {tasks,contracts,count:contracts+tasks.length}
+}
+function takeEverything(){
+ const {tasks,contracts,count}=pendingRewards();if(!count)return;
+ const total=[0,0,0,0,0];
+ for(const [k,n] of tasks){
+  const gains=finishTask(k,n,true);
+  if(gains)gains.forEach((a,i)=>total[i]+=a)
+ }
+ if(contracts){
+  const first=quest(S.q),last=quest(S.q+contracts-1);
+  const pay=['g','o','v'].map(k=>(first[k]+last[k])*contracts/2);
+  money(...pay);S.q+=contracts;pay.forEach((a,i)=>total[i]+=a)
+ }
+ let [g,o,v,e,f]=total;
+ play(3);log('Награды · +'+fmt(g)+' зол. · +'+fmt(o)+' руды · +'+fmt(v)+' душ');
+ toast('Получено наград · '+fmt(count)+'  ·  +'+fmt(g)+' зол. · +'+fmt(o)+' руды · +'+fmt(v)+' душ'+(e?' · +'+fmt(e)+' XP':'')+(f?' · +'+fmt(f)+' оск.':''))
 }
 function logbook(){
  let i=missionFocus<0?zone:missionFocus,q=quest();
@@ -1889,11 +1943,12 @@ function logbook(){
  let taken=claimed(k,n),[g,o,v,e,f]=rewardFor(k,n);
  return '<div class="relic"><div class="between"><strong>'+t[0]+'</strong>'+(taken?'<span class="lit">✓ Готово</span>':btn('take '+((k+1)*10+n),completed(t)?'Получить':Math.min(t[2],t[3])+' / '+t[3],completed(t)))+'</div><span>'+t[1]+'</span>'+(taken?'':'<small>'+fmt(g)+' зол. · '+o+' руды · '+v+' душ · '+fmt(e)+' XP · '+f+' оск.</small>')+'</div>'
  }).join('')}
- return '<div class="between"><strong>'+zones[i]+'</strong>'+btn('loc '+i,'На карту',true,'outline')+'</div><div class="rowNums">'+order.map((k,n)=>'<button class="'+(k===i?'lit':'')+'" data-act="focus '+k+'" title="'+zones[k]+'">'+(n+1)+(regionTasks(k).some((t,x)=>completed(t)&&!claimed(k,x))?'•':'')+'</button>').join('')+'</div>'+cards(i)+'<h3>Контракт охотника '+(S.q+1)+'</h3>'+'<div class="between">'+cost(q.g,q.o,q.v)+btn('quest',q.done?'Награда':fmt(S.kills)+' / '+fmt(q.limit),q.done)+'</div>'+'<h3>Подвиги</h3><p>Осколки за подвиги выдаются для текущей области.</p>'+cards(-1)
+ const {count}=pendingRewards();
+ return '<div class="rewardTray"><div><strong>Все награды</strong><small>Задания всех областей, подвиги и контракты</small></div>'+btn('takeAll','Забрать всё'+(count?' · '+fmt(count):''),count>0)+'</div><div class="between"><strong>'+zones[i]+'</strong>'+btn('loc '+i,'На карту',true,'outline')+'</div><div class="rowNums">'+order.map((k,n)=>'<button class="'+(k===i?'lit':'')+'" data-act="focus '+k+'" title="'+zones[k]+'">'+(n+1)+(regionTasks(k).some((t,x)=>completed(t)&&!claimed(k,x))?'•':'')+'</button>').join('')+'</div>'+cards(i)+'<h3>Контракт охотника '+(S.q+1)+'</h3>'+'<div class="between">'+cost(q.g,q.o,q.v)+btn('quest',q.done?'Награда':fmt(S.kills)+' / '+fmt(q.limit),q.done)+'</div>'+'<h3>Подвиги</h3><p>Осколки за подвиги выдаются для текущей области.</p>'+cards(-1)
 }
 function huntHint(){
- let task=regionTasks(zone),t=task.find((x,n)=>!claimed(zone,n)&&completed(x));
- if(t||deeds().some((x,n)=>!claimed(-1,n)&&completed(x))||quest().done)return 'Забрать награду  ›';
+ let task=regionTasks(zone);
+ if(pendingRewards().count)return 'Забрать награды  ›';
  let x=!claimed(zone,4)?task[4]:task.find((x,n)=>!claimed(zone,n));return x?x[0]+' · '+x[2]+' / '+x[3]:'Охота · '+fmt(S.kills)+' / '+fmt(quest().limit)
 }
 
@@ -1955,7 +2010,7 @@ const rangeOf=i=>S.arm===0&&i===3?9:arsenal[S.arm].range;
 let rush=null,hitPause=0;
 
 const player={x:S.x,z:S.z,model:knight()},dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),area=regionOf,fmt=n=>Math.floor(n).toLocaleString('ru-RU'),need=()=>Math.round(115*S.lvl**1.44);
-let zone=area(player.z),target=null,engaged=false,goal=null,cd=cooldowns[S.arm],basic=0,shield=0,revive=0,now=0,keys={},yaw=0,pitch=.128,zoom=5.55,camYaw=0,stick={x:0,y:0},queued=-1,stats,enemyList=[],offline=false;
+let zone=area(player.z),target=null,engaged=false,goal=null,cd=cooldowns[S.arm],basic=0,shield=0,revive=0,now=0,keys={},yaw=0,pitch=.128,zoom=6.65,camYaw=0,stick={x:0,y:0},queued=-1,stats,enemyList=[],offline=false;
 function recalc(){let a=32+S.lvl*4,h=505+S.lvl*35,d=5+S.lvl*2;S.gear.forEach((v,i)=>{let b=(v+S.tier[i]*5)*boost[i];if(attributes[i]==='Атака')a+=b;else if(attributes[i]==='Здоровье')h+=b;else d+=b});
 for(let n of S.worn)if(n>=0){a+=relics[n][3];h+=relics[n][4];d+=relics[n][5]}
 if(setParts(0)>=2)a*=1.08;if(setParts(1)>=2)h=Math.round(h*1.12);if(setParts(1)===4)d+=15;
@@ -2024,7 +2079,7 @@ function power(n){return arsenal[S.arm].power[n]*(1+stats.spell)*(S.arm===2?1.18
 function nearest(range=Infinity){let score=e=>dist(e,player)+(e.elite&&!e.angry?5:0)+(e.angry?-2:0)+((e.x-player.x)*Math.sin(camYaw)+(e.z-player.z)*Math.cos(camYaw)>0?2:0);return enemyList.filter(e=>!e.dead&&e.i===zone&&dist(e,player)<range).sort((a,b)=>score(a)-score(b))[0]}
 function aim(e){huntTarget=null;if(e.dead||e.i!==zone)return;target=e;goal=null;route=[];destination=-1;engaged=true;queued=-1}
 function setAuto(on){huntTarget=null;route=[];destination=-1;S.auto=on;goal=null;engaged=on;queued=-1;if(!on)target=null;save();hud()}
-function teleport(i,site=4*i){huntTarget=null;if(revive>0)return toast('Дождитесь возрождения');if(i!==zone)resetPace();pendingSwing=rush=null;cuts=[];player.model.attack=0;route=[];destination=-1;player.x=sites[site][0];player.z=sites[site][1];player.model.g.rotation.y=0;zone=i;target=goal=null;queued=-1;engaged=false;yaw=camYaw=0;pitch=.128;zoom=5.55;for(let e of enemyList)e.angry=false;closePanel();effect(player,0x6bcaff,2.6);toast(sites[site][2]);save()}
+function teleport(i,site=4*i){huntTarget=null;if(revive>0)return toast('Дождитесь возрождения');if(i!==zone)resetPace();pendingSwing=rush=null;cuts=[];player.model.attack=0;route=[];destination=-1;player.x=sites[site][0];player.z=sites[site][1];player.model.g.rotation.y=0;zone=i;target=goal=null;queued=-1;engaged=false;yaw=camYaw=0;pitch=.128;for(let e of enemyList)e.angry=false;closePanel();effect(player,0x6bcaff,2.6);toast(sites[site][2]);save()}
 function turn(o,x,z,dt){let angle=Math.atan2(-x,-z),r=o.rotation.y;o.rotation.y+=Math.atan2(Math.sin(angle-r),Math.cos(angle-r))*Math.min(1,14*dt)}
 let combatView=0,tracked=null,trackingSign=1;let effects=[],pendingSwing=null,shake=0;
 const waveGeo=new T.RingGeometry(.985,1,72),sparkGeo=new T.OctahedronGeometry(1);
@@ -2551,7 +2606,7 @@ const afford=a=>S.gold>=a[0]&&S.ore>=a[1]&&S.soul>=a[2];
 function btn(a,txt,ok=true,style='gold'){return '<button class="'+style+'" data-act="'+a+'" '+(ok?'':'disabled')+'>'+txt+'</button>'}
 function buy(a,c,txt){return '<div class="between">'+cost(...c)+btn(a,txt,afford(c))+'</div>'}
 function grid(list,idx,action,isSkill=false){return '<div class="grid">'+list.map((i,j)=>'<button class="cell '+(idx===j?'selected ':'')+(!isSkill?'rank'+S.tier[i]:'')+'" data-act="'+action+' '+j+'">'+icon(i,isSkill)+'<b>'+(isSkill?'Ур. '+S.skills[i]:'+'+S.gear[i])+'</b>'+(isSkill?'Слот '+(j+1):items[i])+'</button>').join('')+'</div>'}
-function quest(){let n=S.q,limit=8+12*n+5*n*n;return {limit,done:S.kills>=limit,g:480+275*n,o:6+3*n,v:2+n}}
+function quest(n=S.q){let limit=8+12*n+5*n*n;return {limit,done:S.kills>=limit,g:480+275*n,o:6+3*n,v:2+n}}
 function drawPanel(){
 if(!panel)return;let out='',i=sel,t=S.tier[i],lv=S.gear[i],q=quest(),cell=()=>grid(items.map((_,i)=>i),sel,'select');
 $('purse').innerHTML=wallet();$('title').textContent=titles[panel];let content=$('content'),y=content.scrollTop;
@@ -2571,8 +2626,8 @@ case 'market':restock();
 out='<p>Демо-биржа с вымышленными продавцами. Цены в золоте. Купленное снаряжение надевается сразу с сохранением заточки. Новые лоты каждые 10 минут.</p>'+S.stock.map(({i,t,p,ore,soul,sold},j)=>{let ok=ore||soul||S.tier[i]<t;return '<div class="row">'+icon(ore?13:soul?14:i)+'<div><strong class="rank'+(t||0)+'">'+(ore?'Руда ×20':soul?'Камни душ ×5':items[i])+'</strong><small>'+(t?tiers[t]+' · ':'')+['Арден','Вейла','Мор','Лис','Искра','Торн','Эйра'][j]+'</small>'+cost(p)+'</div>'+btn('buy '+j,sold?'Продано':ok?'Купить':'Уже есть',!sold&&ok&&S.gold>=p)+'</div>'}).join('');break;
 case 'map':out=worldPanel();break;
 case 'quest':out=logbook();break;
-case 'offline':let a=S.pending;out='<div class="splash"><img src="'+art.hero+'"><div><strong>'+Math.floor(a.s/3600)+' ч '+Math.floor(a.s%3600/60)+' мин '+a.s%60+' с</strong><p>'+zones[zone]+'</p></div></div><h3>Побеждено врагов — '+a.k+'</h3><p>Опыт +'+fmt(a.e)+'</p>'+cost(a.g,a.o,a.v)+'<p>'+sigils[zone][0]+' · +'+(Math.floor((S.journal.hunts[zone]+a.k)/5)-Math.floor(S.journal.hunts[zone]/5))+' оск.</p>'+(a.k?'':'<p>Мало времени или слишком сильные враги. Попробуйте более лёгкую зону.</p>')+btn('claim','Забрать добычу',true,'gold wide');break;
-case 'help':out='<h3>Сумрачные земли</h3><p>Зажмите WASD или нажмите на землю, чтобы бежать. На телефоне используйте джойстик. Shift ускоряет бег. Удерживайте Alt для ходьбы. Вращайте камеру перетаскиванием, меняйте дистанцию колёсиком.</p><p>Z — меч, X — лук, C — посох. Сменить оружие также можно над панелью умений. Щёлкните по врагу или нажмите пробел для атаки. Клавиши 1–4 применяют умения, правая кнопка по умению открывает настройку.</p><p>Нажмите H для автоохоты в текущей зоне. Ручное движение остановит её. На карте (M) выберите точку и нажмите «Проложить путь». Герой сам побежит к цели. У золотых кристаллов открываются бесплатные телепорты. J открывает журнал заданий, N — знаки земель, P — перенос героя. Если переросли область более чем на два уровня, опыт за охоту постепенно уменьшается. B открывает комплекты, I — экипировку, K — умения. V скрывает интерфейс для съёмки. Esc возвращает его и закрывает окно.</p><h3>Следующая локация</h3><p>Если в последних 10 боях вы побеждаете обычных мобов в среднем за 2,4 секунды или быстрее и теряете в среднем не больше 10% здоровья, игра проверит, по силам ли вам следующая область. Кнопка над контрактом перенесёт вас туда, сохранив режим автоохоты. Нажмите ×, чтобы остаться. Всю область зачищать не нужно. Оранжевый ромб отмечает ветеранов, корона — элитных врагов.</p><h3>Знаки земель</h3><p>За охоту в каждой области вы находите осколки. Соберите знак клавишей N. Бонус сохранится при смене оружия. Парные знаки открывают дополнительные свойства. За задания из журнала J можно получить больше осколков.</p><h3>Когда вы уходите</h3><p>Оставьте автоохоту включённой. До восьми часов добычи рассчитываются при возвращении по силе героя и умениям против обычных врагов. Сохранение хранится в этом браузере по адресу игры.</p><p>'+(savable?'Автосохранение включено.':'Хранилище недоступно, прогресс только в этой сессии.')+'</p>';break
+case 'offline':let a=S.pending;out='<div class="splash"><img src="'+art.hero+'"><div><strong>'+Math.floor(a.s/3600)+' ч '+Math.floor(a.s%3600/60)+' мин '+a.s%60+' с</strong><p>'+zones[zone]+'</p></div></div><h3>Побеждено врагов — '+a.k+'</h3><p>Опыт +'+fmt(a.e)+'</p>'+cost(a.g,a.o,a.v)+'<p>'+sigils[zone][0]+' · +'+(Math.floor((S.journal.hunts[zone]+a.k)/5)-Math.floor(S.journal.hunts[zone]/5))+' оск.</p>'+(a.k?'':'<p>Мало времени или слишком сильные враги. Попробуйте более лёгкую зону.</p>')+btn('claimAll','Забрать всё',true,'gold wide')+btn('claim','Только добыча',true,'outline wide')+'<p>«Забрать всё» включает награды из журнала заданий.</p>';break;
+case 'help':out='<h3>Сумрачные земли</h3><p>Зажмите WASD или нажмите на землю, чтобы бежать. На телефоне используйте джойстик. Shift ускоряет бег. Удерживайте Alt для ходьбы. Вращайте камеру перетаскиванием, меняйте дистанцию колёсиком.</p><p>Z — меч, X — лук, C — посох. Сменить оружие также можно над панелью умений. Щёлкните по врагу или нажмите пробел для атаки. Клавиши 1–4 применяют умения, правая кнопка по умению открывает настройку.</p><p>Нажмите H для автоохоты в текущей зоне. Ручное движение остановит её. На карте (M) выберите точку и нажмите «Проложить путь». Герой сам побежит к цели. У золотых кристаллов открываются бесплатные телепорты. J открывает журнал с кнопкой «Забрать всё», N — знаки земель, P — перенос героя. Если переросли область более чем на два уровня, опыт за охоту постепенно уменьшается. B открывает комплекты, I — экипировку, K — умения. V скрывает интерфейс для съёмки. Esc возвращает его и закрывает окно.</p><h3>Следующая локация</h3><p>Если в последних 10 боях вы побеждаете обычных мобов в среднем за 2,4 секунды или быстрее и теряете в среднем не больше 10% здоровья, игра проверит, по силам ли вам следующая область. Кнопка над контрактом перенесёт вас туда, сохранив режим автоохоты. Нажмите ×, чтобы остаться. Всю область зачищать не нужно. Оранжевый ромб отмечает ветеранов, корона — элитных врагов.</p><h3>Знаки земель</h3><p>За охоту в каждой области вы находите осколки. Соберите знак клавишей N. Бонус сохранится при смене оружия. Парные знаки открывают дополнительные свойства. За задания из журнала J можно получить больше осколков.</p><h3>Когда вы уходите</h3><p>Оставьте автоохоту включённой. До восьми часов добычи рассчитываются при возвращении по силе героя и умениям против обычных врагов. Сохранение хранится в этом браузере по адресу игры.</p><p>'+(savable?'Автосохранение включено.':'Хранилище недоступно, прогресс только в этой сессии.')+'</p>';break
 }
 content.innerHTML=out;content.scrollTop=y}
 function openPanel(name){if(name==='quest')missionFocus=zone;if(name==='bag'&&S.newDrop>=0){category=relics[S.newDrop][2];S.newDrop=-1;save();hud()}if(name==='map')selectedPlace=destination>=0?destination:lastSite>=0?lastSite:zone*4;document.body.classList.remove('cinematic');if(S.pending)name='offline';panel=name;$('panel').classList.toggle('isMap',name==='map');$('cover').hidden=false;$('close').hidden=name==='offline';keys={};stick.x=stick.y=0;drag=null;$('content').scrollTop=0;drawPanel()}
@@ -2592,9 +2647,10 @@ case 'assign':let prev=S.slots.indexOf(chosen);if(prev>=0)S.slots[prev]=S.slots[
 case 'pet':if(S.dolls[j])S.pet=j;break;case 'doll':if(S.dolls[j]<5&&pay(priceDoll(j)))S.dolls[j]++;break;
 case 'buy':let a=S.stock[j];if(!a.sold&&(a.ore||a.soul||a.t>S.tier[a.i])&&pay([a.p,0,0])){a.sold=true;if(a.t)S.tier[a.i]=a.t;money(0,a.ore||0,a.soul||0);toast('Покупка получена')}break;
 case 'place':selectedPlace=j;break;case 'journey':return goThere(sites[j][0],sites[j][1],j);case 'portal':if(known(j))return teleport(sites[j][3],j);break;
+case 'takeAll':takeEverything();break;
 case 'quest':let q=quest();if(q.done){money(q.g,q.o,q.v);S.q++;toast('Награда получена');closePanel()}break;
-case 'claim':let p=S.pending;if(!p)return;let before=S.kills;money(p.g,p.o,p.v);S.kills+=p.k;collect(zone,p.k);xp(p.e);S.pending=null;closePanel();toast('Добыча получена');for(let j=0;j<Math.min(9,Math.floor(S.kills/6)-Math.floor(before/6)+Number(before<3&&S.kills>=3));j++)findRelic(true);break}
-recalc();if(stats.bm>old){toast('Боевая мощь  +'+(stats.bm-old));play(3)}save();hud();drawPanel()};
+case 'claimAll':case 'claim':let p=S.pending;if(!p)return;let before=S.kills;money(p.g,p.o,p.v);S.kills+=p.k;collect(zone,p.k);xp(p.e);S.pending=null;closePanel();toast('Добыча получена');for(let j=0;j<Math.min(9,Math.floor(S.kills/6)-Math.floor(before/6)+Number(before<3&&S.kills>=3));j++)findRelic(true);if(op==='claimAll')takeEverything();break}
+recalc();if(stats.bm>old&&op!=='takeAll'&&op!=='claimAll'){toast('Боевая мощь  +'+(stats.bm-old));play(3)}save();hud();drawPanel()};
 function hud(){
 let q=quest(),id=[zone,S.journal.epics,S.seen,S.journal.tasks,S.journal.badges,S.journal.ranks,S.arm,S.newDrop,S.worn,S.slots,S.skills,S.lvl,stats.bm,S.gold,S.ore,S.soul,S.kills,S.auto,S.q,S.tonic].join();
 if(id!==prevHUD){prevHUD=id;$('drop').hidden=S.newDrop<0;if(S.newDrop>=0)$('drop').textContent='◆ '+relics[S.newDrop][0]+'  [B]';$('arsenal').innerHTML=armTabs();$('attack').innerHTML=sigil(S.arm);$('level').textContent=S.lvl;$('bm').innerHTML=svg('swords')+'БМ '+fmt(stats.bm);$('wallet').innerHTML=wallet();$('wallet').dataset.bonus=S.tonic?'×2 золота · ещё '+S.tonic+' побед':'';
