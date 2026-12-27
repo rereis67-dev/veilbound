@@ -1162,6 +1162,20 @@ button:not(.enemy,.pin):active{transition-duration:45ms}
 .amuletRows .earned{color:#99e8c7}
 .amuletRows .upcoming{color:#ffe0a5;background:#d7a35719;border-radius:6px}
 @media(max-width:380px){.amuletBuy .gold{font-size:12px}.amuletBuy .money{font-size:12px}.amuletGain{font-size:13px}}
+
+#gradeConfirm{width:min(398px,94vw);max-height:90dvh;overflow:auto;padding:20px;border:2px solid transparent;border-radius:22px;color:#ede4d1;background:var(--surface) padding-box,var(--rim) border-box;box-shadow:0 12px 42px #000a}
+#gradeConfirm::backdrop{background:#020611a6}
+#gradeTitle{font-size:23px}
+.gradeReviewRow{display:flex;gap:13px;align-items:center;padding:12px 0;border-bottom:1px solid #8999ad33}
+.gradeReviewRow .gearArt{border-radius:12px}
+.gradeReviewRow b{font:18px Georgia;color:#ffe0a5}
+.gradeReviewRow small{display:block;line-height:1.45;margin-top:3px;color:#d4e0e8}
+#gradeConfirm p{font:14px/1.5 Arial;color:#ffcc99}
+.gradeActions{display:flex;gap:8px}
+.gradeActions button{border-radius:18px;flex:1 0 auto;min-height:43px;padding-inline:10px}
+.gradeActions .gold{background:var(--goldFace);box-shadow:var(--metalEdge)}
+.gradeActions .outline{background:var(--blueFace);box-shadow:var(--blueEdge)}
+#panel .smithTarget{color:#edce99}
 </style></head>
 <body><div id="loading"><h1>VEILBOUND</h1><div id="loadtext">Сумрачные земли · Загружаем мир…</div></div>
 <div id="sky"></div><canvas id="scene"></canvas><div id="shade"></div><div id="labels"></div>
@@ -3458,9 +3472,9 @@ function receiveHaul(h,announce){
  }
 }
 function mergeCoat(k){
- const id=k%3+3,t=Math.floor(k/3),p=storedPiece(id);
+ const id=k%3+3,t=Math.floor(k/3);
  if(gradeLevel[t]>S.lvl||!betterPiece(id,t))return false;
- putPiece(id,[t,0,p?.[2]||0]);return true
+ newPiece(id,t);return true
 }
 const spiritPrice=n=>[240*(n+1)**2,0,n*2,4+5*n];
 // First socket is free. Each row unlocks the next one in order.
@@ -3646,7 +3660,7 @@ function kitIcon(k,p=[0,0,0]){
  return gearIcon(Number(k>=3),p[0],p[1],p[2],k%3)
 }
 function pieceLabel(p){
- return tiers[p[0]]+(p[2]?' +'+p[2]:'')
+ return tiers[p[0]]+(p[0]?' +'+p[2]:'')
 }
 function essenceLabel(n){return '<span class="dust" title="Эссенция">✧ '+fmt(n)+'</span>'}
 function spendLine(action,c,title){
@@ -3783,11 +3797,68 @@ const invSlot=k=>k<3?0:k<6?1:k-4;
 const invName=k=>k<6?kitName(k):items[invSlot(k)];
 const invOwned=k=>k<6?storedPiece(k):[S.tier[k-4],S.quality[k-4],S.gear[k-4]];
 const invWorn=k=>k===invKey(invSlot(k));
+// A new piece replaces its own type only. Moving a piece between loadouts
+// still uses putPiece with its complete stored tuple, including enchantment.
+function newPiece(k,t){
+ const p=[t,0,0];
+ if(k<6)putPiece(k,p);
+ else{
+  const slot=invSlot(k);
+  [S.tier[slot],S.quality[slot],S.gear[slot]]=p
+ }
+ return p
+}
+function replacement(k,t){
+ const old=invOwned(k);
+ if(!old||old[0]>=t)return null;
+ const current=invEffective(old),from=piecePower(old,k),to=pieceBase(k,t);
+ return {k,t,current,from,to,loss:Math.max(0,from-to),enchanted:old[2]>0}
+}
+function replacementNote(k,t){
+ const change=replacement(k,t);
+ if(!change)return '';
+ const {current,loss,enchanted}=change;
+ return 'Заменит '+invBadge(current)+'.'+(enchanted?' Заточка не переносится.':'')+
+ (loss?' Для прежних характеристик нужна заточка +'+loss+'.':'')
+}
+const gradeDialog=document.createElement('dialog');
+gradeDialog.id='gradeConfirm';
+gradeDialog.setAttribute('aria-labelledby','gradeTitle');
+document.body.append(gradeDialog);
+function gradeChangeFor(op,j){
+ if(op==='forgeMake'&&panel==='craft'&&j===forgeTier*12+forgeKey)return replacement(forgeKey,forgeTier);
+ if(op==='buy'&&panel==='market'){
+  const lot=S.stock[j];if(canBuyLot(lot)&&lot.i!=null)return replacement(invKey(lot.i),lot.t)
+ }
+ if((op==='invStash'||op==='invLootWear')&&panel==='gear'&&invPick?.type==='lootItem'){
+  return replacement(3+invPick.id%3,Math.floor(invPick.id/3))
+ }
+}
+function reviewGradeChange(op,j,button){
+ const change=gradeChangeFor(op,j);
+ if(!change?.loss)return false;
+ const {k,t,current,from,to,loss}=change;
+ const row=(p,power)=>'<div class="gradeReviewRow">'+invKeyIcon(k,p)+'<div><b>'+invName(k)+' · '+invBadge(p)+'</b><small>'+itemBenefits(invSlot(k),power,null,k%3)+'</small></div></div>';
+ gradeDialog.innerHTML='<h2 id="gradeTitle">Заменить предмет?</h2>'+row(current,from)+row([t,0,0],to)+
+ '<p>Старая вещь и её заточка будут потеряны. Новая вещь слабее до заточки +'+loss+'.</p>'+
+ '<div class="gradeActions"><button class="outline" autofocus value="cancel">Отмена</button><button class="gold" value="replace">Заменить на '+tiers[t]+' +0</button></div>';
+ gradeDialog.onclick=e=>{
+  const action=e.target.closest('button')?.value;
+  if(!action)return;
+  gradeDialog.close();
+  if(action!=='replace'||!button.isConnected||button.disabled)return;
+  const check=gradeChangeFor(op,j);
+  if(check?.k!==k||check.t!==t||check.from!==from)return;
+  handlePanelAction(button,true)
+ };
+ gradeDialog.showModal();return true
+}
+
 const invPrice=k=>k<3?320:180;
 const invObject=k=>['меч','лук','посох','латы','жилет','робу'][k];
 const invState=()=>[S.arm,S.loadout.coat,...S.worn];
 const invSame=kit=>kit&&invState().every((v,i)=>kit[i]===v);
-const invBadge=p=>tiers[p[0]]+(p[2]?' +'+p[2]:'');
+const invBadge=pieceLabel;
 function invEffective(p){
  const t=Math.min(p[0],availableGrade());
  return [t,p[1],Math.min(p[2],enchantCap[t])]
@@ -3982,7 +4053,7 @@ function invEquipment(k){
  const i=invSlot(k),p=invOwned(k),piece=invEffective(p||[0,0,0]),worn=invWorn(k);
  const [w,c]=invProposal(k);
  const head=invItemHead(invKeyIcon(k,piece),invName(k)+' · '+invBadge(piece),(p?worn?'Надето':'В запасе':'В продаже'),i!==1&&!piecePower(p,k)?'Базовый предмет':itemBenefits(i,piecePower(p,k),null,k%3));
- const kept=p&&(p[0]>piece[0]||p[2]>piece[2])?'<small>Сохранено до открытия грейда · '+pieceLabel(p)+'</small>':'';
+ const kept=p&&(p[0]>piece[0]||p[2]>piece[2])?'<small>В старом сохранении · '+pieceLabel(p)+'</small>':'';
  const alt=i<2&&(!invBagOpen||worn||!p)?'<section class="invSwap"><small>'+(i?'Сменить доспех':'Сменить оружие')+'</small>'+invAlternates(i,k)+'</section>':'';
  const info=i<2?'<details class="invInfo"><summary>Бонусы'+(i?' и сравнение доспехов':' класса')+'</summary><div class="invMaster"><strong>'+classTitle(w)+' · '+arsenal[w].bonus+'</strong>'+coatSummary(c,w)+'</div>'+(i?armorComparison(w,c):'')+'</details>':'';
  if(worn)return head+kept+upgradeBlock(k)+alt+info;
@@ -4070,8 +4141,8 @@ function invMisc(type,j){
   const t=Math.floor(j/3),kind=j%3,id=3+kind;
   if(!l.loot[j])return '<p>Предмет перемещён.</p>';
   const better=betterPiece(id,t),can=gradeLevel[t]<=S.lvl;
-  return invItemHead(kitIcon(id,[t,0,0]),coats[kind]+' · '+tiers[t],'Добыча',itemBenefits(1,gradeBase[t],null,kind))+
-   '<p>'+(!better?'У вас уже есть такой доспех или лучше.':!can?'Доступно с уровня '+gradeLevel[t]:invWorn(id)?'Заменит текущую броню с сохранением заточки.':'Можно надеть сразу или оставить в запасе.')+'</p>'+
+  return invItemHead(kitIcon(id,[t,0,0]),coats[kind]+' · '+invBadge([t,0,0]),'Добыча',itemBenefits(1,gradeBase[t],null,kind))+
+   '<p>'+(!better?'У вас уже есть такой доспех или лучше.':!can?'Доступно с уровня '+gradeLevel[t]:replacementNote(id,t)||'Можно надеть сразу или оставить в запасе.')+'</p>'+
    (better&&can&&!invWorn(id)?'<div id="invCommit">'+invCommit()+'</div>':'')+
    (better&&can?btn('invStash',invWorn(id)?'Заменить доспех':'В запас',true,invWorn(id)?'gold wide':'outline wide'):'')+
    disposeButton()
@@ -4185,9 +4256,8 @@ function makeItem(k,t){
  const p=invOwned(k),l=S.loadout;
  const {needs,fee}=craftRecipe(k,t);
  if(p&&p[0]>=t||S.gold<fee||needs.some(([i,n])=>l.parts[i]<n))return false;
- const item=[t,0,p?.[2]||0];
  S.gold-=fee;for(const [i,n] of needs)l.parts[i]-=n;
- if(k<6)putPiece(k,item);else S.tier[k-4]=t;
+ const item=newPiece(k,t);
  if(l.targetRecipe===t*12+k)delete l.targetRecipe;
  recalc();applyLook();save();hud();play(3);
  toast('Создано · '+invName(k)+' '+invBadge(item));
@@ -4391,11 +4461,11 @@ function recipePanel(){
  const tabs=craftGroups.map(([s],i)=>'<button data-act="forgeGroup '+i+'" aria-pressed="'+(group===i)+'">'+s+'</button>').join('');
  const choices=craftGroups[group][1].map(j=>'<button data-act="forgeItem '+j+'" aria-pressed="'+(k===j)+'">'+invKeyIcon(j,[t,0,0])+'<span>'+invName(j)+'</span></button>').join('');
  const grades=tiers.map((s,i)=>'<button data-act="forgeTier '+i+'" aria-pressed="'+(t===i)+'" class="rank'+i+'">'+s+'</button>').join('');
- const {fee,needs}=craftRecipe(k,t),plus=Math.min(p?.[2]||0,enchantCap[t]),held=p&&p[0]>=t;
+ const {fee,needs}=craftRecipe(k,t),plus=p?.[0]===t?invEffective(p)[2]:0,held=p&&p[0]>=t;
  const ready=needs.every(([i,n])=>l.parts[i]>=n);
  const lock=t>availableGrade()?'Доступно с ур. '+gradeLevel[t]:!ready?'Нужны материалы':S.gold<fee?'Не хватает золота':'';
- const caption=held?'':p?'Заменит '+invBadge(p)+(plus?' · заточка сохранится':''): 'Появится в рюкзаке';
- const target=invName(k)+' · '+tiers[t]+(plus?' +'+plus:'');
+ const caption=held?'':p?replacementNote(k,t):'Появится в рюкзаке.';
+ const target=invName(k)+' · '+invBadge([t,0,plus]);
  const step=nextCraftTier(k);
  const owned=held?'<div class="smithHint">У вас уже есть '+invName(k)+' '+invBadge(p)+'.</div>'+
  (p[0]<5?btn('forgeTier '+step,'Перейти к рецепту '+tiers[step],true,'gold wide'):'')+
@@ -4405,8 +4475,8 @@ function recipePanel(){
  '<section class="smithRecipe"><div class="forgeStep"><strong>'+target+'</strong>'+(held?'':cash(0,fee))+'</div>'+
  '<div class="upgradeGain">'+(t===0&&k>=6?'Базовый предмет':itemBenefits(invSlot(k),pieceBase(k,t)+plus,null,k%3))+'</div>'+(owned||(
  '<div class="smithHint">Нажмите на материал, чтобы купить или найти монстров</div>'+needs.map(([i,n])=>partLine(i,n)).join('')+
- (caption?'<small class="smithTarget">'+caption+'</small>':'')+
- btn('forgeMake '+(12*t+k),lock||'Создать · '+invName(k)+' '+tiers[t],!lock,'gold wide')))+'</section>'
+ (caption?'<small class="smithTarget">'+caption+(t?' Предел заточки '+tiers[t]+' — +'+enchantCap[t]+'.':'')+'</small>':'')+
+ btn('forgeMake '+(12*t+k),lock||'Создать · '+invName(k)+' '+invBadge([t,0,0]),!lock,'gold wide')))+'</section>'
 }
 function rememberForge(){
  const p=invOwned(forgeKey);
@@ -5759,8 +5829,8 @@ function marketPanel(){
  return '<p>Торговцы обновляют лоты каждые 10 минут. Здесь продаются ресурсы и вещи прошлых грейдов. Текущий грейд можно создать в кузнице.</p>'+
  S.stock.map((lot,j)=>{
   const {i,t,p,ore,soul,sold}=lot,ok=canBuyLot(lot);
-  const name=ore?'Руда ×'+ore:soul?'Камни душ ×'+soul:items[i]+' · '+tiers[t];
-  return '<div class="row">'+(ore||soul?icon(ore?13:14):gearIcon(i,t,0,Math.min(S.gear[i],enchantCap[t])))+'<div><strong class="rank'+(t||0)+'">'+name+'</strong><small>'+vendorNames[j]+'</small>'+
+  const name=ore?'Руда ×'+ore:soul?'Камни душ ×'+soul:items[i]+' · '+invBadge([t,0,0]);
+  return '<div class="row">'+(ore||soul?icon(ore?13:14):gearIcon(i,t,0,0))+'<div><strong class="rank'+(t||0)+'">'+name+'</strong><small>'+vendorNames[j]+'</small>'+(ok&&i!=null&&S.gear[i]?'<small>'+replacementNote(invKey(i),t)+'</small>':'')+
    (ok?cost(p):'')+'</div>'+btn('buy '+j,sold?'Продано':ok?'Купить':'Уже есть',ok&&S.gold>=p)+'</div>'
  }).join('')+btn('tocraft','В кузницу ›',true,'outline wide')
 }
@@ -5874,7 +5944,7 @@ case 'market':out=marketView();break;
 case 'map':out=worldPanel();break;
 case 'quest':out=logbook();break;
 case 'offline':let a=S.pending;out='<div class="splash"><img src="'+art.hero+'"><div><strong>'+Math.floor(a.s/3600)+' ч '+Math.floor(a.s%3600/60)+' мин '+a.s%60+' с</strong><p>'+zones[zone]+'</p></div></div><h3>Побеждено врагов — '+a.k+'</h3><p>Опыт +'+fmt(a.e)+'</p>'+cost(a.g,a.o,a.v)+haulText(a.haul)+'<p>'+sigils[zone][0]+' · +'+(Math.floor((S.journal.hunts[zone]+a.k)/5)-Math.floor(S.journal.hunts[zone]/5))+' оск.</p>'+(a.stopped?'<p>Охота остановлена. Улучшите снаряжение и умения или выберите более лёгкую область.</p>':a.k?'':'<p>Мало времени или слишком сильные враги. Попробуйте более лёгкую зону.</p>')+btn('claimAll','Забрать всё',true,'gold wide')+btn('claim','Только добыча',true,'outline wide')+'<p>«Забрать всё» включает награды из журнала заданий.</p>';break;
-case 'help':out='<h3>Сумрачные земли</h3><p>Зажмите WASD или нажмите на землю, чтобы бежать. На телефоне используйте джойстик. Shift ускоряет бег. Удерживайте Alt для ходьбы. Вращайте камеру перетаскиванием, меняйте дистанцию колёсиком или двумя пальцами. Стрелка «Меню» справа открывает снаряжение, умения, амулеты, агатионов, кузницу и биржу. Нажмите «Скрыть» или коснитесь поля, чтобы свернуть меню. В нижнем ряду есть переключатель камеры, перенос героя, справка и звук. Кнопка 2.5D включает фиксированный вид сверху, кнопка 3D возвращает свободную камеру.</p><p>Нажмите на вещь героя или откройте «Кузницу». Вкладка «Заточка» показывает цену и прибавку. На 9-м уровне можно создать вещь грейда D. Нажмите на материал, чтобы увидеть монстров и места охоты. Трофеи пройденных областей можно докупить в кузнице или на бирже. В рюкзаке выберите ненужную вещь и нажмите «Продать / разобрать». Можно также выбросить её без награды. В карточке оружия или доспеха можно выбрать замену и надеть её вне боя. Сохраните любимые сочетания в двух наборах. Оружие определяет класс. Первые четыре умения стартового оружия открываются автоматически. Для другого оружия изучите приёмы отдельно. Нажмите K, чтобы улучшать пассивные навыки и выбрать профессию с 20-го уровня. На 40-м и 60-м уровне откроются новые атаки. Латы подходят рыцарю, жилет — стрелку, роба — магу. R открывает добычу и трофеи. В разделе «Агатионы» выберите спутника и нажмите «Надеть» или укажите, кого заменить. В снаряжении нажмите на замок под героем, чтобы увидеть цену ячейки. У агатионов и амулетов кукол отдельные места. Все надетые бонусы действуют вместе. Последний шаг заточки требует местный трофей. Нажмите на него, чтобы увидеть место охоты. Щёлкните по врагу или нажмите пробел для атаки. Клавиши 1–4 применяют умения, правая кнопка по умению открывает настройку.</p><p>Нажмите H для автоохоты в текущей зоне. Ручное движение остановит её. На карте (M) выберите точку и нажмите «Проложить путь». Герой сам побежит к цели. У золотых кристаллов открываются бесплатные телепорты. J открывает журнал с кнопкой «Забрать всё», N — знаки земель, P — перенос героя. Для перехода учитываются 10 последних боёв с обычными целями. Ориентир на бой в среднем — до 2,4 с и до 10% потерь HP. Если вы идёте по подсказке на автоохоте, она продолжится у нового кристалла. За врагов слабее героя на три уровня и больше опыт постепенно уменьшается.</p><p>Противники на 2–5 уровней выше героя получают меньше урона и бьют сильнее. Разница свыше пяти уровней исключает урон по цели, в том числе в офлайн-охоте. При поражении автоохота останавливается.</p><p>В кузнице выберите категорию, предмет и грейд. Нажмите на материал, чтобы открыть карту с местом охоты. При создании нового грейда заточка сохраняется. Заточка доступна с грейда D. B открывает комплекты, I — экипировку, K — умения. V скрывает интерфейс для съёмки. Esc возвращает его и закрывает окно.</p><h3>Следующая локация</h3><p>Если в последних 10 боях вы побеждаете обычных мобов в среднем за 2,4 секунды или быстрее и теряете в среднем не больше 10% здоровья, игра проверит, по силам ли вам следующая область. Кнопка над контрактом перенесёт вас туда, сохранив режим автоохоты. Нажмите ×, чтобы остаться. Всю область зачищать не нужно. Оранжевый ромб отмечает ветеранов, корона — элитных врагов.</p><h3>Знаки земель</h3><p>За охоту в каждой области вы находите осколки. Соберите знак клавишей N. Бонус сохранится при смене оружия. Парные знаки открывают дополнительные свойства. За задания из журнала J можно получить больше осколков.</p><h3>Когда вы уходите</h3><p>Оставьте автоохоту включённой. До восьми часов добычи рассчитываются при возвращении по силе героя и умениям против обычных врагов. Сохранение хранится в этом браузере по адресу игры.</p><p>'+(savable?'Автосохранение включено.':'Хранилище недоступно, прогресс только в этой сессии.')+'</p>';break
+case 'help':out='<h3>Сумрачные земли</h3><p>Зажмите WASD или нажмите на землю, чтобы бежать. На телефоне используйте джойстик. Shift ускоряет бег. Удерживайте Alt для ходьбы. Вращайте камеру перетаскиванием, меняйте дистанцию колёсиком или двумя пальцами. Стрелка «Меню» справа открывает снаряжение, умения, амулеты, агатионов, кузницу и биржу. Нажмите «Скрыть» или коснитесь поля, чтобы свернуть меню. В нижнем ряду есть переключатель камеры, перенос героя, справка и звук. Кнопка 2.5D включает фиксированный вид сверху, кнопка 3D возвращает свободную камеру.</p><p>Нажмите на вещь героя или откройте «Кузницу». Вкладка «Заточка» показывает цену и прибавку. На 9-м уровне можно создать вещь грейда D. Нажмите на материал, чтобы увидеть монстров и места охоты. Трофеи пройденных областей можно докупить в кузнице или на бирже. В рюкзаке выберите ненужную вещь и нажмите «Продать / разобрать». Можно также выбросить её без награды. В карточке оружия или доспеха можно выбрать замену и надеть её вне боя. Сохраните любимые сочетания в двух наборах. Оружие определяет класс. Первые четыре умения стартового оружия открываются автоматически. Для другого оружия изучите приёмы отдельно. Нажмите K, чтобы улучшать пассивные навыки и выбрать профессию с 20-го уровня. На 40-м и 60-м уровне откроются новые атаки. Латы подходят рыцарю, жилет — стрелку, роба — магу. R открывает добычу и трофеи. В разделе «Агатионы» выберите спутника и нажмите «Надеть» или укажите, кого заменить. В снаряжении нажмите на замок под героем, чтобы увидеть цену ячейки. У агатионов и амулетов кукол отдельные места. Все надетые бонусы действуют вместе. Последний шаг заточки требует местный трофей. Нажмите на него, чтобы увидеть место охоты. Щёлкните по врагу или нажмите пробел для атаки. Клавиши 1–4 применяют умения, правая кнопка по умению открывает настройку.</p><p>Нажмите H для автоохоты в текущей зоне. Ручное движение остановит её. На карте (M) выберите точку и нажмите «Проложить путь». Герой сам побежит к цели. У золотых кристаллов открываются бесплатные телепорты. J открывает журнал с кнопкой «Забрать всё», N — знаки земель, P — перенос героя. Для перехода учитываются 10 последних боёв с обычными целями. Ориентир на бой в среднем — до 2,4 с и до 10% потерь HP. Если вы идёте по подсказке на автоохоте, она продолжится у нового кристалла. За врагов слабее героя на три уровня и больше опыт постепенно уменьшается.</p><p>Противники на 2–5 уровней выше героя получают меньше урона и бьют сильнее. Разница свыше пяти уровней исключает урон по цели, в том числе в офлайн-охоте. При поражении автоохота останавливается.</p><p>В кузнице выберите категорию, предмет и грейд. Нажмите на материал, чтобы открыть карту с местом охоты. Каждая новая вещь начинается с +0. При замене предмета заточка не переносится. Заточка доступна с грейда D. B открывает комплекты, I — экипировку, K — умения. V скрывает интерфейс для съёмки. Esc возвращает его и закрывает окно.</p><h3>Следующая локация</h3><p>Если в последних 10 боях вы побеждаете обычных мобов в среднем за 2,4 секунды или быстрее и теряете в среднем не больше 10% здоровья, игра проверит, по силам ли вам следующая область. Кнопка над контрактом перенесёт вас туда, сохранив режим автоохоты. Нажмите ×, чтобы остаться. Всю область зачищать не нужно. Оранжевый ромб отмечает ветеранов, корона — элитных врагов.</p><h3>Знаки земель</h3><p>За охоту в каждой области вы находите осколки. Соберите знак клавишей N. Бонус сохранится при смене оружия. Парные знаки открывают дополнительные свойства. За задания из журнала J можно получить больше осколков.</p><h3>Когда вы уходите</h3><p>Оставьте автоохоту включённой. До восьми часов добычи рассчитываются при возвращении по силе героя и умениям против обычных врагов. Сохранение хранится в этом браузере по адресу игры.</p><p>'+(savable?'Автосохранение включено.':'Хранилище недоступно, прогресс только в этой сессии.')+'</p>';break
 }
 const mainY=content.querySelector('.invMain')?.scrollTop||0,gridY=content.querySelector('.pockets')?.scrollTop||0;
 content.innerHTML=out;content.scrollTop=y;
@@ -5885,7 +5955,7 @@ if(panel==='gear'){
  if(commit)commit.dataset.key=invCommit()
 }}
 function openPanel(name,fromBar=false){
- setMenu(false);hidePart();
+ setMenu(false);if(gradeDialog.open)gradeDialog.close();hidePart();
  if(name==='market'){materialTab=false;materialZone=order.filter(i=>soldPart(3*i)).at(-1)??order[0]}
  if(S.starting&&!(name==='transfer'&&incoming))name='start';
  if(name==='skills'){branchPreview=Math.max(0,S.books[S.arm].path);if(!fromBar&&needsPath()&&panel!=='skills')schoolTab=2}
@@ -5897,10 +5967,14 @@ function openPanel(name,fromBar=false){
  if(name==='spirits')spiritChoice=S.loadout.bound[0];
  if(name==='dolls')dollChoice=S.loadout.amulets[0]??0;
  inspectedGrade=-1;if(name==='quest')missionFocus=zone;if(name==='bag'&&S.newDrop>=0){category=relics[S.newDrop][2];S.newDrop=-1;save();hud()}if(name==='map')selectedPlace=destination>=0?destination:huntSite;document.body.classList.remove('cinematic');if(S.pending)name='offline';panel=name;$('panel').classList.toggle('isGear',name==='gear');$('cover').classList.toggle('isGear',name==='gear');$('panel').classList.toggle('isMap',name==='map');$('cover').hidden=false;$('close').hidden=name==='offline'||name==='start';keys={};stick.x=stick.y=0;resetTouch();$('content').scrollTop=0;drawPanel()}
-function closePanel(){hidePart();if(S.pending)return;if(S.starting){incoming=null;return openPanel('start')}if(panel==='transfer')incoming=null;panel='';$('cover').hidden=true}
+function closePanel(){if(gradeDialog.open)gradeDialog.close();hidePart();if(S.pending)return;if(S.starting){incoming=null;return openPanel('start')}if(panel==='transfer')incoming=null;panel='';$('cover').hidden=true}
 $('cover').onclick=e=>{if(e.target===$('cover'))closePanel()};$('close').onclick=closePanel;
 document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>openPanel(b.dataset.panel));$('quest').onclick=()=>openPanel('quest');
-$('content').onclick=e=>{let b=e.target.closest('[data-act]');if(!b||b.disabled)return;let [op,s]=b.dataset.act.split(' '),j=+s,i=sel,old=stats.bm;
+$('content').onclick=e=>handlePanelAction(e.target.closest('[data-act]'));
+function handlePanelAction(b,confirmed=false){
+ if(!b||b.disabled||gradeDialog.open)return;
+ let [op,s]=b.dataset.act.split(' '),j=+s,i=sel,old=stats.bm;
+ if(!confirmed&&reviewGradeChange(op,j,b))return;
 function pay(a){if(!afford(a))return false;money(-a[0],-a[1],-a[2]);return true}
 if(huntAction(op)||transferAction(op)||careerAction(op,j)||companionAction(op,j))return;
 if(tradeAction(op,j,b)||forgeAction(op,j))return;
@@ -5926,7 +6000,7 @@ case 'buy':{
  const a=S.stock[j];if(!canBuyLot(a)||!pay([a.p,0,0]))break;
  a.sold=true;
  if(a.ore||a.soul)money(0,a.ore||0,a.soul||0);
- else {S.tier[a.i]=a.t;sel=a.i}
+ else {newPiece(invKey(a.i),a.t);sel=a.i;applyLook()}
  toast('Покупка получена');break
 }
 case 'place':selectedPlace=j;break;case 'journey':return goThere(sites[j][0],sites[j][1],j);case 'portal':if(known(j))return teleport(sites[j][3],j);break;
@@ -6052,7 +6126,7 @@ for(let en of enemyList)if(!en.dead&&en.i===zone){let a=project(en,0),b=project(
 ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},camera);let hits=ray.intersectObject(floor,true);if(hits.length){let p=hits[0].point;goThere(p.x,p.z);if(goal)effect(p,0x93faff,.6)}};
 const joy=$('joystick');joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);joy.onpointermove(e)};joy.onpointermove=e=>{if(!joy.hasPointerCapture(e.pointerId))return;let r=joy.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.max(28,Math.hypot(x,y));stick={x:x/d,y:y/d};joy.firstChild.style.translate=stick.x*28+'px '+stick.y*28+'px'};joy.onlostpointercapture=()=>{stick={x:0,y:0};joy.firstChild.style.translate='0'};
 function toggleHUD(){setMenu(false);document.body.classList.toggle('cinematic');if(document.body.classList.contains('cinematic')){keys={};closePanel()}}
-window.onkeydown=e=>{if(partCard.open||e.target.id==='supplyZone'&&e.key!=='Escape')return;if(e.ctrlKey||e.metaKey)return;if(e.code==='AltLeft')e.preventDefault();let k=e.code;if(k==='Space'&&$('side').contains(e.target)&&e.target.matches(':focus-visible'))return;if(k==='Escape'){if(menuOpen()){setMenu(false);tabButton.focus({preventScroll:true});return}if(panel==='gear'&&invPick)return invClick('invBack');document.body.classList.remove('cinematic');return closePanel()}if(panel)return;if(k==='KeyV'&&!e.repeat)return toggleHUD();if(k==='Space')e.preventDefault();keys[k]=1;if(e.repeat)return;let name=({KeyR:'plans',KeyJ:'quest',KeyN:'signs',KeyP:'transfer',KeyB:'bag',KeyM:'map',KeyK:'skills',KeyI:'gear'})[k];if(name)openPanel(name);else if(k==='KeyH')setAuto(!S.auto);else if(k==='Space')manual(-1);else if(/^Digit[1234]$/.test(k))manual(S.slots[+k[5]-1])};window.onkeyup=e=>delete keys[e.code];window.onblur=()=>{keys={};resetTouch()};
+window.onkeydown=e=>{if(gradeDialog.open||partCard.open||e.target.id==='supplyZone'&&e.key!=='Escape')return;if(e.ctrlKey||e.metaKey)return;if(e.code==='AltLeft')e.preventDefault();let k=e.code;if(k==='Space'&&$('side').contains(e.target)&&e.target.matches(':focus-visible'))return;if(k==='Escape'){if(menuOpen()){setMenu(false);tabButton.focus({preventScroll:true});return}if(panel==='gear'&&invPick)return invClick('invBack');document.body.classList.remove('cinematic');return closePanel()}if(panel)return;if(k==='KeyV'&&!e.repeat)return toggleHUD();if(k==='Space')e.preventDefault();keys[k]=1;if(e.repeat)return;let name=({KeyR:'plans',KeyJ:'quest',KeyN:'signs',KeyP:'transfer',KeyB:'bag',KeyM:'map',KeyK:'skills',KeyI:'gear'})[k];if(name)openPanel(name);else if(k==='KeyH')setAuto(!S.auto);else if(k==='Space')manual(-1);else if(/^Digit[1234]$/.test(k))manual(S.slots[+k[5]-1])};window.onkeyup=e=>delete keys[e.code];window.onblur=()=>{keys={};resetTouch()};
 function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=topView?(camera.aspect<.76?36:32):camera.aspect<.76?61:48;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(1.65,devicePixelRatio,Math.sqrt(2600000/innerWidth/innerHeight)));renderer.setSize(innerWidth,innerHeight,false);mirror.setSize(Math.ceil(renderer.domElement.width*.42),Math.ceil(renderer.domElement.height*.42))}
 let last=performance.now(),lastSave=0,lastHud=0;
 function frame(ms){requestAnimationFrame(frame);if(document.hidden)return;let dt=clamp((ms-last)/1000,0,.13);last=ms;tick(dt,ms*.001);travelTick(dt);renderWorld();labels();if(ms-lastHud>90){hud();drawMap();guidance();lastHud=ms}if(ms-lastSave>3000){if(panel==='market'&&(S.stockGrade!==availableGrade()||Date.now()-S.lastRestock>600000))drawPanel();save();lastSave=ms}}
