@@ -526,14 +526,97 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
 }
 
 .school .kitNote small{line-height:1.42}.skill.ascended.tier8{outline:1px solid var(--tint);outline-offset:1px}.skill.ascended.tier7{transform:rotateY(180deg)}.skill.ascended.tier7 span{transform:rotateY(180deg);left:0;right:auto}
+
+#zoneButton{display:grid;justify-items:center;gap:inherit;text-shadow:inherit}
+#huntProgress{font:12px Arial;text-shadow:inherit}
+#huntProgress::after{content:'›';font:18px/14px Georgia;color:#ffe3aa}
+#huntProgress.review small{color:#ffcf95}
+#huntProgress.review i{display:none}
+#huntProgress.ready small{color:#aef4d9}
+#huntProgress:hover{filter:brightness(1.35)}
+#huntProgress[hidden]{display:none}
+#panel.inFunds #purse{display:none}
+.fundDetails .gateLine>span{display:flex;align-items:center;gap:9px}
+.fundDetails .art,.fundDetails .essenceGem{width:29px;box-shadow:none}
+.fundDetails .gateLine b{color:#ffdd9e;font:17px Georgia}
+.fundDetails .kitHead{margin-top:20px}
+.fundDetails .kitHead strong{color:#94e9bc}
+.huntDetails .gateLine .gain{color:#93e5be}
+.huntDetails .gateLine .loss{color:#ffc495}
+.huntDetails .gateLine b{font-size:16px}
+.huntDetails .kitHead{gap:8px}
+.huntDetails .kitHead small{white-space:nowrap}
+.huntDetails>small{line-height:1.4}
+.huntDetails .wide{margin-top:7px}
+.essenceGem{font:24px/1 Georgia;text-shadow:0 0 8px #54ecdd88;color:#96f7e4;text-align:center}
+.wideFunds{display:flex;align-items:center;gap:inherit}
+.phoneFunds{display:none}
+@media (orientation:portrait) and (max-width:900px){
+ main{--safe:env(safe-area-inset-top,0px);--fundH:39px;--rail:calc(var(--safe) + var(--fundH));--radar:clamp(70px,20vw,90px)}
+ #wallet{display:block;inset:0 0 auto;width:100%;height:var(--rail);padding:var(--safe) max(7px,env(safe-area-inset-right)) 0 max(7px,env(safe-area-inset-left));border:none;border-bottom:1px solid #a78a5f94;border-radius:0;background:linear-gradient(180deg,#0b1019f5,#111927ed);box-shadow:0 4px 12px #03060b85}
+ #wallet:active{transform:none;background:#1c2637}
+ #wallet>.wideFunds,#wallet[data-bonus]::after{display:none}
+ .phoneFunds{height:100%;display:flex;justify-content:space-around;gap:3px;align-items:center}
+ #wallet .phoneFunds .money{font:600 clamp(12px,3.35vw,15px) Arial;letter-spacing:-.15px;gap:clamp(2px,.62vw,5px);white-space:nowrap}
+ .phoneFunds .money:nth-child(4){color:#9aebdd}
+ #wallet .phoneFunds .art{width:clamp(17px,5.2vw,24px)}
+ #wallet .essenceGem{font-size:clamp(20px,5.7vw,26px)}
+ .goldRate{padding-left:clamp(5px,2vw,11px);border-left:1px solid #a58b585c;display:grid;justify-items:center;gap:1px;line-height:1;color:#eacc92}
+ .goldRate.brewed{color:#94ebc2}
+ .goldRate b{font:700 13px/1.05 Arial}
+ .goldRate small{font:10px/1.1 Arial;color:#d2d5dd;white-space:nowrap}
+ #profile{top:calc(var(--rail) + 14px);left:15px;scale:.76;transform-origin:top left}
+ #profile .info{width:clamp(178px,53vw,245px)}
+ #map{top:calc(var(--rail) + 14px);right:15px;height:var(--radar);width:var(--radar)}
+ #where{top:calc(var(--rail) + var(--radar) + 28px);gap:3px;max-width:calc(100vw - 20px)}
+ #zoneName{font-size:clamp(17px,4.8vw,22px);letter-spacing:.4px;gap:7px}
+ #zoneSub{font-size:clamp(10px,2.65vw,12px);letter-spacing:.8px}
+ #huntProgress:not([hidden]){padding:5px 14px;gap:6px}
+ #huntProgress small{font-size:clamp(11px,3vw,13px);letter-spacing:0}
+ #toast{top:max(27%,calc(var(--rail) + var(--radar) + 108px));max-width:98%;white-space:normal;text-align:center}
+ #side{top:max(49%,calc(var(--rail) + var(--radar) + 174px))}
+}
+@media (orientation:portrait) and (max-width:365px){
+ #wallet .phoneFunds .money{font-size:11px;gap:1px}
+ #wallet .phoneFunds .art{width:16px}
+ #wallet .essenceGem{font-size:17px}
+ .goldRate small{font-size:9px}
+ .goldRate b{font-size:12px}
+ #profile{scale:.7}
+ #huntProgress small{font-size:10px}
+ #zoneSub{font-size:10px;letter-spacing:.35px}
+}
+@media (orientation:portrait) and (max-height:720px){
+ main{--fundH:35px;--radar:65px}
+ #profile{scale:.67;top:calc(var(--rail) + 10px)}
+ #map{top:calc(var(--rail) + 10px)}
+ #where{top:calc(var(--rail) + var(--radar) + 24px)}
+ #side{gap:4px;top:50%}
+ #side i{width:32px;height:32px}
+ #side svg{width:19px}
+}
+@media (orientation:portrait) and (max-height:590px){
+ #side{display:grid;right:7px;top:54%;gap:5px}
+ #side button{font-size:0}
+ #side i{width:29px;height:29px}
+ #mission{top:auto;bottom:152px}
+ #help{bottom:75px;top:auto}
+ #joystick{bottom:70px}
+}
+
+#wallet .goldRate b{display:flex;align-items:center;gap:2px}
+#wallet .phoneFunds .goldRate .art{width:12px;box-shadow:none}
+@media (min-width:621px) and (max-width:900px) and (orientation:portrait){
+ #mission{top:auto;bottom:220px}
+}
 </style></head>
 <body><div id="loading"><h1>VEILBOUND</h1><div id="loadtext">Сумрачные земли · Загружаем мир…</div></div>
 <div id="sky"></div><canvas id="scene"></canvas><div id="shade"></div><div id="labels"></div>
 <main>
 <button id="profile" data-panel="gear"><span class="portrait"><i class="art" style="--x:0%;--y:66.67%"></i><b id="level"></b></span>
 <span class="info"><span class="name">Каэль <small id="bm"></small></span><span class="bar"><i id="hp"></i><b id="hptext"></b></span><span class="bar exp"><i id="xp"></i><b id="exptext"></b></span></span></button>
-<button id="where" data-panel="map"><span id="zoneName"></span><small id="zoneSub"></small><span id="huntProgress" hidden><small></small><i></i></span></button>
-<div id="wallet"></div>
+<div id="where"><button id="zoneButton" data-panel="map"><span id="zoneName"></span><small id="zoneSub"></small></button><button id="huntProgress" data-panel="huntInfo" hidden><small></small><i></i></button></div>
+<button id="wallet" data-panel="funds" aria-label="Ресурсы и бонусы"></button>
 <button id="map" data-panel="map"><canvas id="radar" width="312" height="312"></canvas><span id="north">С</span><small>Карта <kbd>M</kbd></small></button>
 <div id="side"></div>
 <div id="mission"><button id="drop" data-panel="bag" hidden></button><div id="advance" hidden><button id="nextZone"><small>Следующая локация</small><strong></strong><span></span></button><button id="stay" title="Остаться здесь" aria-label="Остаться здесь">×</button></div><button id="quest"></button><div id="log"></div></div>
@@ -4598,6 +4681,89 @@ function worldPanel(){
  return '<div class="between"><span>Открыто '+S.seen.length+' / '+sites.length+'</span><small>◆ Неизведанные места</small></div><div class="atlasNew"><div class="regions">'+order.map((k,l)=>'<button class="'+(k===j?'pick':'')+'" data-act="place '+(4*k)+'"><span>'+(k===zone?'✧ ':'')+zones[k]+'</span><small>'+lands[k][1]+'–'+lands[k][2]+'</small></button>').join('')+'</div><div><div class="atlasView local"><img src="'+chartURL+'" style="top:'+(-(top+952)/110*100)+'%;height:'+(1104/110*100)+'%">'+huntingBorders(i,top)+pins+(player.z>=top&&player.z<top+110?'<span class="you" style="left:'+((player.x+72)/144*100)+'%;top:'+((player.z-top)/110*100)+'%">▲</span>':'')+'</div><div class="places">'+sites.slice(j*4,j*4+4).map((p,k)=>'<button data-act="place '+(4*j+k)+'" class="'+(i===4*j+k?'pick':'')+'"><b class="'+(known(4*j+k)?'lit':'')+'">'+(k+1)+'</b><span>'+p[2]+'</span><small>'+rangeText(4*j+k)+'</small></button>').join('')+'</div></div></div><h3>'+name+' · '+Math.round(dist(player,{x,z}))+' м</h3><p>'+'Ур. '+rangeText(i)+' · '+sigils[j][0]+'</p>'+trainingText(j,i)+localBestiary(i)+'<p>'+(known(i)?'Телепорт доступен.':'Найдите золотой кристалл, чтобы открыть телепорт.')+'</p><div class="between">'+btn('journey '+i,'Проложить путь',true,'outline')+btn('portal '+i,'Телепорт',known(i))+'</div>'
 }
 
+const balanceNames=['Золото','Лунная руда','Камни душ','Эссенция'];
+function shortCount(n){
+ if(n<10000)return fmt(n);
+ const units=['','К','М','Млрд','Т'];
+ const k=Math.min(4,Math.floor(Math.log10(n)/3)),q=n/1000**k;
+ return (q<100?Math.floor(q*10)/10:Math.floor(q)).toString().replace('.',',')+units[k]
+}
+const purseAmounts=()=>[S.gold,S.ore,S.soul,S.loadout.essence];
+const goldPercent=()=>Math.round(100*goldBonus(stats.bonus));
+function tonicWins(n){
+ const a=n%10,b=n%100;
+ return fmt(n)+' '+(b>=11&&b<=14?'побед':a===1?'победа':a>=2&&a<=4?'победы':'побед')
+}
+function refreshWallet(){
+ const bag=$('wallet'),bonus=goldPercent(),values=purseAmounts();
+ const label=values.map((n,i)=>balanceNames[i]+' '+fmt(n)).join(', ')+'. Бонус золота +'+bonus+'%'+(S.tonic?'. Зелье охоты, осталось '+tonicWins(S.tonic):'');
+ if(bag.title===label)return;
+ bag.title=label;bag.setAttribute('aria-label',label);
+ bag.dataset.bonus=S.tonic?'+100% золота · '+tonicWins(S.tonic):'';
+ const cells=values.map((n,i)=>'<span class="money" title="'+balanceNames[i]+'">'+(i===3?'<i class="essenceGem">✧</i>':icon(i+12))+'<span>'+shortCount(n)+'</span></span>').join('');
+ bag.innerHTML='<span class="wideFunds">'+wallet()+'</span><span class="phoneFunds">'+cells+
+ '<span class="goldRate '+(S.tonic?'brewed':'')+'"><b>'+(S.tonic?icon(12):'')+'+'+bonus+'%</b><small>'+(S.tonic?tonicWins(S.tonic):'к золоту')+'</small></span></span>'
+}
+function walletPanel(){
+ const values=purseAmounts();
+ const buffs=[
+  ['Лиара',dollPercent(1,dollRank(1))],
+  ['Янтарная лиса',S.loadout.bound.includes(4)?S.loadout.ranks[4]*3:0],
+  ['Золотой скарабей',S.journal.ranks[5]*6],
+  ['Дикий ветер',setParts(2)===4?35:0],
+  ['Зелье охоты · '+tonicWins(S.tonic),S.tonic?100:0]
+ ];
+ return '<section class="fundDetails">'+values.map((n,i)=>'<div class="gateLine"><span>'+(i<3?icon(i+12):'<i class="essenceGem">✧</i>')+balanceNames[i]+'</span><b>'+fmt(n)+'</b></div>').join('')+
+ '<div class="kitHead">Бонус золота <strong>+'+goldPercent()+'%</strong></div>'+
+ buffs.filter(([,v])=>v).map(([s,v])=>'<div class="gateLine"><span>'+s+'</span><b>+'+v+'%</b></div>').join('')+
+ '<p>'+(goldPercent()?'Бонусы складываются и действуют на золото с монстров, включая офлайн-охоту.':'Бонус пока не действует. Его дают амулет Лиары, Янтарная лиса, знак Золотого скарабея, комплект «Дикий ветер» и зелье охоты.')+'</p>'+
+ '<div class="spiritActions">'+btn('companions','Амулеты',true,'outline')+btn('spirits','Агатионы',true,'outline')+'</div></section>'
+}
+const huntTimeLimit=2.4,huntDamageLimit=.1;
+function huntAverages(){
+ const n=Math.max(1,pace.length);
+ return [pace.reduce((sum,x)=>sum+x.time,0)/n,pace.reduce((sum,x)=>sum+x.damage,0)/n].map(x=>+x.toFixed(6))
+}
+function huntValue(x,limit){
+ const unit=limit===huntTimeLimit?' с':'%';
+ const v=x*(unit==='%'?100:1);
+ const k=unit==='%'?10:100,rounded=Math.round(v*k)/k;
+ return (x>limit&&rounded<=(unit==='%'?10:limit)?'>':'')+String(rounded).replace('.',',')+unit
+}
+function huntPanel(){
+ assessHunt();
+ const [time,taken]=huntAverages(),next=nextStage(huntSite);
+ const complete=pace.length===10,atk=complete&&time>huntTimeLimit,def=complete&&taken>huntDamageLimit;
+ function score(name,x,limit){
+  return '<div class="gateLine"><span>'+name+'</span><b class="'+(pace.length?x>limit?'loss':'gain':'')+'">'+(pace.length?huntValue(x,limit):'—')+' <small>/ до '+huntValue(limit,limit)+'</small></b></div>'
+ }
+ const j=def&&!atk?1:0,k=kitKey(j),gear=invOwned(k);
+ const attackTip=S.lvl<5?'На 5-м уровне можно повысить ранг первого приёма. Пока выбирайте противников послабее.':
+  !gear[0]?'Повысьте ранг атакующего умения. Оружие NG не затачивается. Оружие D доступно с 9-го уровня.':
+  gear[2]<enchantCap[gear[0]]?'Заточите оружие или повысьте ранг атакующего умения.':'Заточка уже на пределе. Повысьте ранг атакующего умения или смените оружие.';
+ const reason=!complete?'После десяти побед игра оценит готовность к следующей зоне.':atk?'Бои занимают слишком много времени. '+attackTip:def?'Герой теряет слишком много здоровья. Проверьте броню и защитные умения.':progressReason||'Оба показателя в норме.';
+ return '<section class="huntDetails"><div class="kitHead">'+sites[huntSite][2]+'<small>'+pace.length+' / 10 побед</small></div>'+
+ '<p>Среднее за последние 10 побед в этой зоне. Учитываются только обычные противники, выбранные основной целью. Офлайн-охота в расчёт не входит.</p>'+
+ score('Время на бой',time,huntTimeLimit)+score('Потери HP за бой',taken,huntDamageLimit)+
+ '<p>'+reason+'</p>'+
+ (next>=0?'<small>Следующая зона — «'+sites[next][2]+'». Проложить путь на карте можно и без подсказки.</small>':'')+
+ '<div class="spiritActions">'+btn('huntGear',invName(k)+' · '+invBadge(gear),true,'outline')+btn('huntSkills','Умения',true,'outline')+'</div>'+
+ btn('huntMap','Открыть карту',true,'gold wide')+'</section>'
+}
+function huntAction(op){
+ if(panel!=='huntInfo')return false;
+ const [time,taken]=huntAverages(),guard=pace.length===10&&time<=huntTimeLimit&&taken>huntDamageLimit;
+ if(op==='huntGear'){
+  const k=kitKey(+guard);openPanel('gear');invChoose('item',k)
+ }else if(op==='huntSkills'){
+  const best=S.slots.find(i=>i!==2&&i!==4&&skillReady(i)&&learnable(i))??0;
+  chosen=guard?(S.lvl>=12?4:2):best;slot=Math.max(0,S.slots.indexOf(chosen));schoolTab=0;openPanel('skills',true)
+ }else if(op==='huntMap'){
+  const next=nextStage(huntSite);openPanel('map');if(next>=0){selectedPlace=next;drawPanel()}
+ }else return false;
+ return true
+}
+
 let played=0,wounds=0,pace=S.historyZone===zone&&stageOf(S.historySite)===stageOf(huntSite)&&Array.isArray(S.history)?S.history.slice(-10):[],suggested=-1,quietUntil=S.snooze||0;
 // The suggestion follows a rolling, saved window of local victories.
 let progressReason='',resumeAt=-1;
@@ -4627,10 +4793,9 @@ function assessHunt(){
   suggested=-1;progressReason=text;$('advance').hidden=true
  }
  if(next<0||pace.length<10||S.kills<quietUntil||S.pending||revive>0)return waitFor('');
- const seconds=pace.reduce((v,x)=>v+x.time,0)/10;
- const wounds=pace.reduce((v,x)=>v+x.damage,0)/10;
- if(seconds>2.4)return waitFor('Усильте атаку');
- if(wounds>.1)return waitFor('Усильте защиту');
+ const [seconds,loss]=huntAverages();
+ if(seconds>huntTimeLimit)return waitFor(huntValue(seconds,huntTimeLimit)+' за бой · цель ≤ 2,4 с');
+ if(loss>huntDamageLimit)return waitFor('Потери HP '+huntValue(loss,huntDamageLimit)+' · цель до 10%');
  const foe=stageSample[next],trial=forecast(foe,damageRate());
  const level=siteRange(next)[0]-1;
  if(S.lvl<level)return waitFor('До перехода · ур. '+level);
@@ -4652,9 +4817,11 @@ function drawPace(){
  block.hidden=hide;if(hide)return;
  assessHunt();
  const status=progressReason||'Охота';
+ block.classList.toggle('review',pace.length===10&&suggested<0);
  const caption=status+' · '+pace.length+'/10';
  if(block.firstElementChild.textContent!==caption){
   block.firstElementChild.textContent=caption;
+  block.setAttribute('aria-label',caption+'. Подробнее об охоте');
   block.style.setProperty('--wins',pace.length*10+'%');
   block.classList.toggle('ready',suggested>=0)
  }
@@ -4842,7 +5009,7 @@ paths.bow='M4 4Q21 4 20 20L4 4M3 21L19 5M14 5H19V10M4 17L3 21L7 20';
 paths.staff='M2 22L14 10M7 14L10 17M11 10L14 13M11 4Q9 13 20 13M14 6L17 10L21 7L22 2L17 3Z';
 const sigil=j=>svg(['swords','bow','staff'][j]);
 function satchel(){return btn('bag','Комплекты  ·  '+S.found.length+'/12  [B]',true,'outline wide')}
-const nav={gear:'Снаряжение',skills:'Умения',dolls:'Куклы',craft:'Кузница',market:'Биржа'},titles={...nav,start:'Выберите свой путь',socketPanel:'Новая ячейка',plans:'Добыча',spirits:'Агатионы',signs:'Знаки земель',transfer:'Перенос героя',bag:'Комплекты',map:'Карта мира',help:'Управление',offline:'Итоги автоохоты',quest:'Журнал заданий'};
+const nav={gear:'Снаряжение',skills:'Умения',dolls:'Куклы',craft:'Кузница',market:'Биржа'},titles={...nav,funds:'Ресурсы',huntInfo:'Итоги охоты',start:'Выберите свой путь',socketPanel:'Новая ячейка',plans:'Добыча',spirits:'Агатионы',signs:'Знаки земель',transfer:'Перенос героя',bag:'Комплекты',map:'Карта мира',help:'Управление',offline:'Итоги автоохоты',quest:'Журнал заданий'};
 let panel='',sel=0,slot=0,chosen=0,toastTimer,drag=null,lastLook=-1e6,ac=null,prevHUD='',lastZone=-1;
 $('side').innerHTML=Object.entries(nav).map(([k,v])=>'<button data-panel="'+k+'"><i>'+svg(k)+'</i>'+v+'</button>').join('');
 $('attack').innerHTML=svg('swords');$('attack').onclick=()=>manual(-1);$('auto').onclick=()=>setAuto(!S.auto);
@@ -4943,6 +5110,8 @@ if(!panel)return;let out='',i=sel,t=S.tier[i],lv=S.gear[i],q=quest(),cell=()=>gr
 $('purse').innerHTML=wallet();$('title').textContent=titles[panel];let content=$('content'),y=content.scrollTop;
 switch(panel){
 case 'bag':out=relicPanel();break;
+case 'funds':out=walletPanel();break;
+case 'huntInfo':out=huntPanel();break;
 
 case 'plans':out=workshopPanel();break;
 case 'spirits':out=spiritPanel();break;
@@ -4974,7 +5143,7 @@ if(panel==='gear'){
 function openPanel(name,fromBar=false){
  if(S.starting&&!(name==='transfer'&&incoming))name='start';
  if(name==='skills'){branchPreview=Math.max(0,S.books[S.arm].path);if(!fromBar&&needsPath()&&panel!=='skills')schoolTab=2}
- $('panel').classList.toggle('choosing',name==='start');$('cover').classList.toggle('choosing',name==='start');
+ $('panel').classList.toggle('inFunds',name==='funds');$('panel').classList.toggle('choosing',name==='start');$('cover').classList.toggle('choosing',name==='start');
  if(name==='gear'){invReset();invFilter=1;invBagOpen=false}
  if(name==='craft'){forgeMode=0;
  startForge();
@@ -4987,7 +5156,7 @@ $('cover').onclick=e=>{if(e.target===$('cover'))closePanel()};$('close').onclick
 document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>openPanel(b.dataset.panel));$('quest').onclick=()=>openPanel('quest');
 $('content').onclick=e=>{let b=e.target.closest('[data-act]');if(!b||b.disabled)return;let [op,s]=b.dataset.act.split(' '),j=+s,i=sel,old=stats.bm;
 function pay(a){if(!afford(a))return false;money(-a[0],-a[1],-a[2]);return true}
-if(transferAction(op)||careerAction(op,j)||companionAction(op,j))return;
+if(huntAction(op)||transferAction(op)||careerAction(op,j)||companionAction(op,j))return;
 if(forgeAction(op,j))return;
 if(panel==='gear'&&invClick(op,j))return;
 if(panel==='craft'&&upgradeAction(op,j,invKey(i)))return;
@@ -5025,8 +5194,8 @@ function hud(){
   const holder=$('invCommit');
   if(holder){const html=invCommit();if(holder.dataset.key!==html){holder.innerHTML=html;holder.dataset.key=html}}
  }
-let q=quest(),id=[zone,S.journal.epics,S.seen,S.journal.tasks,S.journal.badges,S.journal.ranks,S.arm,S.newDrop,S.worn,S.arm,S.books[S.arm].path,S.slots,S.skills,S.lvl,stats.bm,S.gold,S.ore,S.soul,S.kills,S.auto,S.q,S.tonic,S.loadout.targetRecipe].join();
-if(id!==prevHUD){prevHUD=id;document.querySelector('[data-panel=craft]').classList.toggle('canCraft',smithReady());$('drop').hidden=S.newDrop<0;if(S.newDrop>=0)$('drop').textContent='◆ '+relics[S.newDrop][0]+'  [B]';$('attack').innerHTML=sigil(S.arm);$('level').textContent=S.lvl;$('bm').innerHTML=svg('swords')+'БМ '+fmt(stats.bm);$('wallet').innerHTML=wallet();$('wallet').dataset.bonus=S.tonic?'+100% золота · '+S.tonic+' побед':'';
+let q=quest(),id=[zone,S.journal.epics,S.seen,S.journal.tasks,S.journal.badges,S.journal.ranks,S.arm,S.newDrop,S.worn,S.arm,S.books[S.arm].path,S.slots,S.skills,S.lvl,stats.bm,S.gold,S.ore,S.soul,S.kills,S.auto,S.q,S.tonic,stats.bonus,S.loadout.essence,S.loadout.targetRecipe].join();
+if(id!==prevHUD){prevHUD=id;document.querySelector('[data-panel=craft]').classList.toggle('canCraft',smithReady());$('drop').hidden=S.newDrop<0;if(S.newDrop>=0)$('drop').textContent='◆ '+relics[S.newDrop][0]+'  [B]';$('attack').innerHTML=sigil(S.arm);$('level').textContent=S.lvl;$('bm').innerHTML=svg('swords')+'БМ '+fmt(stats.bm);refreshWallet();
 $('auto').className=S.auto?'on':'';$('auto').innerHTML=svg(S.auto?'pause':'play')+(S.auto?'Остановить':'Автоохота');$('auto').title='Автоохота · H';
 $('quest').innerHTML='<strong>◇  Задания  [J]</strong><span>'+huntHint()+'</span>';
 $('quick').innerHTML=S.slots.map(quickSkill).join('');
