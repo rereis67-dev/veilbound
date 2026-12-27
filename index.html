@@ -46,7 +46,7 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
 
 
 
-#quick .skill{position:relative}
+#quick .skill{position:relative}.sigil{position:absolute;right:0;bottom:0;background:#070f1bb5;width:33%;height:33%;color:#fff4c8;display:grid;place-items:center;border-radius:3px}.sigil svg{width:87%;height:87%}
 
 .enemy.veteran{color:#ffb78a}.enemy.veteran i{height:6px}.enemy.elite i{height:7px;border:1px solid #b08e52}.enemy.elite b{background:linear-gradient(90deg,#b03718,#e98826)}
 
@@ -507,6 +507,8 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
 .bookGrid button small{color:#91dfbc;font-size:12px}
 .bookGrid .notReady small{color:#bfc4d0}
 .bookGrid i{width:35px}
+.skill.ascended{position:relative;box-shadow:inset 0 0 0 1px var(--tint),inset 0 0 10px var(--tint)}
+.skill.ascended span{position:absolute;top:0;right:0;background:#0a0e18d9;color:var(--tint);font:bold 12px Georgia}
 .schoolPicks{margin-top:12px}
 .schoolPicks button{flex:1;min-height:42px;padding:4px;color:#edd8ae}
 .pathStep{display:flex;gap:12px;align-items:center;border-block-start:1px solid #c1bdbd38;padding:10px 0}
@@ -523,7 +525,7 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
  .schoolPicks button{font-size:13px}.school .kitNote strong{font-size:16px}
 }
 
-.school .kitNote small{line-height:1.42}
+.school .kitNote small{line-height:1.42}.skill.ascended.tier8{outline:1px solid var(--tint);outline-offset:1px}.skill.ascended.tier7{transform:rotateY(180deg)}.skill.ascended.tier7 span{transform:rotateY(180deg);left:0;right:auto}
 
 #zoneButton{display:grid;justify-items:center;gap:inherit;text-shadow:inherit}
 #huntProgress{font:12px Arial;text-shadow:inherit}
@@ -770,20 +772,6 @@ main{--edge:max(12px,env(safe-area-inset-right));--base:max(12px,env(safe-area-i
 #attack .gearArt{width:79%;mix-blend-mode:screen;filter:brightness(1.24);pointer-events:none}
 #attack .gearArt:before{box-shadow:inset 0 0 var(--shine) currentColor;border-radius:50%}
 #attack:after{content:'';position:absolute;inset:3px;border:1px solid #e4bc7055;border-radius:50%;pointer-events:none}
-.skill.strikeArt{isolation:isolate;position:relative;display:block;overflow:hidden;background:#0b101c;pointer-events:none}
-.skill.strikeArt .gearArt{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit}
-.skill.strikeArt:after{content:'';position:absolute;inset:0;mix-blend-mode:screen;box-shadow:inset 0 0 0 1px var(--tint),inset 0 0 8px var(--tint);background:linear-gradient(45deg,transparent 32%,var(--tint) 50%,transparent 72%);opacity:.56;border-radius:inherit}
-.skill.strikeArt svg{position:absolute;top:4%;left:4%;width:43%;height:43%;color:var(--tint);stroke-width:2.4;filter:drop-shadow(0 1px 1px #000) drop-shadow(0 0 3px var(--tint));z-index:1}
-.strikeArt strong{position:absolute;z-index:1;bottom:2px;left:3%;font:bold 11px Georgia;color:white;text-shadow:0 1px 1px #000,0 0 3px #000;background:#0a111fcf;padding:0 2px;border-radius:2px}
-#quick .slot .strikeArt strong{bottom:auto;left:auto;right:2%;top:1%}
-#quick .slot .strikeArt{border-radius:inherit}
-#quick .slot em,#quick .slot kbd,#quick .slot b{z-index:2}
-#quick .slot em{pointer-events:none}
-#quick .notReady .strikeArt .gearArt{filter:none!important}
-
-@media(max-width:900px) and (orientation:portrait){
- #quick .slot .strikeArt strong{top:auto;left:1%;right:auto;bottom:1%}
-}
 </style></head>
 <body><div id="loading"><h1>VEILBOUND</h1><div id="loadtext">Сумрачные земли · Загружаем мир…</div></div>
 <div id="sky"></div><canvas id="scene"></canvas><div id="shade"></div><div id="labels"></div>
@@ -5222,38 +5210,12 @@ function pathLabel(n){
  if(n>=6&&!pathOf())return 'Профессия';
  return S.skills[n]?'Ранг '+S.skills[n]:'Изучить'
 }
-// Use the inventory's effective grade and sharpening for every attack.
-function wieldedIcon(){
- return invKeyIcon(S.arm,invEffective(invOwned(S.arm)))
-}
-function paintAttack(){
- const button=$('attack'),piece=invEffective(invOwned(S.arm));
- const name='Атаковать · '+invName(S.arm)+' '+invBadge(piece);
- button.setAttribute('aria-label',name);
- button.title=name+' · Пробел';
- button.innerHTML=wieldedIcon()
-}
-const attackMarks={
- ice:'M12 1v22 M3 6l18 12 M3 18 21 6 M9 3l3 3 3-3 M9 21l3-3 3 3 M3 10l4-1-1-4 M18 19l-1-4 4-1 M3 14l4 1-1 4 M18 5l-1 4 4 1',
- fire:'M11 1c2 5-1 7 1 10 1-1 3-2 3-6 12 10 3 18-3 18C4 23 0 15 6 8c0 4 2 4 2 4S6 7 11 1Z',
- storm:'M14 1 3 14h8l-2 9L21 9h-8Z',
- drain:'M12 1C10 6 4 11 4 15a8 8 0 0 0 16 0c0-4-6-9-8-14Z',
- volley:'M12 21V2m-3 4 3-4 3 4 M12 21 2 8v5 M2 8l5 1 M12 21 22 8v5 M22 8l-5 1',
- snipe:'M12 2v6m0 8v6M2 12h6m8 0h6M12 4a8 8 0 1 0 .01 0 M12 12h.1',
- whirl:'M2 10q1-8 12-7l-3-2 M22 14q-1 8-12 7l3 2 M22 10Q14 3 8 12q0 6 7 3 M2 14l4 3',
- rush:'M2 6l6 6-6 6 M10 3l10 9-10 9',
- crush:'M2 10 7 5l11 9-6 6z M12 9l7-7 M3 18l-2 4 5-1 M21 13l2 5-3 3',
- lock:'M6 10h12v11H6z M8 10V7a4 4 0 0 1 8 0v3'
-};
 function abilityIcon(n){
- if(n===2||n===4)return icon(n,true);
- const special=n>=6,mark=special?(pathOf()?.[9]||'lock'):n===0?'ice':n===5?'drain':
-  (n===1?['whirl','volley','fire']:['rush','snipe','storm'])[S.arm];
- const tint='#'+skills[n][2].toString(16).padStart(6,'0');
- const badge='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="'+(['fire','storm','drain'].includes(mark)?'currentColor':'none')+'" d="'+attackMarks[mark]+'"/></svg>';
- return '<i class="skill strikeArt" style="--tint:'+tint+'" data-effect="'+mark+'" aria-hidden="true">'+wieldedIcon()+badge+(special?'<strong>'+['Ⅰ','Ⅱ','Ⅲ'][n-6]+'</strong>':'')+'</i>'
+ if(n<6)return icon(n,true);
+ const p=pathOf(),hue=p?('#'+p[3].toString(16).padStart(6,'0')):'#a1b9d0';
+ const artId=({fire:[1,5,1],ice:[0,4,0],storm:[3,0,3],rush:[0,5,3],crush:[1,0,4],volley:[2,0,5],snipe:[5,1,0]})[p?.[9]]?.[n-6]??3;
+ return '<i class="skill ascended tier'+n+'" style="--x:'+artId%3*50+'%;--y:'+Math.floor(artId/3)*100+'%;--tint:'+hue+'"><span>'+['Ⅰ','Ⅱ','Ⅲ'][n-6]+'</span></i>'
 }
-
 function quickSkill(n,i){
  const ready=skillReady(n),label=skills[n][0]+' · '+pathLabel(n);
  return '<button class="slot '+(ready?'':'notReady')+'" aria-label="'+label+'" title="'+label+' · '+skills[n][3]+'">'+abilityIcon(n)+'<em></em><kbd>'+(i+1)+'</kbd><b>'+(ready?S.skills[n]:S.lvl<learnAt[n]?'ур. '+learnAt[n]:'＋')+'</b></button>'
@@ -5331,7 +5293,7 @@ function careerAction(op,j){
 }
 
 const paths={swords:'M3 3l4 1 12 13-2 2L4 7z M14 20l6-6 M19 19l3 3 M3 22l4-4 M4 14l6 6 M5 17l4-4 M14 9l5-5 3-1-1 4-5 5',gear:'M8 3L3 5 1 10l4 2 1-2 1 6-1 4 6 2 6-2-1-4 1-6 1 2 4-2-2-5-5-2q-4 7-8 0z M8 12l4 3 4-3 M12 8v7',skills:'M13 2C17 9 8 10 11 15c2-2 4-2 6-7 9 11-3 16-8 13C2 18 3 12 8 7c-1 5 4 3 5-5Z M9 21q-2-3 3-5 4 1 3 5',dolls:'M12 2l7 5-1 7-6 6-6-6-1-7z M5 7L1 5l2 7 4 5M19 7l4-2-2 7-4 5M8 10l2 2M16 10l-2 2M12 20v3',craft:'M2 8h20l-4 5h-3l-1 3 4 3v2H6v-2l4-3-1-3H6z M8 3h11v5M5 8v-3',market:'M12 2v19M7 21h10M3 6l9-2 9 2M5 6l-4 9h8L5 6M19 6l-4 9h8L19 6M1 15q4 6 8 0M15 15q4 6 8 0',play:'M6 3l14 9L6 21z',pause:'M5 4h4v16H5zM15 4h4v16h-4z',audio:'M3 9h4l6-5v16l-6-5H3z M17 8q4 4 0 8M20 5q6 7 0 14',mute:'M3 9h4l6-5v16l-6-5H3z M17 9l6 6M17 15l6-6'};
-const svg=k=>'<svg viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>',icon=(i,skill=false)=>'<i class="'+(skill?'skill':'art')+'" style="--x:'+(i%(skill?3:4)*(skill?50:100/3))+'%;--y:'+Math.floor(i/(skill?3:4))*(skill?100:100/3)+'%"></i>',cash=(i,n)=>'<span class="money" title="'+['Золото','Лунная руда','Камни душ'][i]+'">'+icon(12+i)+fmt(n)+'</span>',wallet=()=>cash(0,S.gold)+cash(1,S.ore)+cash(2,S.soul),cost=(g,o=0,v=0)=>'<div class="cost">'+[g,o,v].map((x,i)=>x?cash(i,x):'').join('')+'</div>';
+const svg=k=>'<svg viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>',icon=(i,skill=false)=>'<i class="'+(skill?'skill':'art')+'" style="--x:'+(i%(skill?3:4)*(skill?50:100/3))+'%;--y:'+Math.floor(i/(skill?3:4))*(skill?100:100/3)+'%;filter:hue-rotate('+(skill?[0,-55,43][S.arm]:0)+'deg)">'+(skill&&S.arm?'<span class="sigil">'+sigil(S.arm)+'</span>':'')+'</i>',cash=(i,n)=>'<span class="money" title="'+['Золото','Лунная руда','Камни душ'][i]+'">'+icon(12+i)+fmt(n)+'</span>',wallet=()=>cash(0,S.gold)+cash(1,S.ore)+cash(2,S.soul),cost=(g,o=0,v=0)=>'<div class="cost">'+[g,o,v].map((x,i)=>x?cash(i,x):'').join('')+'</div>';
 paths.lock='M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3';
 paths.bow='M4 4Q21 4 20 20L4 4M3 21L19 5M14 5H19V10M4 17L3 21L7 20';
 paths.staff='M2 22L14 10M7 14L10 17M11 10L14 13M11 4Q9 13 20 13M14 6L17 10L21 7L22 2L17 3Z';
@@ -5398,7 +5360,7 @@ const enchantPrice=n=>[Math.round(390*1.45**n),3+3*n,0],priceSkill=i=>[Math.roun
 const afford=a=>S.gold>=a[0]&&S.ore>=a[1]&&S.soul>=a[2];
 function btn(a,txt,ok=true,style='gold'){return '<button class="'+style+'" data-act="'+a+'" '+(ok?'':'disabled')+'>'+txt+'</button>'}
 function buy(a,c,txt){return '<div class="between">'+cost(...c)+btn(a,txt,afford(c))+'</div>'}
-function grid(list,idx,action,isSkill=false){return '<div class="grid">'+list.map((i,j)=>'<button class="cell '+(idx===j?'selected ':'')+(!isSkill?'rank'+gradeOf(i):'')+'" data-act="'+action+' '+j+'">'+(isSkill?abilityIcon(i):gearIcon(i))+'<b>'+(isSkill?'Ур. '+S.skills[i]:gearLabel(i))+'</b>'+(isSkill?'Слот '+(j+1):items[i])+'</button>').join('')+'</div>'}
+function grid(list,idx,action,isSkill=false){return '<div class="grid">'+list.map((i,j)=>'<button class="cell '+(idx===j?'selected ':'')+(!isSkill?'rank'+gradeOf(i):'')+'" data-act="'+action+' '+j+'">'+(isSkill?icon(i,true):gearIcon(i))+'<b>'+(isSkill?'Ур. '+S.skills[i]:gearLabel(i))+'</b>'+(isSkill?'Слот '+(j+1):items[i])+'</button>').join('')+'</div>'}
 
 // Dedicated, square staff art keeps the crystal clear in small inventory cells.
 const staffArt=['#bc76ff','#58baff','#d282ff','#43f4bb','#ff475b','#ffb335'].map((gem,t)=>{
@@ -5542,6 +5504,13 @@ case 'takeAll':takeEverything();break;
 case 'quest':let q=quest();if(q.done){money(q.g,q.o,q.v);S.q++;toast('Награда получена');closePanel()}break;
 case 'claimAll':case 'claim':let p=S.pending;if(!p)return;let before=S.kills;money(p.g,p.o,p.v);S.kills+=p.k;collect(zone,p.k);xp(p.e);receiveHaul(p.haul,false);S.pending=null;closePanel();toast('Добыча получена');for(let j=0;j<Math.min(12,Math.floor(S.kills/100)-Math.floor(before/100)+Number(before<3&&S.kills>=3));j++)findRelic(false,true);if(op==='claimAll')takeEverything();break}
 recalc();if(stats.bm>old&&op!=='takeAll'&&op!=='claimAll'){toast('Боевая мощь  +'+(stats.bm-old));play(3)}save();hud();drawPanel()};
+function paintAttack(){
+ const button=$('attack'),piece=invEffective(invOwned(S.arm));
+ const name='Атаковать · '+invName(S.arm)+' '+invBadge(piece);
+ button.setAttribute('aria-label',name);
+ button.title=name+' · Пробел';
+ button.innerHTML=invKeyIcon(S.arm,piece)
+}
 function hud(){
  if(partOrder)refreshTrade();
  if(panel==='skills'&&schoolTab===2&&promotionBlock!==changeBlock())drawPanel();
@@ -5550,7 +5519,7 @@ function hud(){
   if(holder){const html=invCommit();if(holder.dataset.key!==html){holder.innerHTML=html;holder.dataset.key=html}}
  }
 let q=quest(),id=[zone,S.journal.epics,S.seen,S.journal.tasks,S.journal.badges,S.journal.ranks,S.arm,S.newDrop,S.worn,S.tier[0],S.gear[0],S.books[S.arm].path,S.slots,S.skills,S.lvl,stats.bm,S.gold,S.ore,S.soul,S.kills,S.auto,S.q,S.tonic,stats.bonus,S.loadout.essence,S.loadout.targetRecipe].join();
-if(id!==prevHUD){prevHUD=id;document.querySelector('[data-panel=craft]').classList.toggle('canCraft',smithReady());$('drop').hidden=S.newDrop<0;if(S.newDrop>=0)$('drop').textContent='◆ '+relics[S.newDrop][0];paintAttack();$('level').textContent=S.lvl;$('bm').innerHTML=sigil(S.arm)+'БМ '+fmt(stats.bm);refreshWallet();
+if(id!==prevHUD){prevHUD=id;document.querySelector('[data-panel=craft]').classList.toggle('canCraft',smithReady());$('drop').hidden=S.newDrop<0;if(S.newDrop>=0)$('drop').textContent='◆ '+relics[S.newDrop][0];paintAttack();$('level').textContent=S.lvl;$('bm').innerHTML=svg('swords')+'БМ '+fmt(stats.bm);refreshWallet();
 $('auto').className=S.auto?'on':'';$('auto').innerHTML=svg(S.auto?'pause':'play')+(S.auto?'Стоп':'Автоохота');$('auto').title=(S.auto?'Остановить автоохоту':'Начать автоохоту')+' · H';$('auto').setAttribute('aria-label',$('auto').title);$('auto').setAttribute('aria-pressed',String(S.auto));
 $('quest').innerHTML=svg('scroll')+'<span>'+huntHint()+'</span>';$('quest').title='Задания · J';$('quest').setAttribute('aria-label','Задания. '+huntHint());
 $('quick').innerHTML=S.slots.map(quickSkill).join('');
