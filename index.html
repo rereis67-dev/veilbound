@@ -68,6 +68,19 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
 .rewardTray small{display:block;font-size:12px;color:#b2b9c6;margin-top:4px;max-width:200px}
 .rewardTray button{white-space:nowrap;min-height:40px;min-width:118px}
 @media(max-width:420px){.rewardTray small{font-size:11px}.rewardTray{gap:6px}.rewardTray button{font-size:12px}}
+
+#help #lens{width:57px;height:36px;border-radius:18px;font:600 14px Georgia;color:#ffe0a1;background:linear-gradient(#302b24e6,#0f121ae8);box-shadow:inset 0 0 0 2px #181719,0 2px 7px #0006}
+@media(pointer:coarse),(max-width:760px){.enemy{pointer-events:none}#help{gap:7px}#help button{touch-action:manipulation}}
+@media(max-width:370px){#help{gap:5px;right:7px}#help #lens{width:49px}}
+@media(max-height:565px){#help{bottom:auto;top:122px;right:10px;flex-direction:column;gap:4px}#help button{height:30px;width:30px}#help #lens{height:32px;width:48px}}
+
+.training{margin:8px 0;padding:8px 11px;background:#0d131abf;border-left:2px solid #c79a58;color:#f1d8ab;line-height:1.45}.training small{display:block;margin-top:3px}.training.danger,#zoneSub.danger{color:#ffb69a}
+
+@media(max-width:620px) and (min-height:566px) and (max-height:659px){
+ #mission{width:118px;bottom:186px}#quest{padding:3px}#quest strong{font-size:11px}#quest span{font-size:10px}#joystick{width:76px;height:76px;left:13px}#side{gap:3px;right:6px}
+}
+@media(max-width:620px){#dock{bottom:max(13px,env(safe-area-inset-bottom))}#help{bottom:calc(105px + max(0px,env(safe-area-inset-bottom) - 13px))}}
+@media(max-height:565px){#dock{bottom:0}#help{bottom:auto;right:max(10px,env(safe-area-inset-right))}#joystick{left:max(20px,env(safe-area-inset-left))}}
 </style></head>
 <body><div id="loading"><h1>VEILBOUND</h1><div id="loadtext">Сумрачные земли · Загружаем мир…</div></div>
 <div id="sky"></div><canvas id="scene"></canvas><div id="shade"></div><div id="labels"></div>
@@ -80,7 +93,7 @@ body.cinematic #shade{background:radial-gradient(ellipse at center,transparent 4
 <div id="side"></div>
 <div id="mission"><button id="drop" data-panel="bag" hidden></button><div id="advance" hidden><button id="nextZone"><small>Следующая локация</small><strong></strong><span></span></button><button id="stay" title="Остаться здесь" aria-label="Остаться здесь">×</button></div><button id="quest"></button><div id="log"></div></div>
 <div id="dock"><div id="arsenal"></div><div id="quick"></div><button id="attack" title="Атаковать ближайшего врага · Пробел"></button><button id="auto"></button></div>
-<input id="readSave" type="file" accept=".json,application/json" hidden><div id="help"><button data-panel="transfer" title="Перенос героя · P" aria-label="Перенос героя">⇅</button><button data-panel="help" title="Управление">?</button><button id="sound" title="Звук"></button></div>
+<input id="readSave" type="file" accept=".json,application/json" hidden><div id="help"><button id="lens" type="button">2.5D</button><button data-panel="transfer" title="Перенос героя · P" aria-label="Перенос героя">⇅</button><button data-panel="help" title="Управление">?</button><button id="sound" title="Звук"></button></div>
 <div id="hints"><kbd>WASD</kbd> Бег <b>·</b> <kbd>Shift</kbd> Спринт <b>·</b> Мышь — камера <b>·</b> <kbd>Пробел</kbd> Атака <b>·</b> <kbd>V</kbd> Скрыть интерфейс</div>
 <div id="joystick"><i></i></div><div id="toast"></div><div id="pops"></div></main>
 <div id="cover" hidden><section id="panel"><header><h2 id="title"></h2><button id="close" aria-label="Закрыть">×</button></header><div id="purse"></div><div id="content"></div></section></div>
@@ -191,7 +204,10 @@ function cpuScene(canvas){
     let d=iz+izb*k+izc*m;
     if(d+(isShadow?.005:0)<=depth[id])continue;
     let D=1/d;
-    if(fadeFront&&D<zoom-.48&&((i-ox)**2+(j-h*.56)**2)<h*h*.148)continue;
+    if(fadeFront&&D<viewDist.value-.3){
+     let r2=((i-ox)**2+(j-oy)**2)/(h*h);
+     if(r2<.04||D<viewDist.value*.22||Math.min((r2-.04)*4,(D/viewDist.value-.22)*3)<(id*197%127)/127)continue
+    }
     let t=base,light=la+lb*k+lc*m;
     if(terrain&&(ra+rb*k+rc*m)>.395+((id*197%127)/127)*.21)t=stoneTex;
     let tu=(ua+ub*k+uc*m)*D,tv=(va+vb*k+vc*m)*D;
@@ -200,7 +216,7 @@ function cpuScene(canvas){
     if(al<cutoff)continue;
     if(wire&&Math.min(k,m,1-k-m)>.018)continue;
     const p=id*4;
-    let fog=Math.min(1,Math.max(0,(D-5)*.023)),a1=1-fog,lum=light*a1;
+    let fog=Math.min(1,Math.max(0,(D-(topView?zoom-4:5))*.023)),a1=1-fog,lum=light*a1;
     let spec=shiny?Math.max(0,light-1.11)*146*a1:0;
     let r=cr*data[ix]*lum+fr*fog+spec,g=cg*data[ix+1]*lum+fg*fog+spec,b1=cb*data[ix+2]*lum+fb*fog+spec;
     if(terrain&&zone===4&&t!==stoneTex){r+=108*a1;g+=116*a1;b1+=126*a1}
@@ -231,7 +247,7 @@ function cpuScene(canvas){
  function draw(o,mat){
   const g=o.geometry,m=o.material,skin=o.isSkinnedMesh,attr=g.attributes,pos=attr.position;
   if(!pos||m.visible===false||o===dome||m===fireMat||m.opacity<.015)return;
-  terrain=m===floorMat;isShadow=m===shadeMat;fadeFront=decor&&!terrain&&!isShadow;
+  terrain=m===floorMat;isShadow=m===shadeMat;fadeFront=decor&&!terrain&&!isShadow&&!o.userData.tree;
   if((!skin&&!terrain&&o.frustumCulled!==false)||o.isInstancedMesh){
    if(!g.boundingSphere)g.computeBoundingSphere();
    sphere.copy(g.boundingSphere).applyMatrix4(mat);
@@ -433,16 +449,16 @@ function cpuScene(canvas){
 // Internal numbers of the first four territories are part of old saves.
 const order=[3,0,1,2,4,5,6,7,8,9],northOf=i=>order[order.indexOf(i)+1]??-1;
 const lands=[
- ['Сумрачная цитадель',5,8,312,46,24,18,825],
- ['Лес забвения',9,20,680,92,55,37,1350],
- ['Пепельный разлом',21,28,1740,202,135,56,2850],
- ['Ясеневые луга',1,4,148,21,17,12,620],
- ['Перевал инея',29,36,2540,285,221,86,3720,0x99bbc9,0x77eaff,1,'Звонкий ледник','Форт метели','Синий наст','Обитель великана'],
- ['Янтарные пустоши',37,44,3550,368,333,128,4670,0xc79a6f,0xffb134,2,'Дюны охры','Колодец солнца','Медный раскоп','Храм песков'],
- ['Топи шёпота',45,52,4880,464,465,174,5490,0x48695b,0x8bff90,1,'Мшистый брод','Омут знахарки','Затонувший двор','Алтарь трясины'],
- ['Сады затмения',53,60,6540,563,611,226,6400,0x786187,0xde93ff,0,'Лиловый сад','Галерея масок','Зеркальный круг','Дворец сумерек'],
- ['Грозовые пики',61,68,8380,659,816,290,7280,0x52657b,0x53acff,1,'Высота бурь','Орлиное гнездо','Шпиль молний','Зал грома'],
- ['Предел ночи',69,80,10820,790,1090,370,8240,0x533448,0xff4b66,0,'Падшие врата','Гробница короля','Дорога теней','Трон беззвёздья']
+ ['Сумрачная цитадель',5,8,510,83,24,18,1410],
+ ['Лес забвения',9,20,1220,160,55,37,2420],
+ ['Пепельный разлом',21,28,2910,316,135,56,4680],
+ ['Ясеневые луга',1,4,148,21,17,12,700],
+ ['Перевал инея',29,36,4450,430,221,86,6100,0x99bbc9,0x77eaff,1,'Звонкий ледник','Форт метели','Синий наст','Обитель великана'],
+ ['Янтарные пустоши',37,44,6050,542,333,128,7150,0xc79a6f,0xffb134,2,'Дюны охры','Колодец солнца','Медный раскоп','Храм песков'],
+ ['Топи шёпота',45,52,8340,676,465,174,8560,0x48695b,0x8bff90,1,'Мшистый брод','Омут знахарки','Затонувший двор','Алтарь трясины'],
+ ['Сады затмения',53,60,10940,795,611,226,9850,0x786187,0xde93ff,0,'Лиловый сад','Галерея масок','Зеркальный круг','Дворец сумерек'],
+ ['Грозовые пики',61,68,13660,928,816,290,11080,0x52657b,0x53acff,1,'Высота бурь','Орлиное гнездо','Шпиль молний','Зал грома'],
+ ['Предел ночи',69,80,17100,1070,1090,370,12500,0x533448,0xff4b66,0,'Падшие врата','Гробница короля','Дорога теней','Трон беззвёздья']
 ];
 const names=[
  ['Страж руин','Склепный ткач','Жрица сумрака','Рогатый палач'],
@@ -538,22 +554,65 @@ const box=(g,c,...a)=>mesh(g,'block',c,...a),orb=(g,c,...a)=>mesh(g,'round',c,..
 function segment(g,c,a,b,r,r2=r){let dir=b.clone().sub(a),p=a.clone().lerp(b,.5),o=mesh(g,r===r2?'rod':r2===0?'tip':r>r2?'wide':'tall',c,p.x,p.y,p.z,r,dir.length(),r);o.quaternion.setFromUnitVectors(V(0,1,0),dir.normalize());return o}
 const chunks=[];let sampleX=1e4,sampleZ=1e4;function loadSectors(x,z){if(Math.hypot(x-sampleX,z-sampleZ)<1.75)return;sampleX=x;sampleZ=z;for(let fn of chunks)fn(x,z)}
 const viewSize=new T.Vector2();const viewDist={value:6.75};
+// Keep a tree's meshes together across material batches, including its
+// shadow. Only refresh visible instance buffers when a tree changes state.
+const woodland=[],treeMeshes=new WeakMap(),treeBatches=[];
+function clearSight(){
+ const c=camera.position,py=player.model.g.position.y;
+ function across(o,to,y){
+  const dx=c.x-to.x,dz=c.z-to.z;
+  const t=clamp(((o.x-to.x)*dx+(o.z-to.z)*dz)/(dx*dx+dz*dz+.0001),0,1);
+  const dy=y+(c.y-y)*t-o.y;
+  const canopy=clamp(1.07-dy/o.h,.18,1)*o.h*.47;
+  const pad=(o.hidden?.54:.15)+(topView?1.78:1.12);
+  return dy<o.h+pad&&dy> -pad&&
+   (o.x-to.x-dx*t)**2+(o.z-to.z-dz*t)**2<(canopy+pad)**2
+ }
+ let dirty=false;
+ const fight=target&&!target.dead&&dist(player,target)<8;
+ for(const o of woodland){
+  const close=Math.abs(o.x-player.x)<36&&Math.abs(o.z-player.z)<36;
+  const hide=close&&(across(o,player,py+1.1)||!!fight&&across(o,target,target.model.g.position.y+target.size));
+  if(hide!==o.hidden){o.hidden=hide;dirty=true}
+ }
+ if(dirty)for(const refill of treeBatches)refill()
+}
+
 function batch(root,dynamic=false){
 let sets=new Map();root.updateMatrixWorld(true);root.traverse(o=>{if(!o.isMesh||o.userData.unique)return;
-let key=o.geometry.id+'_'+o.material.id;if(!sets.has(key))sets.set(key,[]);sets.get(key).push(o);o.visible=false});
+let key=o.geometry.id+'_'+o.material.id+(treeMeshes.has(o)?'_pine':'');if(!sets.has(key))sets.set(key,[]);sets.get(key).push(o);o.visible=false});
 let runs=[];for(let list of sets.values()){let m=new T.InstancedMesh(list[0].geometry,list[0].material,list.length);m.userData.scenery=true;scene.add(m);m.frustumCulled=false;m.receiveShadow=true;m.castShadow=!dynamic&&(list.length<450||m.material.isMeshStandardMaterial)&&m.material!==shadeMat&&!m.material.isMeshBasicMaterial;
-if(!dynamic&&m.material!==shadeMat){
+const pine=treeMeshes.has(list[0]);m.userData.tree=pine;
+if(!dynamic&&m.material!==shadeMat&&!pine){
 m.material=m.material.clone();m.material.onBeforeCompile=shader=>{
 if(m.material.isMeshPhongMaterial||m.material.isMeshStandardMaterial)applyDistance(shader);shader.uniforms.viewportSize={value:viewSize};shader.uniforms.viewDist=viewDist;
 shader.fragmentShader='uniform vec2 viewportSize;uniform float viewDist;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
 float depth=gl_FragCoord.z/gl_FragCoord.w;
-if(depth<viewDist-0.65 && length((gl_FragCoord.xy/viewportSize)-vec2(.5,.57))<.24){
-vec2 ndc=(gl_FragCoord.xy/vec2(1.0));
-float noise=fract(sin(dot(ndc,vec2(12.9898,78.233)))*43758.);
-if(noise>.035)discard;}`)}
+if(depth<viewDist-.3){
+ vec2 uv=gl_FragCoord.xy/viewportSize;
+ vec2 offset=(uv-vec2(.5,.52))*vec2(min(1.7,viewportSize.x/viewportSize.y),1.);
+ float hide=max(1.-smoothstep(.18,.57,length(offset)),1.-smoothstep(.16,.53,depth/viewDist));
+ float noise=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+ if(noise<hide)discard;}`)}
 }
 let all=list.map(o=>o.matrixWorld),range=m.material.isMeshStandardMaterial?40:64;
  if(list.length>2600)range=35;
+ if(pine){
+  const nearby=[];
+  const refill=()=>{let count=0;
+   for(const [matrix,tree] of nearby)if(!tree.hidden)m.setMatrixAt(count++,matrix);
+   m.count=count;m.visible=count>0;m.instanceMatrix.needsUpdate=true
+  };
+  const trees=list.map(o=>treeMeshes.get(o));
+  chunks.push((x,z)=>{
+   nearby.length=0;
+   for(let j=0;j<trees.length;j++){
+    const tree=trees[j];if((tree.x-x)**2+(tree.z-z)**2<=range**2)nearby.push([all[j],tree])
+   }
+   refill()
+  });
+  treeBatches.push(refill);continue
+ }
  let fill=(x,z)=>{let count=0;for(let matrix of all){let a=matrix.elements;if((a[12]-x)**2+(a[14]-z)**2>range**2)continue;m.setMatrixAt(count++,matrix)}
  m.count=count;m.visible=count>0;m.instanceMatrix.needsUpdate=true};chunks.push(fill)}
 if(!dynamic)scene.remove(root);return ()=>{root.updateMatrixWorld(true);runs.forEach(f=>f())}}
@@ -595,7 +654,7 @@ const forest=texture('moss'),lava=texture('basalt'),crest=texture('velvet');
 const mirror=new T.WebGLRenderTarget(640,400,{depthBuffer:true}),reflectionCam=new T.PerspectiveCamera(),wetUV={value:new T.Matrix4()};
 let renderCount=0;
 function renderWorld(){
- renderer.getDrawingBufferSize(viewSize);loadSectors(player.x,player.z);dome.position.copy(camera.position);
+ renderer.getDrawingBufferSize(viewSize);loadSectors(player.x,player.z);clearSight();viewDist.value=camera.position.distanceTo(player.model.g.position.clone().add(V(0,1.1,0)));dome.position.copy(camera.position);
  if(!renderer.cpu&&Math.hypot(player.x,player.z)<19&&innerWidth>700&&renderCount++%2===0){
  let c=reflectionCam;c.position.copy(camera.position);c.position.y*=-1;
  let dir=camera.getWorldDirection(V());dir.y*=-1;c.up.set(0,-1,0);c.lookAt(c.position.clone().add(dir));c.projectionMatrix.copy(camera.projectionMatrix);c.updateMatrixWorld();
@@ -688,6 +747,7 @@ function pineTree(x,z,h){
  }}
  for(let k=0;k<3;k++)mesh(tree,plane,pineMat,0,h*.924,0,h*.194,h*.267,1,0,0,k*1.046);
  for(let k=0;k<7;k++){let a=k*PI/3.5;segment(tree,bark,V(0,.67,0),V(1.8*Math.cos(a),-.16,1.8*Math.sin(a)),.286,0)}
+ const record={x,z,h,y:tree.position.y,hidden:false};woodland.push(record);tree.traverse(o=>{if(o.isMesh)treeMeshes.set(o,record)});
 }
 // World coordinates in metres, north is -Z.
 const bounds={west:-63,east:63,north:-948,south:148},SCALE=112;
@@ -968,8 +1028,8 @@ for(let i=4;i<10;i++){
 batch(stat);
 let flakes=new T.BufferGeometry(),dust=new Float32Array(3*420);for(let i=0;i<dust.length;i++)dust[i]=(rnd()-.5)*30;
 flakes.setAttribute('position',new T.BufferAttribute(dust,3));let motes=new T.Points(flakes,new T.PointsMaterial({map:aura,color:0xffb256,size:.105,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));scene.add(motes);
-function atmosphere(t,dt){waterClock.value=t;let py=heightAt(player.x,player.z);viewDist.value=zoom;rim.position.set(player.x-9,15+py,player.z-12);rim.target.position.set(player.x,py,player.z);
-for(let f of fires){let a=1+.18*Math.sin(t*14+f.x+f.z)+.14*Math.sin(t*27+f.z);flameTime.value=t;f.flame.visible=dist(f,player)<18&&dist(f,camera.position)>zoom-1.45;f.a.material.opacity=.82*a;f.a.visible=f.flame.visible;f.d=dist(f,player)}
+function atmosphere(t,dt){waterClock.value=t;let py=heightAt(player.x,player.z);rim.position.set(player.x-9,15+py,player.z-12);rim.target.position.set(player.x,py,player.z);
+for(let f of fires){let a=1+.18*Math.sin(t*14+f.x+f.z)+.14*Math.sin(t*27+f.z);flameTime.value=t;f.flame.visible=dist(f,player)<18&&(topView||dist(f,camera.position)>zoom-1.45);f.a.material.opacity=.82*a;f.a.visible=f.flame.visible;f.d=dist(f,player)}
 fires.sort((a,b)=>a.d-b.d);lights.forEach((l,i)=>{let f=fires[i];l.position.set(f.x,2.2+f.y,f.z);l.intensity=(1-smooth(8,17,f.d))*(zone===1?34:65)*(1+.074*Math.sin(t*7+i*12))});
 wisps(t);motes.position.set(player.x,2+py,player.z);for(let i=1;i<dust.length;i+=3){dust[i]+=dt*(.3+i%7*.11);if(dust[i]>9)dust[i]=-1}flakes.attributes.position.needsUpdate=true;flash.intensity*=Math.exp(-10*dt);
 scene.fog.color.lerp(new T.Color(skycolors[zone]),.13);
@@ -2054,7 +2114,7 @@ recalc();applyLook();if(S.hp<=0)S.hp=stats.h;
 function save(){if(restoring)return;S.historyZone=zone;S.history=pace;S.snooze=quietUntil;S.x=player.x;S.z=player.z;S.time=Date.now();try{localStorage.setItem(key,JSON.stringify(S))}catch{savable=false}}
 function money(g,o,v){S.gold+=g;S.ore+=o;S.soul+=v}
 function xp(n){S.xp+=n;while(S.xp>=need()){S.xp-=need();S.lvl++;recalc();S.hp=stats.h;if(!offline)toast('Новый уровень  ·  '+S.lvl)}}
-function zoneEnemy(i,elite){return {max:lands[i][3]*(elite?3.05:1),atk:lands[i][4]*(elite?1.37:1),name:elite?bosses[i]:monsters[i],level:lands[i][elite?2:1]}}
+function zoneEnemy(i,elite){return {i,max:lands[i][3]*(elite?3.05:1),atk:lands[i][4]*(elite?1.37:1),name:elite?bosses[i]:monsters[i],level:lands[i][elite?2:1]}}
 const species=names.map(a=>a.slice(0,-1));
 const packs=[[-39,20,0],[39,-17,0],[17,-32,0],[-39,-81,1],[40,-125,1],[-39,-147,1],[40,-194,2],[-40,-232,2],[0,-259,2],[22,24,0],[3,-76,1],[0,-149,1],[0,-186,2],[32,-241,2],[-21,-23,0],[-31,40,0],[3,34,0],[43,26,0],[-45,-9,0],[46,4,0],[-17,-76,1],[29,-92,1],[-25,-118,1],[38,-147,1],[14,-129,1],[-39,-191,2],[14,-207,2],[39,-261,2],[-27,-256,2],[47,-217,2],[-38,104,3],[35,91,3],[3,65,3],[-25,126,3],[25,130,3],[-14,79,3],[17,90,3],[-46,73,3],[47,113,3],[-5,97,3]];
 function packPoints(i){if(i>=4){let y=sites[4*i][1];return [[2,y-6],[-5,y-9],[6,y-12],[-2,y-16],[-6,y+7],[9,y+3],[0,y-22],...[[0,-38],[-36,20],[35,-10],[25,29],[-29,-20],[17,-36],[-19,29],[47,9],[-45,-5],[3,35]].flatMap(([x,z])=>[[x+3,y+z],[x-4,y+z-3],[x+1,y+z-6]])]}return [...(i===3?[[2.29,112],[-3.3,110],[5.6,106],[-5.71,103],[-1.6,99],[3.42,95],[1,104]]:[[2.47,-1.8],[-4.53,-5.66],[6.03,-10],[-2.48,-12],[5.8,11],[-7,9],[.37,-14.33]]),...packs.filter(a=>a[2]===i).flatMap(([u,v])=>[[u+3.7,v+2+(i===3?0:SCALE*i)],[u-2.38,v-4.85+(i===3?0:SCALE*i)],[u+1.1,v-7.34+(i===3?0:SCALE*i)]])]}
@@ -2086,7 +2146,10 @@ let breed=elite?names[i].length-1:variety,[lo,hi]=mobBand(i,breed);
 let same=enemyList.filter(e=>e.i===i&&e.breed===breed).length;
 base.level=lo+same%(hi-lo+1);
 let stepLevel=(base.level-lands[i][1])/(lands[i][2]-lands[i][1]);
-if(i>=4&&!elite){base.max*=1+.28*stepLevel;base.atk*=1+.175*stepLevel}
+if(i!==3&&!elite){
+ const gain=i===1?.41:i===0?.18:.32;
+ base.max*=1+gain*stepLevel;base.atk*=1+gain*.68*stepLevel
+}
 base.max=Math.round(base.max*(1+.027*(base.level-lo)));base.atk=Math.round(base.atk*(1+.016*(base.level-lo)));
 let u=x,v=z;
 for(let k=0;k<300;k++){
@@ -2097,23 +2160,67 @@ let en={...base,breed,rank,kind,elite,i,x,z,x0:x,z0:z,model:m,size,hp:base.max,c
 let label=document.createElement('button');label.className='enemy'+(elite?' elite':rank===2?' veteran':'');label.innerHTML='<span>'+['','', '◆ ','♛ '][rank]+base.name+' <em>ур. '+base.level+'</em></span><i><b></b></i>';$('labels').append(label);label.onclick=()=>aim(en);en.label=label}
 const updateModels=()=>{for(let m of models.children)if(m.visible)m.updateMatrixWorld(true)};
 function award(i,elite,rank=0){let mult=elite?5:1+rank*.25,g=Math.floor((lands[i][6]+rand()*9)*(1+stats.bonus)*(S.tonic>0?2:1)*mult),o=elite?4+(i%3):rand()<.46?1+(i%3):0,v=elite?2:rand()<.082?1:0,e=Math.round(lands[i][5]*mult*Math.max(.12,1-Math.max(0,S.lvl-lands[i][2]-2)*.055));if(S.tonic>0)S.tonic--;S.kills++;if(elite)S.elites++;money(g,o,v);xp(e);return [g,o,v,e]}
+// Expected damage of a sustained rotation. Casting replaces a normal attack.
+const strikeInterval=[0,1.63,1.47,1.67,1.34,2.36,2,2.32,1.89];
+const recovery=i=>i===3?.091:i===0?.055:.035;
+const resting=i=>i===3?.042:i===0?.029:.022;
+const cure=()=>Math.min(.77,.18+.044*S.skills[2]);
+const guardTime=()=>3+.52*S.skills[4];
+function hitTaken(foe){return Math.max(foe.atk*.13,foe.atk-stats.d)}
+function damageRate(){
+ const rate=arsenal[S.arm].rate;
+ let attacks=1/rate;
+ for(const n of S.slots){
+  if(n===2||n===4)continue;
+  const seconds=S.arm===1?.79:S.arm===2?.93:n===1?.9:.62;
+  attacks+=(power(n)-seconds/rate)/cooldown(n)
+ }
+ return stats.a*(1+.85*stats.crit)*attacks
+}
+function forecast(foe,rate){
+ const interval=strikeInterval[foe.kind]||1.7;
+ const time=Math.max(.68,foe.max/rate);
+ // Ranged characters get a head start before melee enemies reach them.
+ const exposure=Math.max(0,time-(S.arm&&foe.kind!==5?1.9:.32));
+ const ward=S.slots.includes(4)?Math.min(1,guardTime()/cooldown(4)):0;
+ const loss=hitTaken(foe)*exposure/interval*(1-.65*ward);
+ const span=time+2.8;
+ const healing=S.slots.includes(2)?cure()*Math.min(1,span/cooldown(2)):0;
+ const siphon=S.slots.includes(5)?.45*stats.a*power(5)*Math.min(1,span/cooldown(5)):0;
+ const drain=foe.max*stats.drain+siphon;
+ const risk=Math.max(0,loss-drain)/stats.h;
+ return {time:span,risk,net:risk-healing-recovery(foe.i)-resting(foe.i)*2.2}
+}
 function returnLoot(){
-let secs=Math.min(28800,Math.floor((Date.now()-S.time)/1000));
-if(S.auto&&secs>=5){
-offline=true;let old=[S.gold,S.ore,S.soul,S.xp,S.kills,S.lvl,S.hp],remain=secs,exp=0,i=zone;
-let u=zoneEnemy(i,false);
-while(remain>0){
-let dps=stats.a*(1+stats.crit+S.slots.reduce((a,n)=>a+power(n)/cooldown(n),0)),combat=Math.max(1,u.max/dps),loss=Math.max(4,u.atk-stats.d)*combat/1.65*(S.slots.includes(4)?.8:1),heal=stats.h*(.1+(S.slots.includes(2)?.032*combat:0));
-loss=Math.max(0,loss-u.max*stats.drain);if(loss>stats.h*1.15)break;
-remain-=combat+2.8+Math.max(0,loss-heal)/stats.h*5;if(remain<0)break;
-exp+=award(i,false)[3]}
-let p=S.pending||{g:0,o:0,v:0,e:0,k:0,s:0};p.g+=S.gold-old[0];p.o+=S.ore-old[1];p.v+=S.soul-old[2];p.e+=exp;p.s+=secs;p.k+=S.kills-old[4];[S.gold,S.ore,S.soul,S.xp,S.kills,S.lvl,S.hp]=old;S.pending=p;recalc();offline=false
-}save();if(S.pending)openPanel('offline')}
+ const secs=Math.min(28800,Math.floor((Date.now()-S.time)/1000));
+ if(S.auto&&!S.pending&&secs>=5){
+  offline=true;
+  const old=[S.gold,S.ore,S.soul,S.xp,S.kills,S.lvl,S.hp],i=zone;
+  const pack=enemyList.filter(e=>e.i===i&&!e.elite);
+  let remain=secs,exp=0,life=S.hp/stats.h,rate=damageRate(),stopped=false;
+  while(remain>0){
+   const foe=pack[S.kills%pack.length],trial=forecast(foe,rate);
+   remain-=trial.time;if(remain<0)break;
+   if(trial.risk>1.05||trial.net>=life){stopped=true;break}
+   life=Math.min(1,life-trial.net);
+   const lvl=S.lvl;
+   exp+=award(i,false,foe.rank)[3];
+   if(S.lvl!==lvl){rate=damageRate();life=1}
+  }
+  const p=S.pending||{g:0,o:0,v:0,e:0,k:0,s:0};
+  p.g+=S.gold-old[0];p.o+=S.ore-old[1];p.v+=S.soul-old[2];p.e+=exp;p.s+=secs;p.k+=S.kills-old[4];
+  if(stopped){S.auto=false;p.stopped=true}
+  [S.gold,S.ore,S.soul,S.xp,S.kills,S.lvl,S.hp]=old;
+  S.pending=p;recalc();offline=false
+ }
+ save();if(S.pending)openPanel('offline')
+}
+
 function power(n){return arsenal[S.arm].power[n]*(1+stats.spell)*(S.arm===2?1.18:1)*(1+.16*(S.skills[n]-1))}
 function nearest(range=Infinity){let score=e=>dist(e,player)+(e.elite&&!e.angry?5:0)+(e.angry?-2:0)+((e.x-player.x)*Math.sin(camYaw)+(e.z-player.z)*Math.cos(camYaw)>0?2:0);return enemyList.filter(e=>!e.dead&&e.i===zone&&dist(e,player)<range).sort((a,b)=>score(a)-score(b))[0]}
 function aim(e){huntTarget=null;if(e.dead||e.i!==zone)return;target=e;goal=null;route=[];destination=-1;engaged=true;queued=-1}
 function setAuto(on){huntTarget=null;route=[];destination=-1;S.auto=on;goal=null;engaged=on;queued=-1;if(!on)target=null;save();hud()}
-function teleport(i,site=4*i){huntTarget=null;if(revive>0)return toast('Дождитесь возрождения');if(i!==zone)resetPace();pendingSwing=rush=null;cuts=[];player.model.attack=0;route=[];destination=-1;player.x=sites[site][0];player.z=sites[site][1];player.model.g.rotation.y=0;zone=i;target=goal=null;queued=-1;engaged=false;yaw=camYaw=0;pitch=.128;for(let e of enemyList)e.angry=false;closePanel();effect(player,0x6bcaff,2.6);toast(sites[site][2]);save()}
+function teleport(i,site=4*i){huntTarget=null;if(revive>0)return toast('Дождитесь возрождения');if(i!==zone)resetPace();pendingSwing=rush=null;cuts=[];player.model.attack=0;route=[];destination=-1;player.x=sites[site][0];player.z=sites[site][1];player.model.g.rotation.y=0;zone=i;target=goal=null;queued=-1;engaged=false;if(!topView)yaw=camYaw=0;for(let e of enemyList)e.angry=false;closePanel();effect(player,0x6bcaff,2.6);toast(sites[site][2]);save()}
 function turn(o,x,z,dt){let angle=Math.atan2(-x,-z),r=o.rotation.y;o.rotation.y+=Math.atan2(Math.sin(angle-r),Math.cos(angle-r))*Math.min(1,14*dt)}
 let combatView=0,tracked=null,trackingSign=1;let effects=[],pendingSwing=null,shake=0;
 const waveGeo=new T.RingGeometry(.985,1,72),sparkGeo=new T.OctahedronGeometry(1);
@@ -2292,14 +2399,14 @@ function nearby(o,r){return enemyList.filter(e=>e!==o&&!e.dead&&e.i===zone&&dist
 function cast(i){
  if(i!==2&&i!==4)return startSwing(i,target);
  let col=skills[i][2];cd[i]=cooldown(i);play(i+1);
- if(i===2)heal(stats.h*(.31+S.skills[i]*.035));else shield=4+.45*S.skills[i];
+ if(i===2)heal(stats.h*cure());else shield=guardTime();
  player.model.brace=1;auraSpell(col,i===2);effect(player,col,i===2?1.56:1.9);basic=Math.max(basic,.48)
 }
 
 function hitEnemy(e,mult,col){
 if(e.dead)return;timeFight(e);let crit=rand()<stats.crit,n=Math.round(stats.a*mult*(crit?1.85:1)*(.93+rand()*.14)*(e.elite?1+stats.boss:1));
 if(stats.drain&&S.hp<stats.h)S.hp=Math.min(stats.h,S.hp+Math.min(e.hp,n)*stats.drain);e.hp-=n;encounter(e,crit,mult>1?player.model.skill:-1);e.model.hit=1;e.angry=true;pop(e,(crit?'✦ ':'')+n,crit?'crit':'');impact(e,col,mult>1||crit);
-if(e.hp<=0){recordVictory(e);collect(e.i,1,+e.elite,S.arm,e.breed);e.hp=0;e.angry=false;e.dead=e.elite?34:8;let [g,o,v,ex]=award(e.i,e.elite,e.rank);log('+'+g+' золота'+(o?'  ·  +'+o+' руды':'')+(v?'  ·  +'+v+' душ':'')+'  ·  +'+ex+' XP');S.hp=Math.min(stats.h,S.hp+stats.h*.091);if(target===e){target=null;engaged=false;queued=-1}if(e.elite)toast('Элита повержена  ·  +2 камня душ');findRelic(e.elite);if(panel)drawPanel();save()}
+if(e.hp<=0){recordVictory(e);collect(e.i,1,+e.elite,S.arm,e.breed);e.hp=0;e.angry=false;e.dead=e.elite?34:8;let [g,o,v,ex]=award(e.i,e.elite,e.rank);log('+'+g+' золота'+(o?'  ·  +'+o+' руды':'')+(v?'  ·  +'+v+' душ':'')+'  ·  +'+ex+' XP');S.hp=Math.min(stats.h,S.hp+stats.h*recovery(e.i));if(target===e){target=null;engaged=false;queued=-1}if(e.elite)toast('Элита повержена  ·  +2 камня душ');findRelic(e.elite);if(panel)drawPanel();save()}
 return n}
 function heal(n){n=Math.floor(Math.min(stats.h-S.hp,n));if(zone===6)S.journal.epics[6]+=Math.max(0,n);S.hp+=n;pop(player,'+'+n,'green')}
 
@@ -2334,7 +2441,7 @@ let q=area(player.z);if(q!==zone){resetPace();zone=q;toast(zones[zone]);save()}
 }else{
 if(auto&&!target&&!pendingSwing&&player.model.attack<.32)target=nearest();
 if(target&&(engaged||auto)){
-let e=target,d=dist(player,e);if((auto||engaged)&&!drag&&performance.now()-lastLook>2400){
+let e=target,d=dist(player,e);if(!topView&&(auto||engaged)&&!drag&&performance.now()-lastLook>2400){
 let a=Math.atan2(player.x-e.x,player.z-e.z);
 if(tracked!==e){trackingSign=Math.sin(yaw-a)<0?-1:1;tracked=e}
 a+=trackingSign*clamp(1.5-d*.153,.15,1.22);yaw+=Math.atan2(Math.sin(a-yaw),Math.cos(a-yaw))*Math.min(1,dt*3.1)}
@@ -2353,19 +2460,29 @@ let mage=e.kind===5,reach=e.i===3?1.21:mage?7.7:e.kind===4?1.58:1.91;
 if(e.angry&&d<16){if(d<reach+.15)timeFight(e);threat=true;if(d>reach)active=moveTo(e,player.x,player.z,(e.slow>0?.38:1)*[0,2.1,2.99,2.15,3.21,1.58,2.38,1.77,3.58][e.kind],dt);else{
 turn(g,player.x-e.x,player.z-e.z,dt);e.cd-=dt;let wind=[0,.486,.334,.49,.394,.852,.468,.61,.61][e.kind];if(e.cd<=wind&&e.cd+dt>wind){m.attack=1;m.combo++}
 if(mage&&e.cd<=.26&&e.cd+dt>.26)bolt(m.glint?.getWorldPosition(V())||centerAt(e).add(V(0,.48,0)),centerAt(player),m.tone,.26,false,player);
-if(e.cd<0){e.cd=[0,1.63,1.47,1.67,1.34,2.36,2,2.32,1.89][e.kind];impact(player,mage?m.tone:shield>0?0x78beff:0xff8c52,false,e);let n=Math.round(Math.max(e.atk*.13,e.atk-stats.d)*(shield>0?.35:1));wounds+=n/stats.h;S.hp=Math.max(0,S.hp-n);player.model.hit=1;shake=.025;pop(player,'−'+n,'red');if(S.hp<=0){resetPace();revive=3;player.model.death=.05;target=goal=null;queued=-1;toast('Поражение · Возрождение через 3 с')}}}}
+if(e.cd<0){e.cd=strikeInterval[e.kind];impact(player,mage?m.tone:shield>0?0x78beff:0xff8c52,false,e);let n=Math.round(hitTaken(e)*(shield>0?.35:1));wounds+=n/stats.h;S.hp=Math.max(0,S.hp-n);player.model.hit=1;shake=.025;pop(player,'−'+n,'red');if(S.hp<=0){resetPace();revive=3;player.model.death=.05;target=goal=null;queued=-1;pendingSwing=rush=null;engaged=false;
+ const hunting=S.auto;S.auto=false;save();
+ toast(hunting?'Охота остановлена · Улучшите снаряжение и умения':'Поражение · Возрождение через 3 с')}}}}
 else e.angry=false
 }else e.angry=false;
 if(!e.angry&&!e.dead&&d<15){let a=Math.atan2(player.x-e.x,player.z-e.z)+.32*Math.sin(.64*t+m.phase);turn(g,Math.sin(a),Math.cos(a),dt*.18)}if(!e.angry&&!e.dead&&dist(e,{x:e.x0,z:e.z0})>.15)active=moveTo(e,e.x0,e.z0,1.46,dt);
 m.death=e.dead?(e.elite?34:8)-e.dead:0;g.visible=d<(e.elite?32:26)&&m.death<1.44;
 g.position.set(e.x,heightAt(e.x,e.z),e.z);if(g.visible)(m.imported?animateKnight:m.kind>=7?animateGuardian:m.kind>=4?animateBeast:animateActor)(m,t,dt,active)
 }
-if(!threat&&revive<=0)S.hp=Math.min(stats.h,S.hp+dt*stats.h*.042);
+if(!threat&&revive<=0)S.hp=Math.min(stats.h,S.hp+dt*stats.h*resting(zone));
 player.model.death=revive>0?Math.min(.75,3-revive):0;const py=heightAt(player.x,player.z);player.model.g.position.set(player.x,py,player.z);animateKnight(player.model,t,dt,moving);player.model.g.updateMatrixWorld(true);fxTick(dt);checkSwing(dt);atmosphere(t,dt);
 camYaw+=Math.atan2(Math.sin(yaw-camYaw),Math.cos(yaw-camYaw))*Math.min(1,dt*12);
-combatView+=((target&&dist(player,target)<5&&performance.now()-lastLook>2000?1:0)-combatView)*Math.min(1,dt*4);
-let focus=trackingSign*combatView*.76+.32*(1-combatView)*clamp((camera.aspect-.87)*1.9,0,1);
-let center=V(player.x+focus*Math.cos(camYaw),py+1.43-.253*combatView,player.z-focus*Math.sin(camYaw));camera.position.copy(center).add(V(Math.sin(camYaw)*zoom*Math.cos(pitch),zoom*Math.sin(pitch)+combatView*.91,Math.cos(camYaw)*zoom*Math.cos(pitch)));shake*=Math.exp(-dt*14);camera.position.y+=Math.sin(t*124)*shake;camera.position.x+=Math.cos(t*143)*shake*.7;for(let j=1;j<=7;j++){let f=j/7;let rock=heightAt(mix(center.x,camera.position.x,f),mix(center.z,camera.position.z,f));camera.position.y=Math.max(camera.position.y,center.y+(rock+1.07-center.y)/f)}camera.lookAt(center);let horizon=50-50*(camera.position.y-center.y)/(zoom*Math.cos(pitch))/Math.tan(camera.fov*PI/360);
+combatView+=((!topView&&target&&dist(player,target)<5&&performance.now()-lastLook>2000?1:0)-combatView)*Math.min(1,dt*4);
+let focus=topView?0:trackingSign*combatView*.76+.32*(1-combatView)*clamp((camera.aspect-.87)*1.9,0,1);
+const lookAhead=topView?1.22:0;
+let center=V(player.x+focus*Math.cos(camYaw)-lookAhead*Math.sin(camYaw),py+(topView?.92:1.43-.253*combatView),player.z-focus*Math.sin(camYaw)-lookAhead*Math.cos(camYaw));camera.position.copy(center).add(V(Math.sin(camYaw)*zoom*Math.cos(pitch),zoom*Math.sin(pitch)+combatView*.91,Math.cos(camYaw)*zoom*Math.cos(pitch)));shake*=Math.exp(-dt*14);camera.position.y+=Math.sin(t*124)*shake;camera.position.x+=Math.cos(t*143)*shake*.7;
+// Keep the full silhouette above intervening terrain, including on steep slopes.
+for(let j=1;j<=12;j++){
+ const f=j/12;
+ const rock=heightAt(mix(player.x,camera.position.x,f),mix(player.z,camera.position.z,f));
+ camera.position.y=Math.max(camera.position.y,py+.85+(rock-py-.12*(1-f))/f)
+}
+camera.lookAt(center);let horizon=50-50*(camera.position.y-center.y)/(zoom*Math.cos(pitch))/Math.tan(camera.fov*PI/360);
 $('sky').style.background='#'+scene.fog.color.getHexString();$('sky').style.setProperty('--height',Math.max(0,horizon-1)+'vh');camera.updateMatrixWorld();updateModels();weaponPath(dt);bladeLight.position.copy(V(0,S.arm?0:.86,0).applyMatrix4((S.arm===1?player.model.ranged.bow:S.arm===2?player.model.ranged.crystal:player.model.weapon).matrixWorld));bladeLight.color.copy(bladeHue.value);bladeLight.intensity=revive>0?0:1.28+.72*Math.sin(player.model.attack*PI)
 }
 
@@ -2495,9 +2612,20 @@ function travelTick(dt){
  pathDots.instanceMatrix.needsUpdate=true
  }else if(!goal)destination=-1
 }
+function dangerText(i){
+ const low=stats.bm<lands[i][7];
+ $('zoneSub').classList.toggle('danger',low&&destination<0);
+ return levelText(i)+(low?'  ·  БМ от '+fmt(lands[i][7]):'')
+}
+function trainingText(i){
+ const need=lands[i][7],n=order.indexOf(i);
+ const skill=[1,2,4,5,6,7,8,10,11,12][n],sharpen=[0,2,4,6,7,8,9,10,11,12][n];
+ const advice=S.skills.some((v,j)=>S.slots.includes(j)&&v<skill)||S.gear[0]<sharpen||stats.bm<need;
+ return '<div class="training'+(stats.bm<need?' danger':'')+'">'+zones[i]+' · БМ '+fmt(stats.bm)+' / '+fmt(need)+(advice&&n?'<small>Ориентир для охоты · заточка +'+sharpen+', умения ур. '+skill+(n>2?', металл из кузницы':'')+'</small>':'')+'</div>'
+}
 function guidance(){
  let title=lastSite>=0?sites[lastSite][2]:zones[zone];if($('zoneName').textContent!==title)$('zoneName').textContent=title;
- $('zoneSub').textContent=goal&&destination>=0?'◆ '+sites[destination][2]+' · '+Math.ceil(dist(player,pointOf(destination)))+' м':levelText(zone)
+ $('zoneSub').textContent=goal&&destination>=0?'◆ '+sites[destination][2]+' · '+Math.ceil(dist(player,pointOf(destination)))+' м':dangerText(zone)
 }
 const chart=document.createElement('canvas');chart.width=576;chart.height=4416;
 {
@@ -2521,7 +2649,7 @@ function worldPanel(){
  let i=selectedPlace,[x,z,name,j]=sites[i],cy=sites[4*j][1]-4;
  let top=cy-55;
  let pins=sites.slice(j*4,j*4+4).map(([a,b,n],k)=>'<button data-act="place '+(4*j+k)+'" class="pin '+(known(4*j+k)?'lit ':'')+(i===4*j+k?'focus':'')+'" style="left:'+((a+72)/144*100)+'%;top:'+((b-top)/110*100)+'%" title="'+n+'">'+(k+1)+'</button>').join('');
- return '<div class="between"><span>Открыто '+S.seen.length+' / '+sites.length+'</span><small>◆ Неизведанные места</small></div><div class="atlasNew"><div class="regions">'+order.map((k,l)=>'<button class="'+(k===j?'pick':'')+'" data-act="place '+(4*k)+'"><span>'+(k===zone?'✧ ':'')+zones[k]+'</span><small>'+lands[k][1]+'–'+lands[k][2]+'</small></button>').join('')+'</div><div><div class="atlasView local"><img src="'+chartURL+'" style="top:'+(-(top+952)/110*100)+'%;height:'+(1104/110*100)+'%">'+pins+(player.z>=top&&player.z<top+110?'<span class="you" style="left:'+((player.x+72)/144*100)+'%;top:'+((player.z-top)/110*100)+'%">▲</span>':'')+'</div><div class="places">'+sites.slice(j*4,j*4+4).map((p,k)=>'<button data-act="place '+(4*j+k)+'" class="'+(i===4*j+k?'pick':'')+'"><b class="'+(known(4*j+k)?'lit':'')+'">'+(k+1)+'</b>'+p[2]+'</button>').join('')+'</div></div></div><h3>'+name+' · '+Math.round(dist(player,{x,z}))+' м</h3><p>'+levelText(j)+' · от '+fmt(lands[j][7])+' БМ · '+sigils[j][0]+'</p><div class="bestiary">'+names[j].map((a,v)=>{let [lo,hi]=mobBand(j,v);return '<small>'+(v===names[j].length-1?'♛ ':'')+a+' · '+lo+(hi>lo?'–'+hi:'')+'</small>'}).join('')+'</div><p>'+(known(i)?'Телепорт доступен.':'Найдите золотой кристалл, чтобы открыть телепорт.')+'</p><div class="between">'+btn('journey '+i,'Проложить путь',true,'outline')+btn('portal '+i,'Телепорт',known(i))+'</div>'
+ return '<div class="between"><span>Открыто '+S.seen.length+' / '+sites.length+'</span><small>◆ Неизведанные места</small></div><div class="atlasNew"><div class="regions">'+order.map((k,l)=>'<button class="'+(k===j?'pick':'')+'" data-act="place '+(4*k)+'"><span>'+(k===zone?'✧ ':'')+zones[k]+'</span><small>'+lands[k][1]+'–'+lands[k][2]+'</small></button>').join('')+'</div><div><div class="atlasView local"><img src="'+chartURL+'" style="top:'+(-(top+952)/110*100)+'%;height:'+(1104/110*100)+'%">'+pins+(player.z>=top&&player.z<top+110?'<span class="you" style="left:'+((player.x+72)/144*100)+'%;top:'+((player.z-top)/110*100)+'%">▲</span>':'')+'</div><div class="places">'+sites.slice(j*4,j*4+4).map((p,k)=>'<button data-act="place '+(4*j+k)+'" class="'+(i===4*j+k?'pick':'')+'"><b class="'+(known(4*j+k)?'lit':'')+'">'+(k+1)+'</b>'+p[2]+'</button>').join('')+'</div></div></div><h3>'+name+' · '+Math.round(dist(player,{x,z}))+' м</h3><p>'+levelText(j)+' · '+sigils[j][0]+'</p>'+trainingText(j)+'<div class="bestiary">'+names[j].map((a,v)=>{let [lo,hi]=mobBand(j,v);return '<small>'+(v===names[j].length-1?'♛ ':'')+a+' · '+lo+(hi>lo?'–'+hi:'')+'</small>'}).join('')+'</div><p>'+(known(i)?'Телепорт доступен.':'Найдите золотой кристалл, чтобы открыть телепорт.')+'</p><div class="between">'+btn('journey '+i,'Проложить путь',true,'outline')+btn('portal '+i,'Телепорт',known(i))+'</div>'
 }
 
 let played=0,wounds=0,pace=S.historyZone===zone&&Array.isArray(S.history)?S.history.slice(-10):[],suggested=-1,quietUntil=S.snooze||0;
@@ -2542,9 +2670,9 @@ function recordVictory(e){
  const fast=pace.reduce((a,f)=>a+f.time,0)/10<=2.4;
  const safe=pace.reduce((a,f)=>a+f.damage,0)/10<=.1;
  const foe=zoneEnemy(northOf(zone),false);
- const dps=stats.a*(1+stats.crit+S.slots.reduce((a,n)=>a+power(n)/cooldown(n),0));
- const risk=Math.max(foe.atk*.13,foe.atk-stats.d)*foe.max/(1.65*dps*stats.h);
- if(!fast||!safe||risk>.47||S.hp<.55*stats.h){suggested=-1;$('advance').hidden=true;return}
+ const trial=forecast(foe,damageRate());
+ const risk=trial.risk;
+ if(!fast||!safe||stats.bm<lands[foe.i][7]||trial.net>.08||risk>.47||S.hp<.55*stats.h){suggested=-1;$('advance').hidden=true;return}
  if(suggested<0){
  suggested=northOf(zone);
  const button=$('nextZone');
@@ -2648,11 +2776,11 @@ $('purse').innerHTML=wallet();$('title').textContent=titles[panel];let content=$
 switch(panel){
 case 'bag':out=relicPanel();break;
 case 'gear':
-out='<div class="splash"><img src="'+art.hero+'"><div><strong>Каэль · ур. '+S.lvl+'</strong><p>'+arsenal[S.arm].role+'</p>Боевая мощь  '+fmt(stats.bm)+'</div></div><div class="data">'+['Атака','Здоровье','Защита','Шанс крита'].map((n,j)=>'<span>'+n+'<b>'+[stats.a,stats.h,stats.d,Math.round(stats.crit*100)+'%'][j]+'</b></span>').join('')+'</div>'+armInfo()+satchel()+cell()+'<h3 class="rank'+t+'">'+items[i]+' +'+lv+' · '+tiers[t]+'</h3><p>'+attributes[i]+' +'+((lv+t*5)*boost[i])+' от предмета. '+(lv<18?'Следующая заточка добавит ещё '+boost[i]+'. Шанс успеха 100%.':'Достигнут предел заточки.')+'</p>'+(lv<18?buy('gear',priceGear(i),'Заточить до +'+(lv+1)):'')+btn('tocraft','Перековать в кузнице',t<5,'outline wide');break;
+out='<div class="splash"><img src="'+art.hero+'"><div><strong>Каэль · ур. '+S.lvl+'</strong><p>'+arsenal[S.arm].role+'</p>Боевая мощь  '+fmt(stats.bm)+'</div></div><div class="data">'+['Атака','Здоровье','Защита','Шанс крита'].map((n,j)=>'<span>'+n+'<b>'+[stats.a,stats.h,stats.d,Math.round(stats.crit*100)+'%'][j]+'</b></span>').join('')+'</div>'+armInfo()+trainingText(zone)+satchel()+cell()+'<h3 class="rank'+t+'">'+items[i]+' +'+lv+' · '+tiers[t]+'</h3><p>'+attributes[i]+' +'+((lv+t*5)*boost[i])+' от предмета. '+(lv<18?'Следующая заточка добавит ещё '+boost[i]+'. Шанс успеха 100%.':'Достигнут предел заточки.')+'</p>'+(lv<18?buy('gear',priceGear(i),'Заточить до +'+(lv+1)):'')+btn('tocraft','Перековать в кузнице',t<5,'outline wide');break;
 case 'craft':
 out='<p>Выберите предмет. Новый металл даёт силу пяти заточек. Уровень заточки сохраняется. Руду и камни душ можно добыть в бою или купить на бирже.</p>'+cell()+'<h3>'+items[i]+' +'+lv+'</h3><p>'+tiers[t]+(t<5?' → '+tiers[t+1]+' · '+attributes[i]+' +'+boost[i]*5:' · Лучший металл')+'</p>'+(t<5?S.lvl>=forgeGate[t]?buy('craft',priceCraft(i),'Перековать'):'Откроется на уровне '+forgeGate[t]:'')+btn('togear','К снаряжению',true,'outline wide')+'<h3>Зелье охоты</h3><p>Сразу удваивает золото за следующие 30 побед, включая офлайн-охоту. Осталось побед с бонусом — '+S.tonic+'.</p>'+buy('tonic',[180,5,1],'Создать и выпить');break;
 case 'skills':
-let n=chosen,k=S.skills[n],desc=skills[n];out=armInfo()+'<p>Выберите слот и умение. Автоохота использует их слева направо по мере готовности. Повторный выбор меняет умения местами.</p>'+grid(S.slots,slot,'slot',true)+'<h3>Книга умений</h3>'+skills.map(([name,sec],j)=>'<button class="row '+(j===n?'selected':'')+'" data-act="pick '+j+'">'+icon(j,true)+'<div><strong>'+name+' · '+S.skills[j]+'</strong><small>'+cooldown(j)+' с · '+(j===2?'Лечение '+Math.round(31+3.5*S.skills[j])+'%':j===4?'Защита '+(4+.45*S.skills[j]).toFixed(1)+' с':Math.round(power(j)*100)+'% атаки')+'</small></div><small>'+(S.slots.includes(j)?'Слот '+(1+S.slots.indexOf(j)):'')+'</small></button>').join('')+'<p>'+desc[3]+'.</p>'+(k<15?buy('upskill',priceSkill(n),'Улучшить до '+(k+1)):'Умение на максимуме')+btn('assign','Назначить в слот '+(slot+1),S.slots[slot]!==n,'outline wide');break;
+let n=chosen,k=S.skills[n],desc=skills[n];out=armInfo()+trainingText(zone)+'<p>Выберите слот и умение. Автоохота использует их слева направо по мере готовности. Повторный выбор меняет умения местами.</p>'+grid(S.slots,slot,'slot',true)+'<h3>Книга умений</h3>'+skills.map(([name,sec],j)=>'<button class="row '+(j===n?'selected':'')+'" data-act="pick '+j+'">'+icon(j,true)+'<div><strong>'+name+' · '+S.skills[j]+'</strong><small>'+cooldown(j)+' с · '+(j===2?'Лечение '+Math.round(cure()*100)+'%':j===4?'Защита '+guardTime().toFixed(1)+' с':Math.round(power(j)*100)+'% атаки')+'</small></div><small>'+(S.slots.includes(j)?'Слот '+(1+S.slots.indexOf(j)):'')+'</small></button>').join('')+'<p>'+desc[3]+'.</p>'+(k<15?buy('upskill',priceSkill(n),'Улучшить до '+(k+1)):'Умение на максимуме')+btn('assign','Назначить в слот '+(slot+1),S.slots[slot]!==n,'outline wide');break;
 case 'transfer':out=transferPanel();break;
 case 'signs':out=collection();break;
 case 'dolls':
@@ -2661,8 +2789,8 @@ case 'market':restock();
 out='<p>Демо-биржа с вымышленными продавцами. Цены в золоте. Купленное снаряжение надевается сразу с сохранением заточки. Новые лоты каждые 10 минут.</p>'+S.stock.map(({i,t,p,ore,soul,sold},j)=>{let ok=ore||soul||S.tier[i]<t;return '<div class="row">'+icon(ore?13:soul?14:i)+'<div><strong class="rank'+(t||0)+'">'+(ore?'Руда ×20':soul?'Камни душ ×5':items[i])+'</strong><small>'+(t?tiers[t]+' · ':'')+['Арден','Вейла','Мор','Лис','Искра','Торн','Эйра'][j]+'</small>'+cost(p)+'</div>'+btn('buy '+j,sold?'Продано':ok?'Купить':'Уже есть',!sold&&ok&&S.gold>=p)+'</div>'}).join('');break;
 case 'map':out=worldPanel();break;
 case 'quest':out=logbook();break;
-case 'offline':let a=S.pending;out='<div class="splash"><img src="'+art.hero+'"><div><strong>'+Math.floor(a.s/3600)+' ч '+Math.floor(a.s%3600/60)+' мин '+a.s%60+' с</strong><p>'+zones[zone]+'</p></div></div><h3>Побеждено врагов — '+a.k+'</h3><p>Опыт +'+fmt(a.e)+'</p>'+cost(a.g,a.o,a.v)+'<p>'+sigils[zone][0]+' · +'+(Math.floor((S.journal.hunts[zone]+a.k)/5)-Math.floor(S.journal.hunts[zone]/5))+' оск.</p>'+(a.k?'':'<p>Мало времени или слишком сильные враги. Попробуйте более лёгкую зону.</p>')+btn('claimAll','Забрать всё',true,'gold wide')+btn('claim','Только добыча',true,'outline wide')+'<p>«Забрать всё» включает награды из журнала заданий.</p>';break;
-case 'help':out='<h3>Сумрачные земли</h3><p>Зажмите WASD или нажмите на землю, чтобы бежать. На телефоне используйте джойстик. Shift ускоряет бег. Удерживайте Alt для ходьбы. Вращайте камеру перетаскиванием, меняйте дистанцию колёсиком.</p><p>Z — меч, X — лук, C — посох. Сменить оружие также можно над панелью умений. Щёлкните по врагу или нажмите пробел для атаки. Клавиши 1–4 применяют умения, правая кнопка по умению открывает настройку.</p><p>Нажмите H для автоохоты в текущей зоне. Ручное движение остановит её. На карте (M) выберите точку и нажмите «Проложить путь». Герой сам побежит к цели. У золотых кристаллов открываются бесплатные телепорты. J открывает журнал с кнопкой «Забрать всё», N — знаки земель, P — перенос героя. Если переросли область более чем на два уровня, опыт за охоту постепенно уменьшается. B открывает комплекты, I — экипировку, K — умения. V скрывает интерфейс для съёмки. Esc возвращает его и закрывает окно.</p><h3>Следующая локация</h3><p>Если в последних 10 боях вы побеждаете обычных мобов в среднем за 2,4 секунды или быстрее и теряете в среднем не больше 10% здоровья, игра проверит, по силам ли вам следующая область. Кнопка над контрактом перенесёт вас туда, сохранив режим автоохоты. Нажмите ×, чтобы остаться. Всю область зачищать не нужно. Оранжевый ромб отмечает ветеранов, корона — элитных врагов.</p><h3>Знаки земель</h3><p>За охоту в каждой области вы находите осколки. Соберите знак клавишей N. Бонус сохранится при смене оружия. Парные знаки открывают дополнительные свойства. За задания из журнала J можно получить больше осколков.</p><h3>Когда вы уходите</h3><p>Оставьте автоохоту включённой. До восьми часов добычи рассчитываются при возвращении по силе героя и умениям против обычных врагов. Сохранение хранится в этом браузере по адресу игры.</p><p>'+(savable?'Автосохранение включено.':'Хранилище недоступно, прогресс только в этой сессии.')+'</p>';break
+case 'offline':let a=S.pending;out='<div class="splash"><img src="'+art.hero+'"><div><strong>'+Math.floor(a.s/3600)+' ч '+Math.floor(a.s%3600/60)+' мин '+a.s%60+' с</strong><p>'+zones[zone]+'</p></div></div><h3>Побеждено врагов — '+a.k+'</h3><p>Опыт +'+fmt(a.e)+'</p>'+cost(a.g,a.o,a.v)+'<p>'+sigils[zone][0]+' · +'+(Math.floor((S.journal.hunts[zone]+a.k)/5)-Math.floor(S.journal.hunts[zone]/5))+' оск.</p>'+(a.stopped?'<p>Охота остановлена. Улучшите снаряжение и умения или выберите более лёгкую область.</p>':a.k?'':'<p>Мало времени или слишком сильные враги. Попробуйте более лёгкую зону.</p>')+btn('claimAll','Забрать всё',true,'gold wide')+btn('claim','Только добыча',true,'outline wide')+'<p>«Забрать всё» включает награды из журнала заданий.</p>';break;
+case 'help':out='<h3>Сумрачные земли</h3><p>Зажмите WASD или нажмите на землю, чтобы бежать. На телефоне используйте джойстик. Shift ускоряет бег. Удерживайте Alt для ходьбы. Вращайте камеру перетаскиванием, меняйте дистанцию колёсиком или двумя пальцами. Кнопка 2.5D включает фиксированный вид сверху, кнопка 3D возвращает свободную камеру.</p><p>Z — меч, X — лук, C — посох. Сменить оружие также можно над панелью умений. Щёлкните по врагу или нажмите пробел для атаки. Клавиши 1–4 применяют умения, правая кнопка по умению открывает настройку.</p><p>Нажмите H для автоохоты в текущей зоне. Ручное движение остановит её. На карте (M) выберите точку и нажмите «Проложить путь». Герой сам побежит к цели. У золотых кристаллов открываются бесплатные телепорты. J открывает журнал с кнопкой «Забрать всё», N — знаки земель, P — перенос героя. Если переросли область более чем на два уровня, опыт за охоту постепенно уменьшается. B открывает комплекты, I — экипировку, K — умения. V скрывает интерфейс для съёмки. Esc возвращает его и закрывает окно.</p><h3>Следующая локация</h3><p>Если в последних 10 боях вы побеждаете обычных мобов в среднем за 2,4 секунды или быстрее и теряете в среднем не больше 10% здоровья, игра проверит, по силам ли вам следующая область. Кнопка над контрактом перенесёт вас туда, сохранив режим автоохоты. Нажмите ×, чтобы остаться. Всю область зачищать не нужно. Оранжевый ромб отмечает ветеранов, корона — элитных врагов.</p><h3>Знаки земель</h3><p>За охоту в каждой области вы находите осколки. Соберите знак клавишей N. Бонус сохранится при смене оружия. Парные знаки открывают дополнительные свойства. За задания из журнала J можно получить больше осколков.</p><h3>Когда вы уходите</h3><p>Оставьте автоохоту включённой. До восьми часов добычи рассчитываются при возвращении по силе героя и умениям против обычных врагов. Сохранение хранится в этом браузере по адресу игры.</p><p>'+(savable?'Автосохранение включено.':'Хранилище недоступно, прогресс только в этой сессии.')+'</p>';break
 }
 content.innerHTML=out;content.scrollTop=y}
 function openPanel(name){if(name==='quest')missionFocus=zone;if(name==='bag'&&S.newDrop>=0){category=relics[S.newDrop][2];S.newDrop=-1;save();hud()}if(name==='map')selectedPlace=destination>=0?destination:lastSite>=0?lastSite:zone*4;document.body.classList.remove('cinematic');if(S.pending)name='offline';panel=name;$('panel').classList.toggle('isMap',name==='map');$('cover').hidden=false;$('close').hidden=name==='offline';keys={};stick.x=stick.y=0;drag=null;$('content').scrollTop=0;drawPanel()}
@@ -2695,29 +2823,107 @@ $('quick').innerHTML=S.slots.map((n,i)=>'<button class="slot" title="'+skills[n]
 [...$('quick').children].forEach((b,i)=>{b.onclick=()=>manual(S.slots[i]);b.oncontextmenu=e=>{e.preventDefault();slot=i;chosen=S.slots[i];openPanel('skills')}})}
 $('hp').style.width=100*S.hp/stats.h+'%';$('hptext').textContent=(shield>0?'ЩИТ  ':'')+Math.ceil(S.hp)+' / '+stats.h;$('xp').style.width=100*S.xp/need()+'%';$('exptext').textContent='XP  '+S.xp+' / '+need();
 [...$('quick').children].forEach((b,i)=>{let c=cd[S.slots[i]],el=b.children[1];el.textContent=c?Math.ceil(c):'';el.style.background=c?'linear-gradient(0deg,#080914c9 '+100*c/cooldown(S.slots[i])+'%,transparent 0)':''});
-if(lastZone!==zone){lastZone=zone;$('zoneName').textContent=zones[zone];$('zoneSub').textContent=levelText(zone);$('sky').style.setProperty('--tint',['none','hue-rotate(-44deg) brightness(.8)','sepia(.77) hue-rotate(314deg) saturate(2)','none'][zone]||'none')}}
+if(lastZone!==zone){lastZone=zone;$('zoneName').textContent=zones[zone];$('zoneSub').textContent=dangerText(zone);$('sky').style.setProperty('--tint',['none','hue-rotate(-44deg) brightness(.8)','sepia(.77) hue-rotate(314deg) saturate(2)','none'][zone]||'none')}}
 function drawMap(){let c=$('radar').getContext('2d');c.clearRect(0,0,312,312);c.save();c.translate(156,156);c.rotate(camYaw);c.scale(4.6,4.6);c.translate(-player.x,-player.z);atlasPaint(c,true);for(let f of fires){c.fillStyle='#ffcd7e';c.fillRect(f.x-.33,f.z-.33,.66,.66)}
 for(let e of enemyList)if(!e.dead){c.fillStyle=e.elite?'#ffd764':e.rank===2?'#ff914d':'#ff6555';c.beginPath();c.arc(e.x,e.z,e.elite?.91:.62,0,PI*2);c.fill();c.strokeStyle='#301719';c.stroke()}
 c.restore();c.save();c.translate(156,156);c.rotate(camYaw-player.model.g.rotation.y);c.beginPath();c.moveTo(0,-16);c.lineTo(10,11);c.lineTo(0,7);c.lineTo(-10,11);c.closePath();c.fillStyle='#8ffaff';c.fill();c.strokeStyle='white';c.lineWidth=2;c.stroke();c.restore();
 $('north').style.left=50+50*Math.sin(camYaw)+'%';$('north').style.top='calc('+(50-50*Math.cos(camYaw))+'% - 8px)'}
 function labels(){let used=[];for(let e of enemyList.filter(e=>e.i===zone||e.label.style.display!=='none').sort((a,b)=>a===target?-1:b===target?1:dist(a,player)-dist(b,player))){let b=e.label,p=project(e,([0,2.38,1.85,2.45,1.39,2.53,1.74,2.45,2.62][e.kind])*e.size),show=!e.dead&&e.i===zone&&p.z<1&&p.z>0&&p.x>43&&p.x<innerWidth-67&&p.y>innerHeight*.19&&p.y<innerHeight*.84&&dist(e,player)<14&&(e===target||!used.some(u=>Math.abs(u.x-p.x)<153&&Math.abs(u.y-p.y)<46));b.style.display=show?'grid':'none';if(!show)continue;used.push(p);b.style.left=clamp(p.x,77,innerWidth-(innerWidth<620?136:111))+'px';b.style.top=p.y+'px';b.lastChild.firstChild.style.width=100*e.hp/e.max+'%';b.classList.toggle('selected',e===target)}}
 let canvas=$('scene'),ray=new T.Raycaster();
-canvas.oncontextmenu=e=>e.preventDefault();canvas.onpointerdown=e=>{if(drag)return;canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,a:yaw,p:pitch,id:e.pointerId}};
-canvas.onpointermove=e=>{if(!drag||e.pointerId!==drag.id)return;let x=e.clientX-drag.x,y=e.clientY-drag.y;if(Math.hypot(x,y)>4){drag.moved=true;yaw=drag.a-x*.006;pitch=clamp(drag.p+y*.004,.08,1.14);lastLook=performance.now()}};
-canvas.onpointerup=e=>{if(!drag||e.pointerId!==drag.id)return;let moved=drag.moved;drag=null;if(moved||e.button>0)return;
-let x=e.clientX,y=e.clientY;
+// Camera preferences are local to this device and independent of hero saves.
+const lensKey='veilbound.camera.v2',compactScreen=()=>innerWidth<760||innerHeight<580;
+let topView=false,orbitZoom=compactScreen()?9.3:6.65,orbitPitch=compactScreen()?.29:.128,orbitYaw=0,highZoom=compactScreen()?21.5:17.5;
+try{
+ const prefs=JSON.parse(localStorage.getItem(lensKey));
+ if(prefs){
+  topView=prefs.high===true;
+  if(Number.isFinite(prefs.distance))orbitZoom=clamp(prefs.distance,3.4,16);
+  if(Number.isFinite(prefs.tilt))orbitPitch=clamp(prefs.tilt,.08,1.14);
+  if(Number.isFinite(prefs.height))highZoom=clamp(prefs.height,10,27)
+ }
+}catch{}
+function rememberLens(){
+ if(topView)highZoom=zoom;else{orbitPitch=pitch;orbitZoom=zoom;orbitYaw=yaw}
+ try{localStorage.setItem(lensKey,JSON.stringify({high:topView,distance:orbitZoom,tilt:orbitPitch,height:highZoom}))}catch{}
+}
+function setDistance(n){
+ zoom=topView?clamp(n,10,27):clamp(n,3.4,16);
+ lastLook=performance.now()
+}
+function setView(high){
+ topView=high;
+ zoom=high?highZoom:orbitZoom;pitch=high?.91:orbitPitch;
+ yaw=camYaw=high?PI*.23:orbitYaw;combatView=0;lastLook=performance.now();
+ const button=$('lens');
+ button.textContent=high?'3D':'2.5D';
+ button.title=high?'Свободная камера 3D':'Вид сверху 2.5D';
+ button.setAttribute('aria-label',button.title);
+ scene.fog.density=high?.014:.029;
+ resize()
+}
+$('lens').onclick=()=>{resetTouch();rememberLens();setView(!topView);rememberLens()};
+const fingers=new Map();
+let pinchZoom=null;
+function resetTouch(){
+ fingers.clear();pinchZoom=null;drag=null
+}
+function span(){
+ const [a,b]=fingers.values();return Math.max(12,Math.hypot(a.x-b.x,a.y-b.y))
+}
+function startLook(id,point,moved){
+ drag={...point,a:yaw,p:pitch,id,moved}
+}
+canvas.oncontextmenu=e=>e.preventDefault();
+canvas.onpointerdown=e=>{
+ if(fingers.size>=2)return;
+ const pos={x:e.clientX,y:e.clientY};
+ canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,pos);
+ if(fingers.size===1)startLook(e.pointerId,pos,false);
+ else{pinchZoom={start:span(),zoom};drag.moved=true;lastLook=performance.now()}
+};
+canvas.onpointermove=e=>{
+ if(!fingers.has(e.pointerId))return;
+ fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinchZoom){setDistance(pinchZoom.zoom*pinchZoom.start/span());return}
+ if(!drag||e.pointerId!==drag.id)return;
+ const x=e.clientX-drag.x,y=e.clientY-drag.y;
+ if(Math.hypot(x,y)>5){
+  drag.moved=true;
+  if(!topView){yaw=drag.a-x*.006;pitch=clamp(drag.p+y*.004,.08,1.14);lastLook=performance.now()}
+ }
+};
+function releaseLook(e,cancel){
+ if(!fingers.delete(e.pointerId))return;
+ const tap=!cancel&&!pinchZoom&&drag&&!drag.moved&&e.button===0&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8;
+ if(!tap)rememberLens();
+ pinchZoom=null;drag=null;
+ // The remaining finger can orbit but cannot issue an attack or route.
+ if(fingers.size){const [id,pt]=fingers.entries().next().value;startLook(id,pt,true)}
+ if(tap)tapWorld(e.clientX,e.clientY)
+}
+canvas.onpointerup=e=>releaseLook(e,false);
+canvas.onpointercancel=canvas.onlostpointercapture=e=>releaseLook(e,true);
+canvas.onwheel=e=>{e.preventDefault();setDistance(zoom*Math.exp(clamp(e.deltaY*.0012,-.35,.35)));rememberLens()};
+function tapWorld(x,y){
+ // On touch devices the canvas receives both fingers even over nameplates.
+ for(const en of enemyList){
+  if(en.dead||en.i!==zone||en.label.style.display!=='grid')continue;
+  const rect=en.label.getBoundingClientRect();
+  if(x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom){aim(en);return}
+ }
+
+
 for(let en of enemyList)if(!en.dead&&en.i===zone){let a=project(en,0),b=project(en,([0,2.32,1.7,2.37,1.27,2.33,1.65,2.35,2.42][en.kind])*en.size);if(a.z<1&&y>=b.y-10&&y<a.y+3&&Math.abs(x-a.x)<Math.max(21,(a.y-b.y)*.34)){aim(en);return}}
 ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},camera);let hits=ray.intersectObject(floor,true);if(hits.length){let p=hits[0].point;goThere(p.x,p.z);if(goal)effect(p,0x93faff,.6)}};
-canvas.onpointercancel=()=>drag=null;canvas.onwheel=e=>zoom=clamp(zoom+e.deltaY*.008,2.85,11);
 const joy=$('joystick');joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);joy.onpointermove(e)};joy.onpointermove=e=>{if(!joy.hasPointerCapture(e.pointerId))return;let r=joy.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.max(28,Math.hypot(x,y));stick={x:x/d,y:y/d};joy.firstChild.style.translate=stick.x*28+'px '+stick.y*28+'px'};joy.onlostpointercapture=()=>{stick={x:0,y:0};joy.firstChild.style.translate='0'};
 function toggleHUD(){document.body.classList.toggle('cinematic');if(document.body.classList.contains('cinematic')){keys={};closePanel()}}
-window.onkeydown=e=>{if(e.ctrlKey||e.metaKey)return;if(e.code==='AltLeft')e.preventDefault();let k=e.code;if(k==='Escape'){document.body.classList.remove('cinematic');return closePanel()}if(panel)return;if(k==='KeyV'&&!e.repeat)return toggleHUD();if(k==='Space')e.preventDefault();keys[k]=1;if(e.repeat)return;if(['KeyZ','KeyX','KeyC'].includes(k))return swap(['KeyZ','KeyX','KeyC'].indexOf(k));let name=({KeyJ:'quest',KeyN:'signs',KeyP:'transfer',KeyB:'bag',KeyM:'map',KeyK:'skills',KeyI:'gear'})[k];if(name)openPanel(name);else if(k==='KeyH')setAuto(!S.auto);else if(k==='Space')manual(-1);else if(/^Digit[1234]$/.test(k))manual(S.slots[+k[5]-1])};window.onkeyup=e=>delete keys[e.code];window.onblur=()=>{keys={};drag=null};
-function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<.76?61:48;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(1.65,devicePixelRatio,Math.sqrt(2600000/innerWidth/innerHeight)));renderer.setSize(innerWidth,innerHeight,false);mirror.setSize(Math.ceil(renderer.domElement.width*.42),Math.ceil(renderer.domElement.height*.42))}
+window.onkeydown=e=>{if(e.ctrlKey||e.metaKey)return;if(e.code==='AltLeft')e.preventDefault();let k=e.code;if(k==='Escape'){document.body.classList.remove('cinematic');return closePanel()}if(panel)return;if(k==='KeyV'&&!e.repeat)return toggleHUD();if(k==='Space')e.preventDefault();keys[k]=1;if(e.repeat)return;if(['KeyZ','KeyX','KeyC'].includes(k))return swap(['KeyZ','KeyX','KeyC'].indexOf(k));let name=({KeyJ:'quest',KeyN:'signs',KeyP:'transfer',KeyB:'bag',KeyM:'map',KeyK:'skills',KeyI:'gear'})[k];if(name)openPanel(name);else if(k==='KeyH')setAuto(!S.auto);else if(k==='Space')manual(-1);else if(/^Digit[1234]$/.test(k))manual(S.slots[+k[5]-1])};window.onkeyup=e=>delete keys[e.code];window.onblur=()=>{keys={};resetTouch()};
+function resize(){camera.aspect=innerWidth/innerHeight;camera.fov=topView?(camera.aspect<.76?36:32):camera.aspect<.76?61:48;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(1.65,devicePixelRatio,Math.sqrt(2600000/innerWidth/innerHeight)));renderer.setSize(innerWidth,innerHeight,false);mirror.setSize(Math.ceil(renderer.domElement.width*.42),Math.ceil(renderer.domElement.height*.42))}
 let last=performance.now(),lastSave=0,lastHud=0;
 function frame(ms){requestAnimationFrame(frame);if(document.hidden)return;let dt=clamp((ms-last)/1000,0,.13);last=ms;tick(dt,ms*.001);travelTick(dt);renderWorld();labels();if(ms-lastHud>90){hud();drawMap();guidance();lastHud=ms}if(ms-lastSave>3000){if(panel==='market'&&Date.now()-S.lastRestock>600000)drawPanel();save();lastSave=ms}}
 window.addEventListener('pageshow',e=>{if(e.persisted&&!document.hidden){last=performance.now();returnLoot()}});
-window.onresize=resize;resize();returnLoot();checkLink();hud();requestAnimationFrame(frame);requestAnimationFrame(()=>requestAnimationFrame(()=>$('loading').style.opacity=0));
-document.addEventListener('visibilitychange',()=>{if(document.hidden){save();keys={};drag=null}else{last=performance.now();returnLoot()}});window.addEventListener('pagehide',()=>{if(!document.hidden)save()});
+window.onresize=()=>{resetTouch();resize()};setView(topView);returnLoot();checkLink();hud();requestAnimationFrame(frame);requestAnimationFrame(()=>requestAnimationFrame(()=>$('loading').style.opacity=0));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){save();keys={};resetTouch()}else{last=performance.now();returnLoot()}});window.addEventListener('pagehide',()=>{if(!document.hidden)save()});
 if(!savable)toast('Хранилище браузера недоступно');
 
 })().catch(e=>showBootError(e));</script></body></html>
