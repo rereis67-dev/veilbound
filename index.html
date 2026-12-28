@@ -1368,6 +1368,49 @@ button:not(.enemy,.pin):active{transition-duration:45ms}
 #where.arrival #zoneName{animation:landfall 2.65s ease-out}
 @keyframes landfall{0%{opacity:0;filter:blur(3px)}26%,52%{opacity:1;filter:drop-shadow(0 0 8px #ffbc57);color:#fff5c4}100%{filter:none}}
 @media(prefers-reduced-motion:reduce){#where.arrival #zoneName{animation:none}}
+
+#panel .school .upgradeTabs button{min-width:0;padding:3px 2px;font-size:clamp(11px,3vw,14px)}
+#panel .school .upgradeTabs button:nth-child(3){flex-grow:1.16}
+#panel .school .upgradeTabs button.pendingGrowth{color:#ffe3a2;position:relative}
+#panel .pendingGrowth:after{content:'';position:absolute;top:1px;right:3px;width:6px;height:6px;background:#ffcf78;box-shadow:0 0 6px #f99d40;border-radius:50%}
+.growth{font:14px Arial;color:#fff1da;font-variant-numeric:tabular-nums}
+.growthHead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;margin:14px 0 10px}
+.growthHead strong{color:#ffe0a2;font:18px Georgia}
+#panel .growth small{font:12px/1.28 Arial;color:#bfcede}
+.growthEst{display:flex;justify-content:space-between;margin-bottom:10px;padding:9px 11px;border-radius:14px;background:#060e1aa1;box-shadow:var(--inset)}
+.growthEst b{display:block;margin-top:3px;font-size:13px;white-space:nowrap}
+.growthEst .up,.growthInfo .earned{color:#87e9cd}
+.growthEst .down{color:#fda17e}
+.growthRow{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 37px 28px 37px;border-radius:16px;background:#080f1c66;border:1px solid #8296bb40;padding:6px 8px;margin-top:5px}
+#panel .growthRow>button:not(.growthPick){font:21px Arial;border-radius:50%;padding:0;height:37px;color:#ffe0a3;background:var(--blueFace);box-shadow:var(--blueEdge);border:1px solid #b48e5b99}
+#panel .growthRow>button:disabled{opacity:.39}
+#panel .growthRow.viewed{border-color:var(--glow);background:linear-gradient(95deg,color-mix(in srgb,var(--glow) 12%,transparent),#0c192b)}
+#panel .growthRow b{text-align:center;color:var(--glow);font-size:17px}
+#panel .growth .growthPick,#panel .growth .growthPick[aria-pressed]{display:flex;text-align:left;align-items:center;justify-content:start;gap:10px;padding:0 8px 0 0;background:none;color:#fff4df;box-shadow:none;border:none;font:bold 15px Arial;border-radius:10px}
+.growthPick .skill{width:40px;height:40px;border-radius:12px;box-shadow:0 0 0 1px #af966990}
+.growthPick span{flex:1}
+#panel .growthPick small{display:block;margin:3px 0}
+.growthPick span>i{display:flex;gap:3px;max-width:150px}
+.growthPick em{background:#425067;height:4px;border-radius:6px;flex:1}
+.growthPick em:nth-child(4){margin-right:3px}
+.growthPick em.lit{background:var(--glow);box-shadow:0 0 4px color-mix(in srgb,var(--glow) 45%,transparent)}
+.growthInfo{margin:12px 0;padding:0 5px;line-height:1.28;font-size:13px;color:#c8d4e6}
+.growthInfo strong{font:17px Georgia;color:var(--glow)}
+.growthInfo div{display:flex;gap:9px;margin-top:7px;align-items:baseline}
+.growthInfo b{flex:none;width:21px;border:1px solid #b0bedb5c;text-align:center;border-radius:50%;line-height:19px}
+.growthInfo .earned b{border-color:currentColor}
+.growthLock{margin-bottom:8px;color:#fdd08c}
+.growthOps{display:grid;grid-template-columns:2fr 3fr;gap:8px;margin-bottom:8px}
+#panel .growthOps button{height:42px}
+@media(max-width:380px){
+.growthRow{padding:6px;grid-template-columns:minmax(0,1fr) 34px 25px 34px}
+#panel .growth .growthPick{gap:6px}
+.growthPick .skill{height:30px;width:30px}
+#panel .growthPick small{font-size:11px}
+.growthEst{flex-wrap:wrap;gap:6px}
+.growthEst b{font-size:11px}
+}
+.growthInfo{min-height:94px}
 </style></head>
 <body><div id="loading"><h1>VEILBOUND</h1><div id="loadtext">Сумрачные земли · Загружаем мир…</div></div>
 <div id="sky"></div><canvas id="scene"></canvas><div id="shade"></div><div id="labels"></div>
@@ -3420,7 +3463,7 @@ function passives(){
  let r=S.journal.ranks,match=sets.map(([a,b])=>Number(!!r[a]&&!!r[b]));
  return {hp:45*r[3]+130*match[0],def:5*r[0],attack:16*r[8],amp:.08*match[2],bonus:.06*r[5],boss:.09*r[9],crit:.01*r[1],drain:.01*r[6]+.03*match[3],spell:.03*r[4],cdr:(2*r[2]+2*r[7]+4*match[1]+5*match[4]),bm:r.reduce((n,k)=>n+k*24,0)+match.reduce((a,b)=>a+60*b,0)}
 }
-const cooldown=(n,w=S.arm,s=stats)=>Math.round((n<6?arsenal[w].list[n][1]:[8,12,18][n-6])*(100-s.cdr))/100;
+const cooldown=(n,w=S.arm,s=stats)=>Math.round((n<6?arsenal[w].list[n][1]:[8,12,18][n-6])*(100-s.cdr)*(s.growth?.[3]>=8&&n===S.books[w].slots[0]?.8:1))/100;
 function collect(i,count,elite=0,weapon=-1,breed=-1){
  let j=S.journal,base=j.hunts[i];j.hunts[i]+=count;j.lords[i]+=elite;
  if(weapon>=0)j.weapons[weapon]+=count;
@@ -5624,6 +5667,15 @@ function canGrowDoll(i){
 const tonicLevel=37,tonicPrice=[9500,18,5];
 const goldBonus=base=>base+(S.tonic>0?1:0);
 let S=initial(),savable=true;try{const raw=localStorage.getItem(key);if(raw)Object.assign(S,JSON.parse(raw));else S.starting=true}catch{savable=false;S.starting=true}
+// Scores are earned by level, never by a repeatable claim. Each weapon has its own allocation.
+const growthBudget=level=>level<10?0:Math.min(16,Math.floor(level/5));
+const growthUsed=row=>row.reduce((n,v)=>n+v,0);
+const validGrowth=(rows,level)=>Array.isArray(rows)&&rows.length===3&&rows.every(row=>
+ Array.isArray(row)&&row.length===4&&row.every(v=>Number.isInteger(v)&&v>=0&&v<=8)&&growthUsed(row)<=growthBudget(level));
+const emptyGrowth=()=>[0,0,0,0];
+if(!validGrowth(S.growth,S.lvl))S.growth=Array.from({length:3},emptyGrowth);
+const spareGrowth=()=>growthBudget(S.lvl)-growthUsed(S.growth[S.arm]);
+
 const gradeLevel=[1,9,21,37,53,69],gradeBase=[0,5,10,16,21,27],enchantCap=[0,4,7,10,13,18];
 const pieceBase=(k,t)=>!t&&k<3?1:gradeBase[t];
 const availableGrade=()=>gradeLevel.reduce((g,min,i)=>S.lvl>=min?i:g,0);
@@ -5688,9 +5740,10 @@ function fightsLeft(){
 }
 let zone=area(player.z),target=null,engaged=false,goal=null,cd=cooldowns[S.arm],basic=0,shield=0,revive=0,now=0,keys={},yaw=0,pitch=.128,zoom=6.65,camYaw=0,stick={x:0,y:0},queued=-1,stats,enemyList=[],offline=false;
 // Calculate both the actual build and fitting-room previews without equipping items.
-function buildStats(weapon=S.arm,kind=S.loadout.coat){
+function buildStats(weapon=S.arm,kind=S.loadout.coat,growth=S.growth[weapon]){
+ const [might,agility,stamina,mind]=growth;
  const album=albumPower(),bonus=traitBonus(weapon),buffs=passives(),cb=classBuffs(weapon,kind),coat=cb.coat;
- coat.dodge+=bonus.dodge;cb.critPower+=bonus.critPower/100;
+ coat.dodge+=bonus.dodge;cb.critPower+=bonus.critPower/100+.015*agility;
  let a=32+S.lvl*4+boost[0]*piecePower(storedPiece(weapon),weapon);
  let h=505+S.lvl*35+coat.hp,d=5+S.lvl*2+coat.guard;
  for(let i=2;i<S.gear.length;i++){
@@ -5702,23 +5755,23 @@ function buildStats(weapon=S.arm,kind=S.loadout.coat){
  if(setParts(1)>=2)h=Math.round(h*1.12);
  if(setParts(1)===4)d+=15;
 
- a=Math.round((a+buffs.attack)*(1+buffs.amp+bonus.attack/100)*(1+(dollPercent(0,dollRank(0))/100))*(weapon===0?1.1:1)*(1+cb.atk+album[0]/100));
- d=Math.round((d+buffs.def)*(1+cb.def+(bonus.def+album[3])/100));h=Math.round((h+buffs.hp)*(1+cb.hp+(bonus.hp+album[2])/100));
- const crit=Math.min(.85,Math.min(.45,.1+.004*S.lvl)+(weapon===1?.15:0)+(setParts(2)>=2?.08:0)+buffs.crit+cb.crit+bonus.crit/100);
- const cdr=Math.min(45,buffs.cdr+cb.cdr+bonus.cdr+album[4]),spell=buffs.spell+cb.spell+(bonus.spell+album[1])/100;
+ a=Math.round((a+buffs.attack)*(1+buffs.amp+bonus.attack/100)*(1+(dollPercent(0,dollRank(0))/100))*(weapon===0?1.1:1)*(1+cb.atk+album[0]/100)*(1+.01*might));
+ d=Math.round((d+buffs.def)*(1+cb.def+(bonus.def+album[3])/100));h=Math.round((h+buffs.hp)*(1+cb.hp+(bonus.hp+album[2])/100)*(1+.0125*stamina));
+ const crit=Math.min(.85,Math.min(.45,.1+.004*S.lvl)+(weapon===1?.15:0)+(setParts(2)>=2?.08:0)+buffs.crit+cb.crit+bonus.crit/100+(agility>=4?.03:0));
+ const cdr=Math.min(45,buffs.cdr+cb.cdr+bonus.cdr+album[4]+(mind>=4?3:0)),spell=.01*mind+buffs.spell+cb.spell+(bonus.spell+album[1])/100;
  // Rate extra critical damage, skill effects and avoidance on the same scale as flat stats.
  const sustain=1+(.65*(coat.phys+coat.dodge*(1-coat.phys/100))+.35*coat.magic)/100;
  const offense=1+crit*(cb.critPower-1)*.45+spell*.42+cdr*.0025;
  const bm=Math.floor(buffs.bm+cb.bm+a*6*offense+(h*.52+d*8)*sustain+S.books[weapon].skills.reduce((x,y,n)=>x+(skillReady(n,weapon)?y:0),0)*10+S.books[weapon].traits.reduce((a,b)=>a+b,0)*18+S.dolls.reduce((x,y)=>x+y,0)*18);
- return {a,h,d,coat,crit,critPower:cb.critPower,xp:cb.xp,cdr,drain:buffs.drain+cb.drain+bonus.drain/100,spell,bm,
+ return {a,h,d,coat,crit,growth,critPower:cb.critPower,xp:cb.xp,cdr,drain:buffs.drain+cb.drain+bonus.drain/100,spell,bm,
   bonus:buffs.bonus+cb.bonus+(dollPercent(1,dollRank(1))/100)+(setParts(2)===4?.35:0),
-  boss:cb.boss+buffs.boss+(dollPercent(2,dollRank(2))/100)+(setParts(0)===4?.25:0)}
+  boss:(might>=4?.08:0)+cb.boss+buffs.boss+(dollPercent(2,dollRank(2))/100)+(setParts(0)===4?.25:0)}
 }
 function recalc(){stats=buildStats();S.hp=Math.min(S.hp,stats.h)}
 recalc();applyLook();if(S.hp<=0)S.hp=stats.h;
 function save(){if(restoring||trial)return;S.historyZone=zone;S.historySite=huntSite;S.history=pace;S.snooze=quietUntil;S.x=player.x;S.z=player.z;S.time=Date.now();try{localStorage.setItem(key,JSON.stringify(S))}catch{savable=false}}
 function money(g,o,v){S.gold+=g;S.ore+=o;S.soul+=v}
-function xp(n){S.xp+=n;while(S.xp>=need()){S.xp-=need();S.lvl++;openSkills();recalc();S.hp=stats.h;if(!offline){celebrateLevel();toast('Ур. '+S.lvl+(amuletRanks.some(r=>r.level===S.lvl)?' · Доступен новый ранг амулетов':learnAt.includes(S.lvl)?' · Откройте умения [K]':' · Новый уровень'))}}}
+function xp(n){S.xp+=n;while(S.xp>=need()){S.xp-=need();S.lvl++;openSkills();recalc();S.hp=stats.h;if(!offline){celebrateLevel();toast('Ур. '+S.lvl+(S.lvl===10?' · 2 очка в разделе «Умения → Развитие»':amuletRanks.some(r=>r.level===S.lvl)?' · Доступен новый ранг амулетов':learnAt.includes(S.lvl)?' · Откройте умения [K]':' · Новый уровень'))}}}
 function zoneEnemy(i,elite){return {i,max:lands[i][3]*(elite?3.05:1),atk:lands[i][4]*(elite?1.37:1),name:elite?bosses[i]:monsters[i],level:lands[i][elite?2:1]}}
 const species=names.map(a=>a.slice(0,-1));
 function packPoints(i){
@@ -5807,10 +5860,10 @@ const updateModels=()=>{for(let m of models.children)if(m.visible)m.updateMatrix
 function award(i,elite,rank=0,level=lands[i][2]){let mult=elite?5:1+rank*.25,g=Math.floor((lands[i][6]+rand()*9)*(1+goldBonus(stats.bonus))*mult),o=elite?4+(i%3):rand()<.46?1+(i%3):0,v=elite?2:rand()<.082?1:0,e=huntXP(i,mult,level);if(S.tonic>0)S.tonic--;S.kills++;if(elite)S.elites++;money(g,o,v);xp(e);return [g,o,v,e]}
 // Expected damage of a sustained rotation. Casting replaces a normal attack.
 const strikeInterval=[0,1.63,1.47,1.67,1.34,2.36,2,2.32,1.89];
-const recovery=i=>i===3?.045:i===0?.055:.035;
+const recovery=i=>(i===3?.045:i===0?.055:.035)+(stats.growth[2]>=4?.015:0);
 const resting=i=>i===3?.024:i===0?.029:.022;
 const cure=()=>Math.min(.77,.18+.044*S.skills[2]);
-const guardTime=()=>3+.52*S.skills[4];
+const guardTime=()=>3+.52*S.skills[4]+(stats.growth[2]>=8?2:0);
 function incomingHit(foe,mode='expected'){
  const c=stats.coat,mage=foe.kind===5,dodge=mage?0:c.dodge/100;
  if(mode==='live'&&dodge&&rand()<dodge)return 0;
@@ -5845,7 +5898,9 @@ function forecast(foe,rate){
   if(pathOf()[9]==='ice')extra+=scale*stats.h*(.06+.03*(n-6));
   if(pathOf()[9]==='storm')extra+=scale*stats.a*power(n)*(.06+.02*(n-6))
  }
- const drain=foe.max*stats.drain+siphon+extra;
+ // Approximate the share of total offline damage dealt by critical hits.
+ const criticalShare=stats.crit*stats.critPower/(1+stats.crit*(stats.critPower-1));
+ const drain=foe.max*(stats.drain+(stats.growth[1]>=8?.04*criticalShare:0))+siphon+extra;
  const risk=Math.max(0,loss-drain)/stats.h;
  return {time:span,risk,net:risk-healing-recovery(foe.i)-resting(foe.i)*2.2}
 }
@@ -6594,6 +6649,13 @@ function checkSwing(dt){
  if(i>=6&&pathOf()?.[9]==='crush'&&S.hp<stats.h*.5)mult*=1.35;
  combatCue('impact',i,v);
  const damage=hitEnemy(v,mult,col,i===8&&pathOf()?.[9]==='snipe');
+ if(i<0&&damage&&stats.growth[0]>=8){
+  const secondary=nearby(v,3).find(e=>e.angry&&canFight(e));
+  if(secondary){
+   bolt(centerAt(v),centerAt(secondary),0xffbb62,.105,false);
+   hitEnemy(secondary,.4,0xffbb62)
+  }
+ }
  if(i>=6)careerHit(v,i,mult,col,damage,chain);
  for(let e of also)hitEnemy(e,mult,col);
  if(i===0){v.slow=arm===1?4:3}
@@ -6630,7 +6692,8 @@ function cast(i){
 
 function hitEnemy(e,mult,col,forcedCrit=false,dot=false){
 if(e.dead||!canFight(e))return 0;if(e.trial&&trial.armor>0)mult*=.25;timeFight(e);let crit=forcedCrit||rand()<stats.crit,n=Math.round(stats.a*mult*dealtFactor(e)*(crit?stats.critPower:1)*(.93+rand()*.14)*(e.elite?1+stats.boss:1));
-if(stats.drain&&S.hp<stats.h)S.hp=Math.min(stats.h,S.hp+Math.min(e.hp,n)*stats.drain);e.hp-=n;if(!e.trial)encounter(e,crit,mult>1?player.model.skill:-1);e.model.hit=1;e.angry=true;pop(e,(crit?'✦ ':'')+n,crit?'crit':'');impact(e,col,mult>1||crit,player,crit,dot?'fire':fxFamily(player.model.skill));
+const leech=stats.drain+(crit&&stats.growth[1]>=8?.04:0);
+if(leech&&S.hp<stats.h)S.hp=Math.min(stats.h,S.hp+Math.min(e.hp,n)*leech);e.hp-=n;if(!e.trial)encounter(e,crit,mult>1?player.model.skill:-1);e.model.hit=1;e.angry=true;pop(e,(crit?'✦ ':'')+n,crit?'crit':'');impact(e,col,mult>1||crit,player,crit,dot?'fire':fxFamily(player.model.skill));
 if(crit&&!dot){punch(e);combatCue('critical',player.model.skill,e)}
 if(e.hp<=0)creatureCue(e,true);
 if(e.hp<=0&&e.trial){e.hp=0;e.dead=34;target=null;engaged=false;return n}
@@ -7213,6 +7276,7 @@ function validateHero(data){
  check(arr(a.tier,8,5)&&arr(a.gear,8,18)&&arr(a.dolls,dolls.length,amuletRanks.length)&&arr(a.seen,null,39)&&arr(a.found,null,11));
  check(Array.isArray(a.worn)&&a.worn.length===4&&a.worn.every((v,n)=>v===-1||a.found.includes(v)&&v%4===n));
  check(Array.isArray(a.books)&&a.books.length===3&&a.books.every((b,w)=>validBook(b,w,arr,valid)));
+ if(a.growth!==undefined)check(validGrowth(a.growth,a.lvl));
  if(a.origin!==undefined)check(valid(a.origin,2));
  if(a.starting!==undefined)check(a.starting===false);
  validateAlbum(a,check,valid,arr);validateLoadout(a,check,valid,arr);let j=a.journal;j.epics??=zeroes();check(arr(j.ranks,10,5)&&arr(j.badges,null,5)&&arr(j.weapons,3));for(let k of ['hunts','lords','traces','tasks','shards','epics'])check(arr(j[k],10));
@@ -7323,10 +7387,64 @@ function professionPanel(){
  (blocked?invRestriction(blocked):'')+btn('promote '+branchPreview,(fee?'Сменить · '+fmt(fee)+' зол.':'Выбрать · '+p[0]),!blocked&&S.gold>=fee,'gold wide'))+
  (fee?'<small>При смене ветки ранги её умений сохраняются до возвращения.</small>':'')
 }
+let growthDraft=null,growthFocus=0,growthStatus='',growthLevel=0;
+function growthInfo(){
+ return [
+  ['Сила','Атака +1%','Урон по элите и хранителям +8%.','Обычная атака задевает ещё одного атакующего врага в 3 м от цели с силой 40%.',0,'#ffac6f'],
+  ['Ловкость','Крит. урон +1,5 п. п.','Шанс крита +3 п. п. Максимум 85%.','Критические удары возвращают 4% нанесённого урона в виде HP.',3,'#8bdeb4'],
+  ['Стойкость','Здоровье +1,25%','После победы дополнительно восстанавливается 1,5% максимальных HP.','Защитное умение «'+skills[4][0]+'» действует на 2 секунды дольше. Требуется изучить умение.',2,'#92caff'],
+  ['Разум','Урон умений +1%','Перезарядка −3 п. п. Предел сокращения — 45%.','Откат первого слота сокращается ещё на 20%. Сейчас это «'+skills[S.slots[0]][0]+'».',1,'#d2adff']
+ ]
+}
+function growthPanel(){
+ const row=S.growth[S.arm],draft=growthDraft??=[...row],max=growthBudget(S.lvl),left=max-growthUsed(draft);
+ const next=max===16?'Все очки получены':max?'Следующее на ур. '+5*(max+1):'Первые 2 очка на ур. 10';
+ const list=growthInfo(),focus=list[growthFocus],preview=buildStats(S.arm,S.loadout.coat,draft);
+ const changed=draft.some((n,i)=>row[i]!==n);
+ growthStatus=changeBlock();growthLevel=S.lvl;
+ const line=(l,from,to)=>'<div><small>'+l+'</small><b>'+fmt(from)+(from!==to?'<span class="'+(to>from?'up':'down')+'"> → '+fmt(to)+'</span>':'')+'</b></div>';
+ const cards=list.map(([name,per,,,art,hue],i)=>{
+  const n=draft[i];
+  const step=(add,sym,active)=>'<button data-act="grow'+add+' '+i+'" aria-label="'+(sym==='+'?'Увеличить':'Уменьшить')+' · '+name+'" '+(active?'':'disabled')+'>'+sym+'</button>';
+  return '<div class="growthRow '+(growthFocus===i?'viewed':'')+'" style="--glow:'+hue+'">'+
+  '<button class="growthPick" data-act="growView '+i+'" aria-pressed="'+(growthFocus===i)+'">'+icon(art,true)+'<span>'+name+'<small>'+per+'</small><i>'+
+  Array.from({length:8},(_,j)=>'<em class="'+(n>j?'lit':'')+'"></em>').join('')+'</i></span></button>'+
+  step('Less','−',n>0)+'<b>'+n+'</b>'+step('More','+',n<8&&left>0)+'</div>'
+ }).join('');
+ const gate=(n)=>'<div class="'+(draft[growthFocus]>=n?'earned':'')+'"><b>'+n+'</b><span>'+focus[n===4?2:3]+'</span></div>';
+ return '<section class="growth"><div class="growthHead"><strong>Свободно '+left+' из '+max+'</strong><small>'+next+'</small></div>'+
+ '<div class="growthEst">'+line('БМ',stats.bm,preview.bm)+line('HP',stats.h,preview.h)+line('Урон/с',Math.round(damageRate()),Math.round(damageRate(S.arm,preview)))+'</div>'+
+ cards+'<div class="growthInfo" style="--glow:'+focus[5]+'"><strong>'+focus[0]+' · бонусы за очки</strong>'+gate(4)+gate(8)+'</div>'+
+ (changed&&growthStatus?'<div class="growthLock">'+growthStatus+'</div>':'')+
+ '<div class="growthOps">'+btn('growReset','Сбросить',growthUsed(draft)>0,'outline')+btn('growApply','Применить',changed&&!growthStatus,'gold')+'</div>'+
+ '<small>За каждое очко действует указанный бонус. Для каждого оружия свой набор. Перераспределение бесплатно вне боя.</small></section>'
+}
+function growthAction(op,i){
+ if(schoolTab!==3||!growthDraft)return false;
+ const row=growthDraft;
+ if(op==='growApply'){
+  const blocked=changeBlock();if(blocked){toast(blocked);drawPanel();return true}
+  const next=S.growth.slice();next[S.arm]=row.slice();
+  if(!validGrowth(next,S.lvl))return true;
+  const health=S.hp/stats.h;
+  S.growth=next;recalc();
+  // Preserve the proportion of health without granting a free heal on resets.
+  S.hp=health*stats.h;
+  for(let n=0;n<cd.length;n++)cd[n]=Math.min(cd[n],cooldown(n));
+  prevHUD='';save();hud();play(3);toast('Характеристики сохранены · '+arsenal[S.arm].name)
+ }else if(op==='growReset')growthDraft=emptyGrowth();
+ else if(['growView','growLess','growMore'].includes(op)&&Number.isInteger(i)&&i>=0&&i<4){
+  growthFocus=i;
+  if(op==='growLess'&&row[i]>0)row[i]--;
+  if(op==='growMore'&&row[i]<8&&growthUsed(row)<growthBudget(S.lvl))row[i]++
+ }else return false;
+ drawPanel();return true
+}
+
 function skillPanel(){
  return '<div class="school"><div class="kitHead">'+classTitle()+'<small>'+arsenal[S.arm].name+' · ур. '+S.lvl+'</small></div>'+
- '<nav class="upgradeTabs">'+['Активные','Пассивные','Профессия'+(needsPath()?' ◆':'')].map((name,i)=>'<button data-act="school '+i+'" aria-pressed="'+(schoolTab===i)+'">'+name+'</button>').join('')+'</nav>'+
- [abilityPanel,traitPanel,professionPanel][schoolTab]()+'</div>'
+ '<nav class="upgradeTabs">'+['Активные','Пассивные','Профессия','Развитие'].map((name,i)=>'<button class="'+((i===2&&needsPath()||i===3&&spareGrowth())?'pendingGrowth':'')+'" data-act="school '+i+'" aria-pressed="'+(schoolTab===i)+'">'+name+'</button>').join('')+'</nav>'+
+ [abilityPanel,traitPanel,professionPanel,growthPanel][schoolTab]()+'</div>'
 }
 function careerAction(op,j){
  if(panel==='start'){
@@ -7336,7 +7454,8 @@ function careerAction(op,j){
  }
  if(panel!=='skills')return false;
  const b=S.books[S.arm];
- if(op==='school')schoolTab=j;
+ if(op.startsWith('grow'))return growthAction(op,j);
+ if(op==='school'){schoolTab=j;if(j!==3)growthDraft=null}
  else if(op==='slot'){slot=j;chosen=S.slots[j]}
  else if(op==='pick')chosen=j;
  else if(op==='branch')branchPreview=j;
@@ -7596,7 +7715,7 @@ function openPanel(name,fromBar=false){
  setMenu(false);if(gradeDialog.open)gradeDialog.close();hidePart();
  if(name==='market'){materialTab=false;materialZone=order.filter(i=>soldPart(3*i)).at(-1)??order[0]}
  if(S.starting&&!(name==='transfer'&&incoming))name='start';
- if(name==='skills'){branchPreview=Math.max(0,S.books[S.arm].path);if(!fromBar&&needsPath()&&panel!=='skills')schoolTab=2}
+ if(name==='skills'){growthDraft=null;branchPreview=Math.max(0,S.books[S.arm].path);if(!fromBar&&needsPath()&&panel!=='skills')schoolTab=2}
  $('panel').classList.toggle('inFunds',name==='funds');$('panel').classList.toggle('choosing',name==='start');$('cover').classList.toggle('choosing',name==='start');
  if(name==='gear'){invReset();invFilter=1;invBagOpen=false}
  if(name==='craft'){forgeMode=0;
@@ -7662,6 +7781,7 @@ function hud(){
  }
  if(panel==='dolls'||panel==='gear')refreshAmuletOffer();
  if(partOrder)refreshTrade();
+ if(panel==='skills'&&schoolTab===3&&(growthLevel!==S.lvl||growthStatus!==changeBlock()))drawPanel();
  if(panel==='skills'&&schoolTab===2&&promotionBlock!==changeBlock())drawPanel();
  if(panel==='gear'&&invPick){
   const progress=$('levelSummary');
@@ -7675,7 +7795,7 @@ if(id!==prevHUD){prevHUD=id;document.querySelector('[data-panel=craft]').classLi
 const hunting=trial?trial.auto:S.auto;$('auto').className=hunting?'on':'';$('auto').innerHTML=svg(hunting?'pause':'play')+(hunting?'Стоп':trial?'Автобой':'Автоохота');$('auto').title=(hunting?'Остановить автоохоту':'Начать автоохоту')+' · H';$('auto').setAttribute('aria-label',$('auto').title);$('auto').setAttribute('aria-pressed',String(hunting));
 $('quest').innerHTML=svg('scroll')+'<span>'+huntHint()+'</span>';$('quest').title='Задания · J';$('quest').setAttribute('aria-label','Задания. '+huntHint());
 $('quick').innerHTML=S.slots.map(quickSkill).join('');
-const promote=needsPath();$('side').classList.toggle('promote',promote);$('side').querySelector('[data-panel=skills]').classList.toggle('classReady',promote);
+const promote=needsPath();$('side').classList.toggle('promote',promote);$('side').querySelector('[data-panel=skills]').classList.toggle('classReady',promote||spareGrowth()>0);
 [...$('quick').children].forEach((b,i)=>{b.onclick=()=>manual(S.slots[i]);b.oncontextmenu=e=>{e.preventDefault();schoolTab=0;slot=i;chosen=S.slots[i];openPanel('skills',true)}})}
 $('hp').style.width=100*S.hp/stats.h+'%';$('hptext').textContent=(shield>0?'ЩИТ  ':'')+Math.ceil(S.hp)+' / '+stats.h;$('xp').style.width=100*S.xp/need()+'%';$('exptext').textContent='XP  '+(S.lvl>65?xpPercent():S.xp+' / '+need());
 [...$('quick').children].forEach((b,i)=>{let c=cd[S.slots[i]],el=b.children[1];el.textContent=c?Math.ceil(c):'';el.style.background=c?'linear-gradient(0deg,#080914c9 '+100*c/cooldown(S.slots[i])+'%,transparent 0)':''});
