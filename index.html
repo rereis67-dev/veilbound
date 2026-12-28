@@ -1345,7 +1345,7 @@ button:not(.enemy,.pin):active{transition-duration:45ms}
 .turnBack:after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 25px var(--foil),inset 0 0 11px #fff4c0;background:radial-gradient(ellipse 41% 6% at center,#fffcda,transparent),radial-gradient(circle closest-side,#fffce5 1%,var(--foil) 12%,transparent 77%);opacity:var(--charge,0);mix-blend-mode:screen}
 
 /* Keep the tab safe, but slide the entire closed drawer beyond the viewport. */
-main{--cutout:env(safe-area-inset-right,0px);--tabEnd:min(20px,var(--cutout));overflow:hidden}
+main{--cutout:env(safe-area-inset-right,0px);--tabEnd:min(20px,var(--cutout));overflow:hidden;overflow:clip}
 #side #menuToggle{right:calc(100% + var(--cutout) - 1px);border-right: min(1.5px,var(--cutout)) solid transparent;border-radius:38px var(--tabEnd) var(--tabEnd) 38px;transition:right .19s ease-out}
 .unfold #side #menuToggle{right:calc(100% - 1px);border-right:0;border-radius:38px 0 0 38px}
 #menuBox{border-right:min(1.5px,var(--cutout)) solid transparent;border-radius:23px var(--tabEnd) var(--tabEnd) 23px;scrollbar-width:none;transition:visibility 0s}
@@ -1584,6 +1584,36 @@ main{--cutout:env(safe-area-inset-right,0px);--tabEnd:min(20px,var(--cutout));ov
 .kennel .wide{width:100%;min-height:41px}
 .petBio button{margin-top:9px}
 @media(max-width:360px){.kennel .petSwitch button{font-size:11px;padding-inline:1px}.petPick>span,.petStage header small{font-size:12px}.petStage strong,.petBio strong{font-size:16px}}
+
+.tonicArt{display:grid;place-items:center;width:100%;aspect-ratio:1;flex:none;background:radial-gradient(ellipse at 50% 58%,#ffe36473,#96563751 48%,#0f1928 78%);border-radius:inherit}
+.brewSupply,.brewRecipe{margin:12px 0;padding:13px;display:grid;gap:12px;border:1px solid #ccaa754a;border-radius:18px;background:linear-gradient(145deg,#26354c99,#0b1421c9);box-shadow:inset 0 1px #ffffff0c}
+.brewSupply{background:radial-gradient(ellipse at left top,#79482159,transparent 75%),#101a2b}
+.brewIntro,.brewEffect,.brewTitle,.brewPrice,.brewActions{display:flex;align-items:center;gap:8px}
+.brewIntro{gap:13px}
+.brewIntro .tonicArt{width:60px;border:1px solid #c59755;border-radius:14px;box-shadow:var(--blueEdge)}
+.brewIntro strong,.brewTitle strong{display:block;color:var(--cream,#ffe2ac);font:21px/1.2 Georgia}
+.brewIntro span{display:block;margin-top:4px;font:14px Arial;color:#ccd8ea}
+.brewIntro b{color:#ffe09c;margin-left:4px}
+.brewEffect,.brewTitle,.brewPrice{justify-content:space-between;flex-wrap:wrap;color:#bacce0;font-size:13px}
+.brewEffect b{color:#ffe09c;font-size:14px}
+.brewEffect span{color:#9ceaca}
+.brewActions:empty{display:none}
+.brewActions{flex-wrap:wrap}
+#panel .brewActions button{flex:auto;min-height:40px;padding:8px 10px;font-size:14px}
+.brewTitle strong{font-size:17px}
+.brewTitle small{font:13px Arial}
+.brewStep,.brewChoices{display:grid;grid-template-columns:44px 1fr 44px;gap:7px}
+.brewStep output{display:grid;place-items:center;border-radius:12px;background:#08111e;box-shadow:var(--inset);font-size:21px;color:#ffe2a4}
+#panel .brewStep button{font:21px Arial;padding:0;min-height:42px}
+.brewChoices{grid-template-columns:repeat(4,1fr)}
+#panel .brewChoices button{font:600 14px Arial;color:#b9cee7;padding:0;border:1px solid #8ca4c338;border-radius:12px;background:#101c2d;min-height:37px}
+#panel .brewChoices .selected{border-color:#d4a667;background:linear-gradient(#664d32,#322218);color:#ffdf99}
+.brewPrice{padding:10px 0 0;border-top:1px solid #ebcc911f}
+#panel .brewPrice .cost{display:flex;flex-wrap:wrap;gap:6px 12px;margin:0}
+.brewPrice .money{font:600 14px Arial;gap:4px}
+.brewPrice .art{width:20px}
+#panel .brewNote{font:13px/1.43 Arial;color:#bacce0}
+@media(max-width:370px){.brewSupply,.brewRecipe{padding:11px;gap:9px}.brewIntro .tonicArt{width:51px}.brewIntro strong{font-size:18px}.brewEffect b,.brewEffect span{font-size:12px}}
 </style></head>
 <body><div id="loading"><h1>VEILBOUND</h1><div id="loadtext">Сумрачные земли · Загружаем мир…</div></div>
 <div id="sky"></div><canvas id="scene"></canvas><div id="shade"></div><div id="labels"></div>
@@ -5219,9 +5249,19 @@ function invAvatar(){
  '</div>'
 }
 function invRelicArt(j){return gearIcon([1,2,7,6][j%4],[4,1,3][Math.floor(j/4)],null,0,0)}
+function tonicArt(){
+ return '<i class="tonicArt" aria-hidden="true"><svg viewBox="0 0 64 64" style="width:100%;height:100%;stroke:none">'+
+ '<defs><radialGradient id="elixirGlass" cx=".36" cy=".42" r=".67"><stop stop-color="#579384"/><stop offset=".67" stop-color="#123841"/><stop offset=".87" stop-color="#377f77"/><stop offset="1" stop-color="#beeac5"/></radialGradient>'+
+ '<radialGradient id="elixirGold" cx=".43" cy=".32" r=".68"><stop stop-color="#ffff9c"/><stop offset=".35" stop-color="#ffc935"/><stop offset=".78" stop-color="#cd5306"/><stop offset="1" stop-color="#602111"/></radialGradient>'+
+ '<linearGradient id="elixirRim"><stop stop-color="#633219"/><stop offset=".3" stop-color="#fff3b1"/><stop offset=".7" stop-color="#af6833"/><stop offset="1" stop-color="#ffdc89"/></linearGradient></defs>'+
+ '<path fill="#924829" stroke="#e0aa66" d="M24 5h16l-2 10H26Z"/><path fill="url(#elixirGlass)" stroke="#ffdd94" d="M25 15h14v7c0 6 13 7 13 21 0 10-8 16-20 16s-20-6-20-16c0-14 13-15 13-21Z"/>'+
+ '<path fill="url(#elixirGold)" d="M16 38Q23 34 32 37T48 37C54 54 38 57 32 57S10 53 16 38"/><path fill="none" stroke="#fff3a0" d="M16 38Q23 34 32 37T48 37"/>'+
+ '<path fill="url(#elixirRim)" d="M22 11h20v6H22ZM24 21h16v3L32 34 24 24ZM20 54Q32 60 44 54L42 59Q32 62 22 59Z"/><path fill="#67fadd" stroke="#4f331f" d="M32 22l3 4-3 5-3-5Z"/>'+
+ '<path stroke="#fffee1" stroke-width="3" d="M18 36q1-4 6-6"/><path fill="#fffdba" d="M34 39l2 6 5 1-5 1-2 6-1-6-5-1 5-1Z"/><circle fill="#fff4a0" cx="23" cy="42" r="2"/><circle fill="#fff" cx="42" cy="49" r="1.2"/></svg></i>'
+}
 const invMatNames=['Лунная руда','Камни душ','Эссенция','Зелье охоты'];
-const invMatIcon=j=>j<2?icon(13+j):j===2?'<span class="invRune">✧</span>':icon(12);
-const invMatCount=j=>[S.ore,S.soul,S.loadout.essence,S.tonic][j];
+const invMatIcon=j=>j<2?icon(13+j):j===2?'<span class="invRune">✧</span>':tonicArt();
+const invMatCount=j=>[S.ore,S.soul,S.loadout.essence,S.tonicStock][j];
 const invShard=j=>'<span class="invRune rank'+(j%5+1)+'">'+sigils[j][2]+'</span>';
 function invContents(){
  const entries=[];
@@ -5238,7 +5278,7 @@ function invContents(){
  for(let j of S.found)if(!S.worn.includes(j))add(1,'relicItem',j,relics[j][0],invRelicArt(j),'',S.worn.includes(j),'✦');
  l.ranks.forEach((n,j)=>{if(n)add(2,'spiritItem',j,familiars[j][0],familiarIcon(j),'ур. '+n,l.bound.includes(j))});
  S.dolls.forEach((n,j)=>{if(n)add(2,'dollItem',j,dolls[j],icon(9+j),'ур. '+n,dollOn(j))});
- invMatNames.forEach((name,j)=>{if(invMatCount(j))add(2,'material',j,name,invMatIcon(j),fmt(invMatCount(j)))});
+ invMatNames.forEach((name,j)=>{if(invMatCount(j))add(2,'material',j,name,invMatIcon(j),j===3?shortCount(invMatCount(j)):fmt(invMatCount(j)))});
  S.journal.shards.forEach((n,j)=>{if(n)add(2,'shardItem',j,sigils[j][0],invShard(j),fmt(n))});
  l.parts.forEach((n,i)=>{if(n)add(3,'showPart',i,trophyNames[i])});
  return entries
@@ -5462,7 +5502,8 @@ function invMisc(type,j){
    disposeButton()
  }
  if(type==='material'){
-  return invItemHead(invMatIcon(j),invMatNames[j]+' · '+fmt(invMatCount(j)),'Ресурс',['Для заточки и развития умений.','Для улучшения кукол и браслета.','Для агатионов, браслета и ячеек амулетов.','Оставшиеся победы с прибавкой 100% к базовому золоту.'][j])+btn(['tocraft','companions','spirits','tocraft'][j],['В кузницу','Куклы','Агатионы','В кузницу'][j],true,'gold wide')
+  if(j===3)return tonicSupply();
+  return invItemHead(invMatIcon(j),invMatNames[j]+' · '+fmt(invMatCount(j)),'Ресурс',['Для заточки и развития умений.','Для улучшения кукол и браслета.','Для агатионов, браслета и ячеек амулетов.'][j])+btn(['tocraft','companions','spirits'][j],['В кузницу','Куклы','Агатионы'][j],true,'gold wide')
  }
  if(type==='shardItem')return invItemHead(invShard(j),sigils[j][0],'Осколки · '+S.journal.shards[j],sigils[j][1])+btn('signs','Знаки земель',true,'gold wide')
  if(type==='spiritItem')return '<div class="bracelet">'+invItemHead(familiarIcon(j),familiars[j][0],spiritStatus(j)+' · ур. '+l.ranks[j],spiritEffect(j,l.ranks[j])+' · Бонус главного — '+familiars[j][3])+spiritControls(j)+btn('invSpirit','Открыть браслет',true,'outline wide')+'</div>'
@@ -5767,7 +5808,7 @@ function startForge(){
  chooseRecipe(k??S.arm,k==null?Math.min(5,t+1):t)
 }
 function smithNav(){
- return '<nav class="upgradeTabs smithTabs">'+['Создание','Заточка'].map((s,i)=>'<button data-act="forgeMode '+i+'" aria-pressed="'+(i===forgeMode)+'">'+s+'</button>').join('')+'</nav>'
+ return '<nav class="upgradeTabs smithTabs">'+['Создание','Заточка','Зелья'].map((s,i)=>'<button data-act="forgeMode '+i+'" aria-pressed="'+(i===forgeMode)+'">'+s+'</button>').join('')+'</nav>'
 }
 function recipePanel(){
  const k=forgeKey,t=forgeTier,p=invOwned(k),l=S.loadout;
@@ -5929,7 +5970,7 @@ function validBook(b,w,arr,valid){
 
 
 const key='veilbound3d.v1',zones=lands.map(a=>a[0]),monsters=names.map(a=>a[0]),bosses=names.map(a=>a.at(-1)),tiers=['NG','D','C','B','A','S'],items=['Клинок','Кираса','Шлем','Перчатки','Сапоги','Кольцо','Амулет','Плащ'],dolls=['Фенрир','Лиара','Азгар'],attributes=['Атака','Здоровье','Защита','Атака','Защита','Атака','Здоровье','Защита'],boost=[8,62,4,5,3,5,44,3];
-const initial=()=>({lvl:1,xp:0,hp:540,gold:1250,ore:16,soul:5,gear:Array(8).fill(0),tier:Array(8).fill(0),dolls:[1,0,0],pet:0,skills:[1,1,1,1,1,1],slots:[0,1,2,3],kills:0,elites:0,q:0,tonic:0,auto:false,x:0,z:120,time:Date.now(),stock:[],lastRestock:Date.now(),pending:null,mute:true});
+const initial=()=>({lvl:1,xp:0,hp:540,gold:1250,ore:16,soul:5,gear:Array(8).fill(0),tier:Array(8).fill(0),dolls:[1,0,0],pet:0,skills:[1,1,1,1,1,1],slots:[0,1,2,3],kills:0,elites:0,q:0,tonic:0,tonicStock:0,auto:false,x:0,z:120,time:Date.now(),stock:[],lastRestock:Date.now(),pending:null,mute:true});
 // Levels gate new purchases only. Previously earned ranks keep their full effects.
 const amuletRanks=[
  // Hero level, cumulative effects [attack, gold, elite damage], gold [Fenrir/Azgar, Liara], soul stones.
@@ -5950,9 +5991,10 @@ function canGrowDoll(i){
  const next=amuletRanks[S.dolls[i]];
  return !!next&&S.lvl>=next.level
 }
-const tonicLevel=37,tonicPrice=[9500,18,5];
+const tonicLevel=37,tonicDuration=30,tonicPrice=[9500,18,5];
 const goldBonus=base=>base+(S.tonic>0?1:0);
 let S=initial(),savable=true;try{const raw=localStorage.getItem(key);if(raw)Object.assign(S,JSON.parse(raw));else S.starting=true}catch{savable=false;S.starting=true}
+if(!Number.isSafeInteger(S.tonicStock)||S.tonicStock<0||S.tonicStock>1e12)S.tonicStock=0;
 // Scores are earned by level, never by a repeatable claim. Each weapon has its own allocation.
 const growthBudget=level=>level<10?0:Math.min(16,Math.floor(level/5));
 const growthUsed=row=>row.reduce((n,v)=>n+v,0);
@@ -7987,7 +8029,7 @@ function refreshWallet(){
  bag.dataset.bonus=S.tonic?'+100% золота · '+tonicWins(S.tonic):'';
  const cells=values.map((n,i)=>'<span class="money" title="'+balanceNames[i]+'">'+(i===3?'<i class="essenceGem">✧</i>':icon(i+12))+'<span>'+shortCount(n)+'</span></span>').join('');
  bag.innerHTML='<span class="wideFunds">'+wallet()+'</span><span class="phoneFunds">'+cells+
- '<span class="goldRate '+(S.tonic?'brewed':'')+'"><b>'+(S.tonic?icon(12):'')+'+'+bonus+'%</b><small>'+(S.tonic?tonicWins(S.tonic):'к золоту')+'</small></span></span>'
+ '<span class="goldRate '+(S.tonic?'brewed':'')+'"><b>'+(S.tonic?icon(12):'')+'+'+bonus+'%</b><small>'+(S.tonic?S.tonic>=10000?shortCount(S.tonic)+' побед':tonicWins(S.tonic):'к золоту')+'</small></span></span>'
 }
 function walletPanel(){
  const values=purseAmounts();
@@ -7996,10 +8038,10 @@ function walletPanel(){
   ['Янтарная лиса',S.loadout.bound.includes(4)?S.loadout.ranks[4]*3:0],
   ['Золотой скарабей',S.journal.ranks[5]*6],
   ['Дикий ветер',setParts(2)===4?35:0],
-  ['Зелье охоты · '+tonicWins(S.tonic),S.tonic?100:0]
+  ['Зелье охоты',S.tonic?100:0]
  ];
  return '<section class="fundDetails">'+values.map((n,i)=>'<div class="gateLine"><span>'+(i<3?icon(i+12):'<i class="essenceGem">✧</i>')+balanceNames[i]+'</span><b>'+fmt(n)+'</b></div>').join('')+
- hallEntry()+'<div class="kitHead">Бонус золота <strong>+'+goldPercent()+'%</strong></div>'+
+ hallEntry()+(S.lvl>=tonicLevel||S.tonicStock||S.tonic?tonicSupply():'')+'<div class="kitHead">Бонус золота <strong>+'+goldPercent()+'%</strong></div>'+
  buffs.filter(([,v])=>v).map(([s,v])=>'<div class="gateLine"><span>'+s+'</span><b>+'+v+'%</b></div>').join('')+
  '<p>'+(goldPercent()?'Бонусы складываются и действуют на золото с монстров, включая офлайн-охоту.':'Бонус пока не действует. Его дают амулет Лиары, Янтарная лиса, знак Золотого скарабея, комплект «Дикий ветер» и зелье охоты.')+'</p>'+
  '<div class="spiritActions">'+btn('companions','Амулеты',true,'outline')+btn('spirits','Агатионы',true,'outline')+'</div></section>'
@@ -8141,6 +8183,8 @@ function validateHero(data){
  check(a.realm===3&&valid(a.lvl,100000)&&a.lvl>0&&valid(a.arm,2)&&valid(a.pet,2));
  for(let k of ['gold','ore','soul','xp','kills','elites','q','trips','tonic'])check(valid(a[k]));
  check(Number.isFinite(a.hp)&&a.hp>=0&&Number.isFinite(a.x)&&Number.isFinite(a.z)&&Math.abs(a.x)<=63&&a.z>=-948&&a.z<=148);
+ if(a.tonicStock===undefined)a.tonicStock=0;
+ check(valid(a.tonicStock));
  if(a.quality!==undefined)check(arr(a.quality,8,2));
  check(arr(a.tier,8,5)&&arr(a.gear,8,18)&&arr(a.dolls,dolls.length,amuletRanks.length)&&arr(a.seen,null,39)&&arr(a.found,null,11));
  check(Array.isArray(a.worn)&&a.worn.length===4&&a.worn.every((v,n)=>v===-1||a.found.includes(v)&&v%4===n));
@@ -8537,11 +8581,63 @@ function refreshAmuletOffer(){
  el.innerHTML=html;el.cache=html;
  if(expanded)el.querySelector('details').open=true
 }
+// S.tonic is the remaining duration in victories. Only an explicit drink moves
+// a flask out of tonicStock. Both online and offline hunts consume duration in award().
+let brewCount=1;
+const brewCost=n=>tonicPrice.map(unit=>unit*n);
+function brewLimit(){
+ const balances=[S.gold,S.ore,S.soul];
+ return Math.min(...tonicPrice.map((unit,i)=>Math.floor(balances[i]/unit)))
+}
+function tonicAction(op,j){
+ if(op==='toBrews'){
+  openPanel('craft');forgeMode=2;drawPanel();return true
+ }
+ if(!['brewSet','brewStep','brewMax','brewMake','brewDrink'].includes(op))return false;
+ if(S.pending||S.starting||trial)return true;
+ if(op==='brewDrink'){
+  if(!Number.isSafeInteger(S.tonicStock)||S.tonicStock<1||S.tonic>1e12-tonicDuration)return true;
+  S.tonicStock--;S.tonic+=tonicDuration;
+  toast('Зелье охоты · +100% золота · '+tonicWins(S.tonic))
+ }else{
+  if(panel!=='craft'||forgeMode!==2||S.lvl<tonicLevel)return true;
+  const max=brewLimit();
+  if(op!=='brewMake'){
+   const n=op==='brewMax'?max:op==='brewStep'?brewCount+j:j;
+   if(Number.isSafeInteger(n))brewCount=clamp(n,1,Math.max(1,max));
+   drawPanel();return true
+  }
+  // Charge exactly the batch shown on the button, even during auto-hunt.
+  if(j!==brewCount||!Number.isSafeInteger(j)||j<1||j>max||S.tonicStock+j>1e12)return true;
+  const price=brewCost(j);
+  if(!afford(price))return true;
+  money(...price.map(n=>-n));S.tonicStock+=j;
+  brewCount=Math.max(1,Math.min(j,brewLimit()));
+  toast('Добавлено в рюкзак · '+fmt(j)+' шт.')
+ }
+ play(3);save();hud();drawPanel();return true
+}
+function tonicSupply(inForge=false){
+ const use=S.tonic?'Продлить на '+tonicWins(tonicDuration):'Выпить';
+ const bottle='<div class="brewIntro">'+tonicArt()+'<div><strong>Зелье охоты</strong><span>В запасе <b>'+fmt(S.tonicStock)+'</b></span></div></div>';
+ return '<section class="brewSupply">'+bottle+
+  '<div class="brewEffect"><b>+100% золота</b><span>'+(S.tonic?'Осталось · '+tonicWins(S.tonic):'На '+tonicWins(tonicDuration))+'</span></div>'+
+  '<div class="brewActions">'+(S.tonicStock?btn('brewDrink',use,true,'outline'):'')+
+  (inForge?'':btn('toBrews','В кузницу',true,'outline'))+'</div></section>'
+}
 function tonicPanel(){
- const label=S.tonic?'Осталось побед · '+S.tonic:S.lvl<tonicLevel?'С уровня '+tonicLevel:'Создать и выпить';
- const active=S.tonic>0||S.lvl<tonicLevel;
- return '<details class="invInfo"><summary>Зелье охоты · с ур. '+tonicLevel+'</summary><p>+100% базового золота за 30 побед, включая офлайн-охоту. Следующее зелье можно выпить, когда закончится эффект.</p>'+
- '<div class="between">'+cost(...tonicPrice)+btn('tonic',label,!active&&afford(tonicPrice))+'</div></details>'
+ const max=brewLimit(),price=brewCost(brewCount);
+ const balances=[S.gold,S.ore,S.soul],missing=price.map((n,i)=>n-balances[i]);
+ const needs=missing.map((n,i)=>n>0?balanceNames[i]+' '+fmt(n):'').filter(Boolean);
+ const ready=S.lvl>=tonicLevel;
+ const step=(n,label)=>btn('brewStep '+n,label,ready&&(n<0?brewCount>1:brewCount<max),'outline');
+ return tonicSupply(true)+'<section class="brewRecipe"><div class="brewTitle"><strong>Количество</strong><small>'+(ready?'Доступно · '+fmt(max):'С уровня '+tonicLevel)+'</small></div>'+
+ '<div class="brewStep">'+step(-1,'−')+'<output aria-label="Количество зелий">'+fmt(brewCount)+'</output>'+step(1,'+')+'</div>'+
+ '<div class="brewChoices">'+[1,5,10].map(n=>btn('brewSet '+n,n,ready&&max>=n,brewCount===n?'selected':'')).join('')+btn('brewMax','Макс.',ready&&max>0,brewCount===max&&max>10?'selected':'')+'</div>'+
+ '<div class="brewPrice"><span>Итого</span>'+cost(...price)+'</div>'+
+ (ready&&needs.length?'<small class="missingCost">Не хватает · '+needs.join(' · ')+'</small>':'')+
+ btn('brewMake '+brewCount,ready?'Создать · '+fmt(brewCount)+' шт.':'Доступно с уровня '+tonicLevel,ready&&max>=brewCount,'gold wide')+'</section>'+
+ '<p class="brewNote">Готовые зелья остаются в рюкзаке. Каждая выпитая бутылка добавляет '+tonicWins(tonicDuration)+' к длительности бонуса. Он действует и в офлайн-охоте.</p>'
 }
 function quest(n=S.q){let limit=8+12*n+5*n*n;return {limit,done:S.kills>=limit,g:480+275*n,o:6+3*n,v:2+n}}
 let sagaTab=-1,archiveTab=0,archiveOffer=-1;
@@ -8740,7 +8836,7 @@ case 'plans':out=workshopPanel();break;
 case 'spirits':out=spiritPanel();break;
 case 'gear':out=inventoryPanel();break;
 case 'craft':
-out=smithNav()+(forgeMode===0?recipePanel():'<div class="forgeChoose">Выберите надетую вещь</div>'+cell()+upgradeBlock(invKey(i))+'<details class="invInfo" '+(inspectedGrade>=0?'open':'')+'><summary>Все грейды · '+items[i]+'</summary>'+ladder(i)+'</details>')+tonicPanel()+btn('togear','К снаряжению',true,'invText wide');break;
+out=smithNav()+(forgeMode===2?tonicPanel():forgeMode===0?recipePanel():'<div class="forgeChoose">Выберите надетую вещь</div>'+cell()+upgradeBlock(invKey(i))+'<details class="invInfo" '+(inspectedGrade>=0?'open':'')+'><summary>Все грейды · '+items[i]+'</summary>'+ladder(i)+'</details>')+btn('togear','К снаряжению',true,'invText wide');break;
 case 'skills':
 out=skillPanel();break;
 case 'start':out=startPanel();break;
@@ -8774,7 +8870,7 @@ function openPanel(name,fromBar=false){
  if(name==='skills'){growthDraft=null;branchPreview=Math.max(0,S.books[S.arm].path);if(!fromBar&&needsPath()&&panel!=='skills')schoolTab=2}
  $('panel').classList.toggle('inFunds',name==='funds');$('panel').classList.toggle('choosing',name==='start');$('cover').classList.toggle('choosing',name==='start');
  if(name==='gear'){invReset();invFilter=1;invBagOpen=false}
- if(name==='craft'){forgeMode=0;
+ if(name==='craft'){forgeMode=0;brewCount=1;
  startForge();
  if(sel<0||sel>=8)sel=0}
  if(name==='spirits')spiritChoice=S.loadout.bound[0];
@@ -8789,6 +8885,7 @@ function handlePanelAction(b,confirmed=false){
  if(b.dataset.act==='startSound')return $('sound').click();
  let [op,s]=b.dataset.act.split(' '),j=+s,i=sel,old=stats.bm;
  if(panel==='saga')return sagaAction(op,j);
+ if(tonicAction(op,j))return;
  if(!confirmed&&reviewGradeChange(op,j,b))return;
 function pay(a){if(!afford(a))return false;money(-a[0],-a[1],-a[2]);return true}
 if(hallAction(op,j)||trialAction(op,j))return;
@@ -8802,7 +8899,7 @@ if(op==='lootCard'){openPanel('gear');invBagOpen=true;invChoose('lootItem',j);re
 if(['stash','basePiece','summon','socket','lead','replace'].includes(op))workshopAction(op,j);
 switch(op){
 case 'bag':return openPanel('bag');case 'cat':category=j;break;case 'wear':if(j===-1||S.found.includes(j)&&relics[j][2]===category){S.worn[category]=j;applyLook();effect(player,j<0?0xc8b38b:orders[relics[j][1]][2],1.67)}break;
-case 'tonic':if(S.lvl>=tonicLevel&&!S.tonic&&pay(tonicPrice)){S.tonic=30;toast('Зелье охоты · +100% золота')}break;case 'inspect':inspectedGrade=inspectedGrade===j?-1:j;drawPanel();return;case 'select':sel=j;inspectedGrade=-1;break;case 'tocraft':return openPanel('craft');case 'togear':return openPanel('gear');
+case 'inspect':inspectedGrade=inspectedGrade===j?-1:j;drawPanel();return;case 'select':sel=j;inspectedGrade=-1;break;case 'tocraft':return openPanel('craft');case 'togear':return openPanel('gear');
 case 'market':return openPanel('market');
 case 'signs':return openPanel('signs');case 'companions':return openPanel('dolls');case 'take':finishTask(Math.floor(j/10)-1,j%10);break;case 'fuse':fuse(j);break;case 'focus':missionFocus=j;break;case 'loc':openPanel('map');selectedPlace=4*j;drawPanel();return;
 case 'pet':setDoll(j);break;
@@ -8846,7 +8943,7 @@ function hud(){
   const holder=$('invCommit');
   if(holder){const html=invCommit();if(holder.dataset.key!==html){holder.innerHTML=html;holder.dataset.key=html}}
  }
-let q=quest(),id=[zone,S.journal.epics,S.seen,S.journal.tasks,S.journal.badges,S.journal.ranks,S.arm,S.newDrop,S.worn,S.tier[0],S.gear[0],S.books[S.arm].path,S.slots,S.skills,S.lvl,stats.bm,S.gold,S.ore,S.soul,S.kills,S.auto,S.q,S.tonic,stats.bonus,S.loadout.essence,S.loadout.targetRecipe].join();
+let q=quest(),id=[zone,S.journal.epics,S.seen,S.journal.tasks,S.journal.badges,S.journal.ranks,S.arm,S.newDrop,S.worn,S.tier[0],S.gear[0],S.books[S.arm].path,S.slots,S.skills,S.lvl,stats.bm,S.gold,S.ore,S.soul,S.kills,S.auto,S.q,S.tonic,S.tonicStock,stats.bonus,S.loadout.essence,S.loadout.targetRecipe].join();
 if(id!==prevHUD){prevHUD=id;document.querySelector('[data-panel=craft]').classList.toggle('canCraft',smithReady());$('drop').hidden=S.newDrop<0;if(S.newDrop>=0)$('drop').textContent='◆ '+relics[S.newDrop][0];paintAttack();$('level').textContent=S.lvl;$('bm').innerHTML=svg('swords')+'БМ '+fmt(stats.bm);refreshWallet();
  if(panel==='pantheon')refreshHall();
 const hunting=trial?trial.auto:S.auto;$('auto').className=hunting?'on':'';$('auto').innerHTML=svg(hunting?'pause':'play')+(hunting?'Стоп':trial?'Автобой':'Автоохота');$('auto').title=(hunting?'Остановить автоохоту':'Начать автоохоту')+' · H';$('auto').setAttribute('aria-label',$('auto').title);$('auto').setAttribute('aria-pressed',String(hunting));
