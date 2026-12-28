@@ -6013,23 +6013,22 @@ function gemDeath(e){
 const petModels=[];
 let buddy=null;
 // The four companions share immutable mesh buffers and pose tracks with the bestiary.
-// Each actor has its own skeleton, equipment nodes and animation state.
+// Each actor has its own skeleton, evolution details and animation state.
 const packIds=['Wolf','Keltir','boss_dragon_pale','mob_horse'];
 const packNames=[['Серый волк','Инеевый клык','Владыка зимы'],['Огненная лиса','Трёххвостая лиса','Дух семи огней'],['Дракончик','Пепельный змей','Владыка вулкана'],['Единорог','Лунный скакун','Крылатый серафим']];
 const packTones=[0x55dfff,0xff923e,0xff4c24,0xd39aff];
-const packGear=['Без сбруи','Ошейник','Наплечники','Налобник'];
 const packScale=[[.68,.81,.96],[.95,1.09,1.25],[.195,.24,.285],[.41,.48,.56]];
 const packMaterials=new Map();
 function packMetal(surface){
  if(!packMaterials.has(surface)){
-  const m=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:[.34,.68,.22][surface],metalness:[.53,.03,.19][surface]});
+  const m=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:surface===2?.32:.68,metalness:surface===2?.11:.03});
   if(surface===2)m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*.87;')};
   packMaterials.set(surface,m)
  }
  return packMaterials.get(surface)
 }
 // Sweep tapered profiles along curves. Batch ornaments on a single joint into one draw.
-function petForge(node,finish=0){
+function petForge(node,finish){
  const pos=[],rgb=[],idx=[],uv=[];
  function point(p,col,u,v){
   pos.push(p.x,p.y,p.z);rgb.push(col.r,col.g,col.b);uv.push(u,v)
@@ -6055,25 +6054,6 @@ function petForge(node,finish=0){
    }
   }
  }
- function band(rx,ry,width,col,lo=0,hi=2*PI,flute=0){
-  const start=pos.length/3,n=36;
-  for(let j=0;j<7;j++)for(let k=0;k<=n;k++){
-   const a=mix(lo,hi,k/n),v=[-.5,-.5,-.43,0,.43,.5,.5][j],scale=[.94,1,1.03,1.055,1.03,1,.94][j];
-   const z=width*(v+flute*Math.cos(5*a)*(.5+v));
-   point(V(rx*scale*Math.sin(a),ry*scale*Math.cos(a),z),new T.Color(j===1||j===2||j===4||j===5?0xe3ac57:col).multiplyScalar(j===3?1.15:.94),k/n,j/6);
-   strip(start,n,j,k)
-  }
- }
- function plate(x,y,z,w,h,d,side,col=0x19334d){
-  const shape=[[0,1],[-.73,.78],[-1,.25],[-.77,-.34],[0,-1],[.77,-.34],[1,.25],[.73,.78],[0,1]];
-  const start=pos.length/3;
-  for(let j=0;j<7;j++)shape.forEach(([a,b],k)=>{
-   const u=[1,1,.94,.88,.77,.31,0][j],depth=[-.23,.15,.36,.24,.41,.94,1][j];
-   const p=side?V(x+side*d*depth,y+b*h*u,z+a*w*u):V(x+a*w*u,y+b*h*u,z-depth*d);
-   point(p,new T.Color([0x342737,0x9c5e23,0xffdb84,0x402321,col,col,0xeac47a][j]),k/8,j/6);
-   strip(start,8,j,k)
-  })
- }
  function close(){
   if(!pos.length)return;
   const geo=new T.BufferGeometry();
@@ -6081,13 +6061,13 @@ function petForge(node,finish=0){
   geo.setIndex(idx);geo.computeVertexNormals();
   const m=new T.Mesh(geo,packMetal(finish));m.castShadow=m.receiveShadow=true;node.add(m)
  }
- return {plume,plate,band,close}
+ return {plume,close}
 }
 function makePet(i,host=models){
  const data=loadLegion(packIds[i]),g=group(host),bones=formatRows(data.bones,()=>new T.Bone()),tone=packTones[i];
  const mats=[
-  [0xb9ccde,0x8acfff,0xcce6ff],[0xff8136,0xff9c45,0xffdbad],
-  [0xdb8c65,0xdc4925,0x775578],[0xc9d8f5,0xe5daff,0xfffaff]
+  [0xb9ccde,0x8acfff,0xcce6ff],[0xff8136,0xff9c45,0xffbe82],
+  [0xdb8c65,0xdc4925,0x74516d],[0xc9d8f5,0xe5daff,0xfffaff]
  ][i].map((t,s)=>{
   const m=data.mats[i===0&&s?1:0].clone();m.color.set(t).multiplyScalar([1.13,2.08,1.58,1.68][i]+s*.2);
   m.roughness=i===2?.71:.94;m.emissive.set(tone);m.emissiveIntensity=(i===3?.042:.009)+s*.023;
@@ -6096,54 +6076,17 @@ function makePet(i,host=models){
  const skin=new T.SkinnedMesh(data.geos[0],mats[0]);g.add(skin);skin.add(...bones);skin.bind(new T.Skeleton(bones));
  skin.frustumCulled=false;skin.castShadow=skin.receiveShadow=true;
  const parts=[],tails=[],wings=[];
- const fit=(bone,xyz,stage=1,rank=0)=>{
-  const o=group(bones[bone],...xyz);parts.push({o,stage,rank});return o
+ const fit=(bone,xyz,stage=1)=>{
+  const o=group(bones[bone],...xyz);parts.push({o,stage});return o
  };
- const headBone=[6,5,5,16][i],neckBone=[4,4,3,12][i],bodyBone=[3,3,2,10][i];
+ const headBone=[6,5,5,16][i],bodyBone=[3,3,2,10][i];
  const head=fit(headBone,[[0,.81,-1.11],[0,.48,-.51],[.52,2.36,-2.64],[0,1.67,-1.52]][i]);
- const f={id:i,g,skin,rigData:data,bones,parts,tails,wings,head,mats,kind:[2,2,8,6][i],combo:0,run:0,hit:0,attack:0,death:0,phase:rnd()*3,clock:0,tone,stage:0,rank:0};
+ const f={id:i,g,skin,rigData:data,bones,parts,tails,wings,head,mats,kind:[2,2,8,6][i],combo:0,run:0,hit:0,attack:0,death:0,phase:rnd()*3,clock:0,tone,stage:0,flares:[]};
  const h=[1,.53,3.55,2.1][i];
  shadow(g,0,0,1.55*h,2.33*h);
- const trim=0xf7c980,dark=0x162338;
- function jewel(o,x,y,z,r,col=tone){
-  const m=new T.MeshStandardMaterial({color:col,roughness:.18,metalness:.12,emissive:col,emissiveIntensity:1.24,flatShading:true});
-  mesh(o,'orb',m,x,y,z,r,r*1.4,r);glow(o,x,y,z,col,r*5.8)
+ function light(node,x,y,z,size){
+  const sprite=glow(node,x,y,z,tone,size);f.flares.push(sprite)
  }
- // Each harness rank adds a separate layer. Coordinates are in the bind pose.
- const collar=fit(neckBone,[[0,.773,-.629],[0,.429,-.30],[.64,2.52,-1.53],[0,1.695,-.76]][i],1,1);
- collar.rotation.x=[.21,.28,.68,.64][i];
- const [cx,cy]=[[.207,.249],[.092,.117],[.76,.89],[.226,.337]][i];
- const collarKit=petForge(collar);
- collarKit.band(cx,cy,h*.084,0x321615);
- for(const s of [-1,1]){
-  collarKit.plate(s*cx*1.02,-cy*.03,0,h*.067,h*.099,h*.024,s);
-  jewel(collar,s*(cx*1.02+h*.024),-cy*.03,0,h*.029)
- }
- collarKit.close();
- const [sx,sy,sz,dx,sw,sh]=[[0,.805,-.38,.194,.175,.198],[0,.386,-.18,.075,.082,.094],[.57,2,-1,.795,.566,.69],[0,1.37,-.447,.244,.304,.373]][i];
- const mantle=fit(bodyBone,[sx,sy,sz],1,2),armor=petForge(mantle);
- armor.band(dx*1.04,sh*1.21,sw*1.16,dark,-1.55,1.55,.19);
- for(const s of [-1,1]){
-  for(let j=2;j>=0;j--){
-   armor.plate(s*(dx+h*(.052-.019*j)),.035*h-.22*j*sh,.36*j*sw,sw*(1-.07*j),sh*(1-.14*j),h*.064,s,[0x274058,0x641f29,0x2f1723,0x504786][i])
-  }
-  for(let j=-1;j<=1;j++)armor.plume([[s*(dx+.102*h),.13*sh,0],[s*(dx+.118*h),.48*sh,j*.24*sw],[s*(dx+.085*h),.75*sh,j*.52*sw]],.012*h,0xcd9049,trim);
-  for(const dir of [-1,1]){
-   armor.plume([[s*(dx+.08*h),-.49*sh,dir*.32*sw],[s*(dx+.108*h),-.28*sh,dir*.17*sw],[s*(dx+.116*h),0,0]],.009*h,0xffbc54,trim)
-  }
-  jewel(mantle,s*(dx+h*.116),.008*h,0,.036*h);
- }
- armor.close();
- const helm=fit(headBone,[[0,.872,-.98],[0,.505,-.452],[.53,2.76,-2.27],[0,1.96,-1.31]][i],1,3);
- const crown=petForge(helm),hw=[.132,.065,.45,.162][i],hh=hw*.86;
- helm.rotation.x=[.1,.12,.13,-.4][i];
- crown.band(hw,hh,.72*hw,0x24425c,-1.39,1.39,.39);
- crown.plate(0,.35*hh,-.36*hw,.76*hw,hh*.95,.43*hw,0,0x243650);
- for(const s of [-1,1]){
-  crown.plate(.92*hw*s,-.12*hh,.103*hw,.47*hw,.83*hh,.32*hw,s);
-  crown.plume([[s*hw*.24,hh*.91,-.42*hw],[s*hw*.85,hh*1.37,0],[s*hw*1.21,hh*1.74,hw*.88]],hw*.174,0x90612b,0xffe094,.62)
- }
- crown.close();jewel(helm,0,hh*.64,-.776*hw,.216*hw);
  if(i===0){
   for(let stage=2;stage<=3;stage++){
    const mane=fit(4,[0,.92,-.527],stage),ice=petForge(mane,2);
@@ -6158,8 +6101,49 @@ function makePet(i,host=models){
    horns.plume([[s*.096,0,0],[s*.17,.2,.1],[s*.24,.37,.32],[s*.19,.483,.45]],.063,0x194288,0xc2ffff);
    horns.plume([[s*.17,.19,.097],[s*.32,.28,.183],[s*.4,.29,.29]],.035,0x367bd5,0xe1ffff)
   }
-  horns.close()
+  horns.close();
+  // Ice feathers emerge from the cheeks and follow the jaw and tail in motion.
+  const ruff=petForge(fit(6,[0,.848,-.861],2),2);
+  for(const s of [-1,1])for(let j=0;j<5;j++){
+   const v=j/4;
+   ruff.plume([[s*.074,.06-v*.124,.006],[s*(.156-v*.023),.079-v*.179,.07],[s*(.217-v*.054),.116-v*.277,.219-v*.061]],
+    .04,0x33609c,0xd7ffff,.59,6,6)
+  }
+  ruff.close();
+  const brush=fit(23,[0,.75,.84],3),frost=petForge(brush,2);
+  for(let j=0;j<11;j++){
+   const a=j*PI*2/11,x=.076*Math.cos(a),y=.075*Math.sin(a);
+   frost.plume([[0,0,-.12],[x,y-.024,.081],[x*1.25,y*1.38-.128,.216],[x*.65,y*.97-.216,.387+.085*Math.sin(2*a)]],
+    .046,0x305a9c,0x99faff,.64,5,7)
+  }
+  frost.close();light(brush,0,-.15,.35,.29);
+  const spine=petForge(fit(2,[0,.974,-.04],3),2);
+  for(let j=0;j<7;j++){
+   const r=.183-.015*j,z=.08*j-.172;
+   spine.plume([[0,0,z],[0,r*.59,z+.037],[0,r,z+r*1.25]],r*.32,0x134268,0xaaf7ff,1,5,4)
+  }
+  spine.close();
+
  }else if(i===1){
+  const veil=fit(4,[0,.49,-.291],2),fur=petForge(veil,2);
+  for(const s of [-1,1])for(let j=0;j<8;j++){
+   const v=j/7,x=(.053+.046*Math.sin(v*PI))*s;
+   fur.plume([[x*.41,.009-.098*v,-.009],[x,.036-.153*v,.044],[x*1.32,.062-.22*v,.101],[x*1.45,.078-.26*v,.152-.053*v+.022*Math.cos(j*3)]],
+    .025,0xbc3d12,0xffdf85,.78,6,7)
+  }
+  fur.close();
+  const ears=fit(5,[0,.577,-.401],3),tufts=petForge(ears,2);
+  for(const s of [-1,1]){
+   for(let j=0;j<3;j++)tufts.plume([[s*.043,-.013,0],[s*(.072+.009*j),.067-j*.017,.027],[s*(.093+j*.018),.145-j*.032,.076+j*.025]],.023,0xa9320d,0xffdc68,.72,6,8);
+   light(ears,s*.098,.122,.064,.108)
+  }
+  tufts.close();
+  const torch=petForge(fit(22,[0,.396,.309],2),2);
+  for(let j=0;j<9;j++){
+   const a=j*PI*2/9,x=.064*Math.cos(a),z=.056*Math.sin(a);
+   torch.plume([[0,.045,-.05],[x,-.054,.047+z],[x*.97,-.147,.093+z],[x*.48,-.213+z*.46,.11+z*.58]],.033,0x96301a,0xffbe53,.89,6,7)
+  }
+  torch.close();
   for(let j=0;j<3;j++)for(const s of [-1,1]){
    const root=fit(1,[0,.39,.13],j?3:2),tuft=petForge(root,2);
    const path=[[0,0,0],[.092*s,.047,.16],[.178*s,.176,.34],[.14*s,.28,.48],[.165*s,.4,.578]];
@@ -6171,6 +6155,29 @@ function makePet(i,host=models){
    tuft.close();tails.push({root,j,s})
   }
  }else if(i===2){
+  // Hot spines along the articulated spine, with a flaming barb at the tip.
+  const ridge=[[1,.47,1.73,-.46],[0,.364,1.58,.011],[79,.385,1.34,.653],[80,.45,1.255,1.167],[81,.364,1.212,1.702],[82,-.064,1.148,2.151],[83,-.771,1.126,2.301],[84,-1.498,.976,2.13]];
+  ridge.forEach(([bone,x,y,z],j)=>{
+   const pivot=fit(bone,[x,y,z],j<5?2:3),fin=petForge(pivot,2),h=1.23-j*.107;
+   pivot.rotation.y=[0,0,0,-.08,-.52,-1.14,-1.59,-1.91][j];
+   for(const s of [-1,1]){
+    fin.plume([[0,.04,0],[s*h*.095,h*.39,.085],[s*.23*h,h*.71,h*.29],[s*h*.19,h*.88,h*.67]],.146*h,0x59101a,0xffad38,.65,6,6)
+   }
+   fin.close()
+  });
+  const barb=fit(85,[-1.969,.484,1.723],3),flame=petForge(barb,2);
+  for(let j=0;j<8;j++){
+   const a=j*PI/4;
+   flame.plume([[.21,.2,.277],[-.048,.15*Math.cos(a),.126*Math.sin(a)],[-.232,.12+.13*Math.cos(a),-.24+.195*Math.sin(a)],[-.36,.416+.28*Math.cos(a),-.39+.279*Math.sin(a)]],
+    .094,0xbf2214,0xffe880,.83,6,8)
+  }
+  flame.close();light(barb,-.18,.1,-.18,.96);
+  for(const [index,x,y,z] of [[41,2.18,4.21,-1],[50,-1.22,4.12,-.82]]){
+   const hook=fit(index,[x,y,z],3),tip=petForge(hook,2);
+   tip.plume([[0,-.29,.355],[0,.04,.036],[0,.18,-.286],[0,.097,-.653]],.129,0xb82a0b,0xffeb88,.94,7,8);
+   tip.close();light(hook,0,.097,-.48,.85)
+  }
+
   for(let stage=2;stage<=3;stage++){
    const crest=fit(4,[.54,3.16,-1.91],stage),fire=petForge(crest,2);
    for(const s of [-1,1])for(let j=0;j<4;j++){
@@ -6191,10 +6198,26 @@ function makePet(i,host=models){
    const p=[];for(let k=0;k<40;k++){const v=k/40,a=v*28+PI*j;p.push([Math.cos(a)*.07*(1-v),.55*v,-.33*v+Math.sin(a)*.07*(1-v)])}
    carve.plume(p,.012,0xe8b44a,0xfffff2,1,5,46)
   }
-  carve.close();jewel(horn,0,.055,-.06,.047,0xf6cb81);
+  carve.close();
+  const train=fit(2,[0,1.271,1.241],2),silvery=petForge(train,2);
+  for(let j=0;j<12;j++){
+   const a=j*PI/6,x=.167*Math.cos(a),z=.14*Math.sin(a);
+   silvery.plume([[0,.191,-.124],[x*.7,-.041,z*.69+.063],[x,-.396,.296+z],[x*1.16,-.716+.109*Math.cos(2*a),.493+z],[x*.63,-.835+.149*Math.cos(2*a),.824+z]],
+    v=>.073*(.46+.54*Math.sin(v*PI))*(1-v**3),j%2?0x463ca1:0x876aba,0xffd5ff,.76,7,10)
+  }
+  silvery.close();f.train=train;
+  const feathers=fit(16,[0,2.045,-1.144],3),crown=petForge(feathers,1);
+  for(const s of [-1,1])for(let j=0;j<6;j++){
+   crown.plume([[s*.076,.016,0],[s*.159,.133-j*.021,.124],[s*(.308-j*.018),.34-j*.061,.24+j*.038]],
+    v=>.057*Math.sin(v*PI)**.55,0x9e85d5,0xfff3bd,.5,7,7)
+  }
+  crown.close();light(horn,0,.552,-.314,.31);
+
   for(let j=0;j<6;j++){
    let a=fit(16-Math.min(j,5),[0,2.084-j*.067,-1.065+.113*j],2),silk=petForge(a,2);
-   silk.plume([[0,-.16,0],[.038,.18,.092],[.129,.089,.489],[.18,-.139-.017*j,.716]],.123,0x6656c7,0xffbdf8,.6);silk.close()
+   silk.plume([[0,-.16,0],[.038,.18,.092],[.129,.089,.489],[.18,-.139-.017*j,.716]],.123,0x6750aa,0xf8d6ff,.6);
+   for(const dir of [-1,1])silk.plume([[0,-.16,0],[dir*.096,.117,.124],[dir*.146,.05,.335],[dir*.179,-.211-.023*j,.54+.067*Math.cos(3*j)]],.079,j%2?0x7164bb:0x8870be,0xffddf9,.63,7,9);
+   silk.close()
   }
   for(const s of [-1,1]){
    const node=fit(9,[s*.205,1.69,-.198],3),fan=petForge(node,1);
@@ -6207,17 +6230,20 @@ function makePet(i,host=models){
    fan.close();wings.push({node,s})
   }
  }
- const soul=fit(bodyBone,[sx,sy+.12*h,sz],3);glow(soul,0,0,0,tone,.74*h);
+ const soul=fit(bodyBone,[[0,.925,-.38],[0,.45,-.18],[.57,2.42,-1],[0,1.62,-.447]][i],3);light(soul,0,0,0,.74*h);
  return f
 }
-function dressPet(f,stage,rank){
- if(f.stage===stage&&f.rank===rank)return;
- f.stage=stage;f.rank=rank;f.skin.material=f.mats[stage-1];
+function evolvePet(f,stage){
+ if(f.stage===stage)return;
+ f.stage=stage;f.skin.material=f.mats[stage-1];
  f.g.scale.setScalar(packScale[f.id][stage-1]);
- for(const {o,stage:min,rank:g} of f.parts)o.visible=stage>=min&&rank>=g
+ for(const {o,stage:min} of f.parts)o.visible=stage>=min
 }
 function posePet(f,t,dt,walk){
  animateLegion(f,t,dt,walk);
+ if(f.stage===1)return;
+ if(f.train)f.train.rotation.set(-.04*Math.sin(t*3),.19*Math.sin(t*2.3+f.phase),.065*Math.sin(t*2));
+ if(f.stage===3)for(const [j,s] of f.flares.entries())s.material.opacity=.64+.18*Math.sin(3*t+j)+.18*Math.sin(PI*f.attack);
  for(const {root,j,s} of f.tails){
   const a=t*2.5+j*.91;
   root.rotation.set(-.08+j*.31+Math.sin(a)*.083+f.run*.34,s*(.05+j*.36+.067*Math.sin(a)),s*(.23-j*.31))
@@ -6234,8 +6260,8 @@ function petTick(dt,t){
  const e=target&&!target.dead&&(engaged||S.auto||trial?.auto)?target:nearby(player,8).find(v=>v.angry&&canFight(v));
  g.visible=!revive&&!S.starting;
  if(!g.visible)return;
- const changed=f.stage>0&&(stage>f.stage||harness(i)>f.rank);
- dressPet(f,stage,harness(i));if(changed)effect(b,f.tone,1.46);
+ const changed=f.stage>0&&stage>f.stage;
+ evolvePet(f,stage);if(changed)effect(b,f.tone,1.46);
  const a=player.model.g.rotation.y;
  const goal=e?{x:e.x+1.04,z:e.z+.54}:{x:player.x+1.25*Math.cos(a)+.78*Math.sin(a),z:player.z+.78*Math.cos(a)-1.25*Math.sin(a)};
  if(dist(b,player)>18){b.x=player.x;b.z=player.z}
@@ -8405,42 +8431,40 @@ const chapters=['Бесконечные волны','Башня испытани
 
 const chapterIcons=['swords','spire','paw','spirits','skills','gear','scroll'];
 const petAngle=i=>[2.19,2.54,2.37,2.22][i];
-let petChoice=0,inspectStage=0,inspectGear=-1,petYaw=2.19,showActor=null,showLast=0,swivel=null;
+let petChoice=0,inspectStage=0,petYaw=2.19,showActor=null,showLast=0,swivel=null;
 const menagerie=new T.Scene(),portraitCam=new T.PerspectiveCamera(32,1,.05,36),petDemos=[];
 menagerie.add(new T.HemisphereLight(0xfff3da,0x7089b8,1.46));
 for(const [c,p,x,y,z] of [[0xffe7cf,2.65,3,4,3],[0x89caff,3.45,-2,2,-3],[0xffe2aa,1.22,-4,1,2]]){
  const l=new T.DirectionalLight(c,p);l.position.set(x,y,z);menagerie.add(l)
 }
 const previewStage=()=>inspectStage||petActiveStage(petChoice);
-const previewGear=()=>inspectGear<0?harness(petChoice):inspectGear;
+const petTraits=[['Серая шерсть','Ледяная грива','Кристальные рога'],['Рыжая шерсть','Три хвоста','Семь огненных хвостов'],['Бронзовая чешуя','Огненный гребень','Пылающие крылья'],['Золотой рог','Лунная грива','Крылья серафима']];
 function petPage(){
  const i=petChoice,p=S.saga,stage=petActiveStage(i),rank=harness(i),g=p.gear[i],active=petIndex()===i,own=p.owned[i],x=p.xp[i];
  const [,level,fee,skill,info]=critters[i],cost=[6000,28000,75000][g],next=gearLevels[g];
- const s=previewStage(),r=previewGear(),demo=s!==stage||r!==rank;
+ const s=previewStage(),demo=s!==stage;
  const threshold=[0,160,1200][stage],min=[0,25,45][stage];
  const opt=(op,vals,curr)=>'<div class="petSwitch">'+vals.map((v,n)=>btn(op+' '+n,v,true,n===curr?'chosen':'')).join('')+'</div>';
  const skillInfo=info+(i===1?' +'+(2+.5*(stage+rank))+'%.':i===3?' '+(petHeal()*100).toFixed(1)+'% HP.':'');
  let html='<div class="ash kennel">'+btn('chapter -1','‹ Все приключения',true,'ashBack')+
   opt('lookPet',['Волк','Лиса','Дракон','Единорог'].map((v,n)=>v+(n===petIndex()?' ◆':'')),i)+
-  '<div class="petStage" style="--petHue:#'+packTones[i].toString(16).padStart(6,'0')+'"><header><strong>'+packNames[i][s-1]+'</strong><small>'+(demo?'Примерка':active?'Призван':own?'В резерве':'Ур. героя '+level)+'</small></header><canvas id="petViewer" width="660" height="400" aria-label="Модель питомца. Проведите для поворота"></canvas><footer>'+btn('spinPet -1','‹',true,'spin')+'<span>'+(r?'Сбруя '+['','I','II','III'][r]+' · '+packGear[r]:packGear[r])+'</span>'+btn('spinPet 1','›',true,'spin')+'</footer></div>'+
+  '<div class="petStage" style="--petHue:#'+packTones[i].toString(16).padStart(6,'0')+'"><header><strong>'+packNames[i][s-1]+'</strong><small>'+(demo?'Просмотр':active?'Призван':own?'В резерве':'Ур. героя '+level)+'</small></header><canvas id="petViewer" width="660" height="400" aria-label="Модель питомца. Проведите для поворота"></canvas><footer>'+btn('spinPet -1','‹',true,'spin')+'<span>'+petTraits[i][s-1]+'</span>'+btn('spinPet 1','›',true,'spin')+'</footer></div>'+
   '<div class="petPick"><span>Эволюция</span>'+opt('lookStage',['I','II','III'],s-1)+'</div>'+
-  '<div class="petPick"><span>Сбруя</span>'+opt('lookGear',['Без','I','II','III'],r)+'</div>'+
   (demo?btn('petReset','Вернуть текущий облик',true,'outline wide'):'')+
   '<div class="petBio"><div><strong>'+packNames[i][stage-1]+(own?' · Ур. '+petLevel(i):'')+'</strong><span>'+['I','II','III'][stage-1]+' стадия</span></div><small>'+skill+' · '+skillInfo+'</small>'+
   (own?'<small>Атака · '+Math.round(petForce(i)*100)+'% от атаки героя</small>'+(stage<3?'<progress value="'+x+'" max="'+threshold+'"></progress><small>Эволюция · '+fmt(Math.min(x,threshold))+' / '+fmt(threshold)+' опыта · герой ур. '+min+'</small>':'<small>Высшая стадия · '+fmt(x)+' опыта</small>'):'')+'</div>'+
   btn('callPet '+i,active?'Отозвать':own?'Призвать':level>S.lvl?'Доступен с ур. '+level:fee?'Приручить за '+fmt(fee)+' зол.':'Приручить бесплатно',level<=S.lvl&&(own||S.gold>=fee),(active?'outline':'gold')+' wide');
  if(own){
   const req=!active?'Сначала призовите питомца':stage<=g?'Нужна '+['I','II','III'][g]+' стадия':S.lvl<next?'Нужен герой ур. '+next:g===2&&p.stars<2?'Нужно 2 звезды Башни':'';
-  html+='<div class="petBio"><strong>Надето · '+(rank?packGear.slice(1,rank+1).join(', ').toLowerCase():'нет сбруи')+'</strong>'+
-   (g<3?'<small>'+packGear[g+1]+' · +2 п. п. к атаке спутника'+(req?'<br>'+req:'')+'</small>'+btn('petGear '+i,'Улучшить · '+fmt(cost)+' зол.'+(g===2?' и 2 ✦':''),!req&&S.gold>=cost,'gold wide'):'<small>Максимальный ранг сбруи</small>')+'</div>'
+  html+='<div class="petBio"><strong>Сбруя · '+rank+' / 3</strong><small>Бонус к урону спутника · '+(rank*2)+'% от атаки героя</small>'+
+   (g<3?'<small>Следующий ранг · '+((g+1)*2)+'% от атаки героя'+(req?'<br>'+req:'')+'</small>'+btn('petGear '+i,'Улучшить · '+fmt(cost)+' зол.'+(g===2?' и 2 ✦':''),!req&&S.gold>=cost,'gold wide'):'<small>Максимальный ранг сбруи</small>')+'</div>'
  }
- return html+'<small>Поверните модель пальцем или мышью. Примерка не меняет характеристики. Опыт дают враги, отстающие максимум на 8 уровней. Уровень спутника ограничен половиной уровня героя.</small></div>'
+ return html+'<small>Поверните модель пальцем или мышью. Облик зависит только от стадии эволюции. Опыт дают враги, отстающие максимум на 8 уровней. Уровень спутника ограничен половиной уровня героя.</small></div>'
 }
 function pickView(op,j){
- if(op==='lookPet'){petChoice=j;petYaw=petAngle(j);inspectStage=0;inspectGear=-1}
+ if(op==='lookPet'){petChoice=j;petYaw=petAngle(j);inspectStage=0}
  else if(op==='lookStage')inspectStage=j+1;
- else if(op==='lookGear')inspectGear=j;
- else if(op==='petReset'){inspectStage=0;inspectGear=-1}
+ else if(op==='petReset'){inspectStage=0}
  else if(op==='spinPet'){petYaw+=j*PI/4;return true}
  else return false;
  drawPanel();return true
@@ -8455,9 +8479,9 @@ function bindPetView(){
 function showPet(ms){
  if(panel!=='saga'||sagaTab!==2||ms-showLast<(renderer.cpu?83:40))return;
  const cv=$('petViewer');if(!cv)return;
- const i=petChoice,f=petDemos[i]??=makePet(i,menagerie),s=previewStage(),r=previewGear();
+ const i=petChoice,f=petDemos[i]??=makePet(i,menagerie),s=previewStage();
  if(showActor!==f){if(showActor)showActor.g.visible=false;showActor=f;f.g.visible=true;f.showcase=true}
- dressPet(f,s,r);
+ evolvePet(f,s);
  const sc=f.g.scale.x,dh=[1.17,.687,4.62,2.66][i]*sc,half=dh*[.743,.75,.65,.67][i]*(s===3&&i===0?1.12:i===1&&s>1?1.1:1);
  const targetY=dh*(i===0&&s===3?.61:i===1&&s>1?.55:.51),d=dh*3.5;
  f.g.rotation.y=petYaw;
@@ -8539,7 +8563,7 @@ function sagaAction(op,j){
  const p=S.saga,w=S.arm,bag=p.sockets[w];
  if(sagaTab===2&&pickView(op,j))return;
  if(op==='chapter'){
-  if(j===2){petChoice=Math.max(0,petIndex());inspectStage=0;inspectGear=-1;petYaw=petAngle(petChoice)}
+  if(j===2){petChoice=Math.max(0,petIndex());inspectStage=0;petYaw=petAngle(petChoice)}
   if(j!==sagaTab)runSummary='';sagaTab=j;archiveOffer=-1;$('content').scrollTop=0
  }else if(op==='enterRun')return beginRun(j);
  else if(op==='repeatRun')return beginRun(1,true);
@@ -8559,10 +8583,10 @@ function sagaAction(op,j){
   }else if(op==='callPet'){
    const [,lvl,fee]=critters[j];if(S.lvl<lvl)return;
    if(!p.owned[j]){if(S.gold<fee)return;S.gold-=fee;p.owned[j]=1}
-   p.pet=p.pet===j+1?0:j+1;inspectStage=0;inspectGear=-1
+   p.pet=p.pet===j+1?0:j+1;inspectStage=0
   }else if(op==='petGear'){
    const g=p.gear[j],fee=[6000,28000,75000][g];if(j!==petIndex()||S.lvl<gearLevels[g]||g>=petActiveStage(j)||S.gold<fee||g===2&&p.stars<2)return;
-   S.gold-=fee;if(g===2)p.stars-=2;p.gear[j]++;inspectStage=0;inspectGear=-1
+   S.gold-=fee;if(g===2)p.stars-=2;p.gear[j]++;inspectStage=0
   }else if(op==='craftGem'){
    const n=p.ranks[j];if(n>=gemLimit()||p.dust<3||S.gold<1500)return;
    p.dust-=3;S.gold-=1500;
