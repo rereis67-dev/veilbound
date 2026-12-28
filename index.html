@@ -3908,14 +3908,23 @@ function validateLoadout(a,check,valid,arr){
 }
 function changeBlock(){
  if(S.pending||revive>0)return 'Дождитесь возвращения героя';
- if(S.auto)return 'Остановите автоохоту';
- if(engaged||pendingSwing||rush||shield>0||enemyList.some(e=>e.angry&&!e.dead&&e.i===zone&&dist(player,e)<16))return 'Завершите бой и отойдите от врагов';
- if(Date.now()<S.loadout.until)return 'Смена через '+Math.ceil((S.loadout.until-Date.now())/1000)+' с';
  return ''
+}
+function equipmentBlock(){
+ const wait=S.loadout.until-Date.now();
+ return changeBlock()||(wait>0?'Смена через '+Math.ceil(wait/1000)+' с':'')
+}
+// A queued attack belongs to the old skill book. Keep the target, pursuit
+// and recast timers, but never resolve its skill index against the new book.
+function interruptClassAttack(){
+ queued=-1;pendingSwing=rush=null;cuts=[];
+ player.model.attack=0;player.model.skill=-1;
+ basic=Math.max(.24,basic)
 }
 function dress(w,c){
  const l=S.loadout;
- if(w===S.arm&&c===l.coat||changeBlock()||!storedPiece(w)||!storedPiece(c+3))return false;
+ const weaponChanged=w!==S.arm;
+ if(!weaponChanged&&c===l.coat||equipmentBlock()||!storedPiece(w)||!storedPiece(c+3))return false;
  for(const k of [w,3+c]){
   const s=Number(k>=3),old=kitKey(s);
   if(k===old)continue;
@@ -3925,8 +3934,8 @@ function dress(w,c){
   putPiece(k,p)
  }
  l.until=Date.now()+20000;
- cd=cooldowns[w];slot=0;chosen=S.slots[0];queued=-1;cuts=[];pendingSwing=rush=target=huntTarget=null;player.model.attack=0;player.model.skill=-1;basic=.24;
- S.stock=[];resetPace();sel=0;applyLook();recalc();save();hud();effect(player,0xffcb79,1.7);toast(classTitle(w)+' · '+coatKinds[c]);return true
+ if(weaponChanged){interruptClassAttack();cd=cooldowns[w];slot=0;chosen=S.slots[0]}
+ S.stock=[];sel=0;applyLook();recalc();save();hud();effect(player,0xffcb79,1.7);toast(classTitle(w)+' · '+coatKinds[c]);return true
 }
 // The chest upgrade budget is split between HP, flat defence and two kinds
 // of mitigation. Mitigation is applied after the flat defence and its floor.
@@ -5297,12 +5306,12 @@ function invCommit(){
  if(invPick.type==='lootItem'){
   const k=invPick.id,kind=k%3,q=S.loadout.loot[k]-1,t=Math.floor(k/3);
   if(q<0||invWorn(3+kind)||gradeLevel[t]>S.lvl||!betterPiece(3+kind,t,q))return '';
-  const reason=changeBlock();
+  const reason=equipmentBlock();
   return btn('invLootWear','Надеть '+invObject(3+kind),!reason,'gold wide')+invRestriction(reason)
  }
  const kit=invPick.type==='preset'?S.loadout.presets[invPick.id]:invProposal(invPick.id);
  if(!kit)return '';
- const reason=changeBlock();
+ const reason=equipmentBlock();
  const name=invPick.type==='preset'?'набор '+(invPick.id?'II':'I'):invPaired?invObject(kit[0])+' и '+invObject(kit[1]+3):invObject(invPick.id);
  const fee=[kit[0],kit[1]+3].reduce((n,k)=>n+(invOwned(k)?0:invPrice(k)),0);
  const blocked=invRestriction(reason);
@@ -5311,7 +5320,7 @@ function invCommit(){
  return btn('invDress','Надеть '+name,!reason,'gold wide')+blocked
 }
 function invRestriction(reason){
- return S.auto?btn('stanceStop','Остановить автоохоту',true,'outline wide'):reason?'<small class="invLocked">'+reason+'</small>':''
+ return reason?'<small class="invLocked">'+reason+'</small>':''
 }
 let invBagOpen=false,invRemoval=null,invUpgradeOpen=false,bagScroll=0,bagMainScroll=0;
 // The final step uses local material from the latter half of this grade.
@@ -5431,7 +5440,7 @@ function invPreset(j){
  return '<div class="previewPair">'+invPortrait(w,c)+'<div><h3>Набор '+(j?'II':'I')+'</h3><strong>'+arsenal[w].name+' · '+coats[c]+'</strong><p>'+(kit?kit.slice(2).filter(n=>n>=0).map(n=>relics[n][0]).join(', ')||'Без предметов комплекта':'Сохраните текущее оружие, броню и предметы комплекта.')+'</p></div></div>'+
  (kit&&!same?'<div id="invCommit">'+invCommit()+'</div>':'')+
  (same?'<p class="tag">Этот набор надет.</p>':btn('invRemember',kit?'Заменить текущим снаряжением':'Запомнить надетые вещи',true,'outline wide'))+
- '<p>Смена доступна вне боя раз в 20 секунд. Набор учитывает последующие улучшения вещей.</p>'
+ '<p>Наборы можно менять раз в 20 секунд, в том числе на автоохоте. Набор учитывает последующие улучшения вещей.</p>'
 }
 function invMisc(type,j){
  const l=S.loadout;
@@ -5499,7 +5508,7 @@ function invClick(op,j){
   const cat=relics[id][2];if(!S.found.includes(id))return true;
   S.worn[cat]=S.worn[cat]===id?-1:id;if(S.newDrop===id)S.newDrop=-1;applyLook();invMessage=S.worn[cat]===id?'Надето':'Снято'
  }else if(op==='invBuyWear'&&type==='item'){
-  if(changeBlock())return true;
+  if(equipmentBlock())return true;
   const [w,c]=invProposal(id),missing=[w,c+3].filter(k=>!invOwned(k)),fee=missing.reduce((a,k)=>a+invPrice(k),0);
   if(!missing.length||!spend([fee,0,0,0]))return true;
   for(const k of missing)putPiece(k,[0,0,0]);
@@ -5511,12 +5520,12 @@ function invClick(op,j){
   invReset();invBagOpen=false;$('content').scrollTop=0
  }else if(op==='invLootWear'&&type==='lootItem'){
   const kind=id%3,n=l.loot[id];
-  if(!n||kind===l.coat||changeBlock()||!mergeCoat(id))return true;
+  if(!n||kind===l.coat||equipmentBlock()||!mergeCoat(id))return true;
   l.loot[id]=0;
   dress(S.arm,kind);invReset();invBagOpen=false;$('content').scrollTop=0
  }else if(op==='invDress'){
   const preset=type==='preset',kit=preset?l.presets[id]:invProposal(id);
-  if(!kit||changeBlock())return true;
+  if(!kit||equipmentBlock())return true;
   if(kit[0]!==S.arm||kit[1]!==l.coat){
    if(!dress(kit[0],kit[1]))return true
   }else if(!preset)return true;
@@ -5881,10 +5890,11 @@ function promote(j){
   if(S.gold<15000)return false;
   S.gold-=15000;b.history[b.path]=[...b.skills.slice(6),b.traits[2]]
  }
+ if(pendingSwing?.i>=6)interruptClassAttack();
  b.path=j;const ranks=b.history[j]||[0,0,0,0];
  b.skills.splice(6,3,...ranks.slice(0,3));b.traits[2]=ranks[3];
  openSkills();equip(S.arm);slot=0;chosen=S.slots[0];queued=-1;
- resetPace();recalc();applyLook();save();hud();play(3);toast(classTitle()+' · умения открыты');return true
+ recalc();applyLook();save();hud();play(3);toast(classTitle()+' · умения открыты');return true
 }
 const pathPower=[3.05,4.15,5.6];
 const masteries={
@@ -8277,7 +8287,7 @@ function growthPanel(){
  cards+'<div class="growthInfo" style="--glow:'+focus[5]+'"><strong>'+focus[0]+' · бонусы за очки</strong>'+gate(4)+gate(8)+'</div>'+
  (changed&&growthStatus?'<div class="growthLock">'+growthStatus+'</div>':'')+
  '<div class="growthOps">'+btn('growReset','Сбросить',growthUsed(draft)>0,'outline')+btn('growApply','Применить',changed&&!growthStatus,'gold')+'</div>'+
- '<small>За каждое очко действует указанный бонус. Для каждого оружия свой набор. Перераспределение бесплатно вне боя.</small></section>'
+ '<small>За каждое очко действует указанный бонус. Для каждого оружия свой набор. Очки можно бесплатно перераспределять и во время боя.</small></section>'
 }
 function growthAction(op,i){
  if(schoolTab!==3||!growthDraft)return false;
@@ -8744,7 +8754,7 @@ case 'map':out=worldPanel();break;
 case 'trials':out=trialPanel();break;
 case 'quest':out=trialLink()+logbook();break;
 case 'offline':let a=S.pending;out='<div class="splash"><img src="'+art.hero+'"><div><strong>'+Math.floor(a.s/3600)+' ч '+Math.floor(a.s%3600/60)+' мин '+a.s%60+' с</strong><p>'+zones[zone]+'</p></div></div><h3>Побеждено врагов — '+a.k+'</h3><p>Опыт +'+fmt(a.e)+'</p>'+cost(a.g,a.o,a.v)+(a.restGain?'<p>В том числе +'+fmt(a.restGain)+' XP за приключения</p>':'')+(a.extra?'<p>'+a.extra.map((n,i)=>n?['Пыль душ','Опыт питомца','Практика'][i]+' +'+fmt(n):'').filter(Boolean).join(' · ')+'</p>':'')+haulText(a.haul)+'<p>'+sigils[zone][0]+' · +'+(Math.floor((S.journal.hunts[zone]+a.k)/5)-Math.floor(S.journal.hunts[zone]/5))+' оск.</p>'+(a.stopped?'<p>Охота остановлена. Улучшите снаряжение и умения или выберите более лёгкую область.</p>':a.k?'':'<p>Мало времени или слишком сильные враги. Попробуйте более лёгкую зону.</p>')+btn('claimAll','Забрать всё',true,'gold wide')+btn('claim','Только добыча',true,'outline wide')+'<p>«Забрать всё» включает награды из журнала заданий.</p>';break;
-case 'help':out='<h3>Сумрачные земли</h3><p>С уровня 20 нажмите на ресурсы или откройте «Биржа → Сундуки». Карты Пантеона дают постоянные бонусы. Нажмите «Пропустить», пробел или Esc, чтобы сразу увидеть все полученные карты. В синтезе участвуют только повторы одного ранга. Шансы и гарантии показаны до покупки.</p><p>Охота на хранителей доступна через задания или агатионов. С врагов ур. 61+ собирайте осколки печати. За победы над хранителями можно собрать двух агатионов и эпический перстень. Выйти из боя можно кнопкой «Выйти» или Esc.</p><p>С 66-го уровня для роста нужно всё больше опыта. Откройте «Снаряжение → Параметры и наборы», чтобы узнать, сколько примерно побед осталось до нового уровня в текущем месте охоты.</p><p>Зажмите WASD или нажмите на землю, чтобы бежать. На телефоне используйте джойстик. Shift ускоряет бег. Удерживайте Alt для ходьбы. Вращайте камеру перетаскиванием, меняйте дистанцию колёсиком или двумя пальцами. Стрелка «Меню» справа открывает снаряжение, умения, амулеты, агатионов, кузницу и биржу. Нажмите «Скрыть» или коснитесь поля, чтобы свернуть меню. В нижнем ряду доступны перенос героя, справка, настройки звука и выключение звука. Кнопка 2.5D у мини-карты включает фиксированный вид сверху, кнопка 3D возвращает свободную камеру.</p><p>Нажмите на вещь героя или откройте «Кузницу». Вкладка «Заточка» показывает цену и прибавку. На 9-м уровне можно создать вещь грейда D. Нажмите на материал, чтобы увидеть монстров и места охоты. Трофеи пройденных областей можно докупить в кузнице или на бирже. В рюкзаке выберите ненужную вещь и нажмите «Продать / разобрать». Можно также выбросить её без награды. В карточке оружия или доспеха можно выбрать замену и надеть её вне боя. Сохраните любимые сочетания в двух наборах. Оружие определяет класс. Первые четыре умения стартового оружия открываются автоматически. Для другого оружия изучите приёмы отдельно. Нажмите K, чтобы улучшать пассивные навыки и выбрать профессию с 20-го уровня. На 40-м и 60-м уровне откроются новые атаки. Латы подходят рыцарю, жилет — стрелку, роба — магу. R открывает добычу и трофеи. В разделе «Агатионы» выберите спутника и нажмите «Надеть» или укажите, кого заменить. В снаряжении нажмите на замок под героем, чтобы увидеть цену ячейки. У агатионов и амулетов кукол отдельные места. Все надетые бонусы действуют вместе. Последний ранг амулетов доступен с 70-го уровня. Для заточки S с +14 до +18 нужны трофеи Предела ночи. У других грейдов трофей нужен на последнем шаге. Нажмите на него, чтобы увидеть место охоты. Щёлкните по врагу или нажмите пробел для атаки. Клавиши 1–4 применяют умения, правая кнопка по умению открывает настройку.</p><p>Нажмите H для автоохоты в текущей зоне. Ручное движение остановит её. На карте (M) выберите точку и нажмите «Проложить путь». Герой сам побежит к цели. У золотых кристаллов открываются бесплатные телепорты. J открывает журнал с кнопкой «Забрать всё», N — знаки земель, P — перенос героя. Для перехода учитываются 10 последних боёв с обычными целями. Ориентир на бой в среднем — до 2,4 с и до 10% потерь HP. Если вы идёте по подсказке на автоохоте, она продолжится у нового кристалла. За врагов слабее героя на три уровня и больше опыт постепенно уменьшается.</p><p>Противники на 2–5 уровней выше героя получают меньше урона и бьют сильнее. Разница свыше пяти уровней исключает урон по цели, в том числе в офлайн-охоте. При поражении автоохота останавливается.</p><p>В кузнице выберите категорию, предмет и грейд. Нажмите на материал, чтобы открыть карту с местом охоты. Каждая новая вещь начинается с +0. При замене предмета заточка не переносится. Заточка доступна с грейда D. B открывает комплекты, I — экипировку, K — умения. V скрывает интерфейс для съёмки. Esc возвращает его и закрывает окно.</p><h3>Следующая локация</h3><p>Если в последних 10 боях вы побеждаете обычных мобов в среднем за 2,4 секунды или быстрее и теряете в среднем не больше 10% здоровья, игра проверит, по силам ли вам следующая область. Кнопка над контрактом перенесёт вас туда, сохранив режим автоохоты. Нажмите ×, чтобы остаться. Всю область зачищать не нужно. Оранжевый ромб отмечает ветеранов, корона — элитных врагов.</p><h3>Знаки земель</h3><p>За охоту в каждой области вы находите осколки. Соберите знак клавишей N. Бонус сохранится при смене оружия. Парные знаки открывают дополнительные свойства. За задания из журнала J можно получить больше осколков.</p><h3>Когда вы уходите</h3><p>Оставьте автоохоту включённой. До восьми часов добычи рассчитываются при возвращении по силе героя и умениям против обычных врагов. Сохранение хранится в этом браузере по адресу игры.</p><p>'+(savable?'Автосохранение включено.':'Хранилище недоступно, прогресс только в этой сессии.')+'</p>';break
+case 'help':out='<h3>Сумрачные земли</h3><p>С уровня 20 нажмите на ресурсы или откройте «Биржа → Сундуки». Карты Пантеона дают постоянные бонусы. Нажмите «Пропустить», пробел или Esc, чтобы сразу увидеть все полученные карты. В синтезе участвуют только повторы одного ранга. Шансы и гарантии показаны до покупки.</p><p>Охота на хранителей доступна через задания или агатионов. С врагов ур. 61+ собирайте осколки печати. За победы над хранителями можно собрать двух агатионов и эпический перстень. Выйти из боя можно кнопкой «Выйти» или Esc.</p><p>С 66-го уровня для роста нужно всё больше опыта. Откройте «Снаряжение → Параметры и наборы», чтобы узнать, сколько примерно побед осталось до нового уровня в текущем месте охоты.</p><p>Зажмите WASD или нажмите на землю, чтобы бежать. На телефоне используйте джойстик. Shift ускоряет бег. Удерживайте Alt для ходьбы. Вращайте камеру перетаскиванием, меняйте дистанцию колёсиком или двумя пальцами. Стрелка «Меню» справа открывает снаряжение, умения, амулеты, агатионов, кузницу и биржу. Нажмите «Скрыть» или коснитесь поля, чтобы свернуть меню. В нижнем ряду доступны перенос героя, справка, настройки звука и выключение звука. Кнопка 2.5D у мини-карты включает фиксированный вид сверху, кнопка 3D возвращает свободную камеру.</p><p>Нажмите на вещь героя или откройте «Кузницу». Вкладка «Заточка» показывает цену и прибавку. На 9-м уровне можно создать вещь грейда D. Нажмите на материал, чтобы увидеть монстров и места охоты. Трофеи пройденных областей можно докупить в кузнице или на бирже. В рюкзаке выберите ненужную вещь и нажмите «Продать / разобрать». Можно также выбросить её без награды. В карточке оружия или доспеха можно выбрать замену и надеть её во время автоохоты. Между сменами экипировки проходит 20 секунд. Сохраните любимые сочетания в двух наборах. Оружие определяет класс. Первые четыре умения стартового оружия открываются автоматически. Для другого оружия изучите приёмы отдельно. Нажмите K, чтобы улучшать пассивные навыки и выбрать профессию с 20-го уровня. На 40-м и 60-м уровне откроются новые атаки. Латы подходят рыцарю, жилет — стрелку, роба — магу. R открывает добычу и трофеи. В разделе «Агатионы» выберите спутника и нажмите «Надеть» или укажите, кого заменить. В снаряжении нажмите на замок под героем, чтобы увидеть цену ячейки. У агатионов и амулетов кукол отдельные места. Все надетые бонусы действуют вместе. Последний ранг амулетов доступен с 70-го уровня. Для заточки S с +14 до +18 нужны трофеи Предела ночи. У других грейдов трофей нужен на последнем шаге. Нажмите на него, чтобы увидеть место охоты. Щёлкните по врагу или нажмите пробел для атаки. Клавиши 1–4 применяют умения, правая кнопка по умению открывает настройку.</p><p>Нажмите H для автоохоты в текущей зоне. Ручное движение остановит её. На карте (M) выберите точку и нажмите «Проложить путь». Герой сам побежит к цели. У золотых кристаллов открываются бесплатные телепорты. J открывает журнал с кнопкой «Забрать всё», N — знаки земель, P — перенос героя. Для перехода учитываются 10 последних боёв с обычными целями. Ориентир на бой в среднем — до 2,4 с и до 10% потерь HP. Если вы идёте по подсказке на автоохоте, она продолжится у нового кристалла. За врагов слабее героя на три уровня и больше опыт постепенно уменьшается.</p><p>Противники на 2–5 уровней выше героя получают меньше урона и бьют сильнее. Разница свыше пяти уровней исключает урон по цели, в том числе в офлайн-охоте. При поражении автоохота останавливается.</p><p>В кузнице выберите категорию, предмет и грейд. Нажмите на материал, чтобы открыть карту с местом охоты. Каждая новая вещь начинается с +0. При замене предмета заточка не переносится. Заточка доступна с грейда D. B открывает комплекты, I — экипировку, K — умения. V скрывает интерфейс для съёмки. Esc возвращает его и закрывает окно.</p><h3>Следующая локация</h3><p>Если в последних 10 боях вы побеждаете обычных мобов в среднем за 2,4 секунды или быстрее и теряете в среднем не больше 10% здоровья, игра проверит, по силам ли вам следующая область. Кнопка над контрактом перенесёт вас туда, сохранив режим автоохоты. Нажмите ×, чтобы остаться. Всю область зачищать не нужно. Оранжевый ромб отмечает ветеранов, корона — элитных врагов.</p><h3>Знаки земель</h3><p>За охоту в каждой области вы находите осколки. Соберите знак клавишей N. Бонус сохранится при смене оружия. Парные знаки открывают дополнительные свойства. За задания из журнала J можно получить больше осколков.</p><h3>Когда вы уходите</h3><p>Оставьте автоохоту включённой. До восьми часов добычи рассчитываются при возвращении по силе героя и умениям против обычных врагов. Сохранение хранится в этом браузере по адресу игры.</p><p>'+(savable?'Автосохранение включено.':'Хранилище недоступно, прогресс только в этой сессии.')+'</p>';break
 }
 const mainY=content.querySelector('.invMain')?.scrollTop||0,gridY=content.querySelector('.pockets')?.scrollTop||0;
 content.innerHTML=out;content.scrollTop=y;if(panel==='saga'&&sagaTab===2)bindPetView();
@@ -8788,7 +8798,6 @@ if(panel==='gear'&&invClick(op,j))return;
 if(panel==='craft'&&upgradeAction(op,j,invKey(i)))return;
 if(['plans','spirits'].includes(op))return openPanel(op);
 if(op==='spiritPick'){spiritChoice=j;drawPanel();return}
-if(op==='stanceStop'){setAuto(false);drawPanel();return}
 if(op==='lootCard'){openPanel('gear');invBagOpen=true;invChoose('lootItem',j);return}
 if(['stash','basePiece','summon','socket','lead','replace'].includes(op))workshopAction(op,j);
 switch(op){
